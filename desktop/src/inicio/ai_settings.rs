@@ -3,15 +3,15 @@
 //! encrypted for this Windows user (`ia::save_key`), never in `config.json`. The core only
 //! receives the choice: finding the program and keeping the key are this app's.
 
+use bix_ui::form::{card, field, heading};
 use rust_i18n::t;
 
 use super::{
     Home,
-    layout::{card, field, heading},
 };
 use crate::{
     comun::on_tokio,
-    conexion::config::{self, AiSettings},
+    comun::config::{self, AiSettings},
 };
 use bix_ia::{MODELS, Provider};
 use gpui_kit::{

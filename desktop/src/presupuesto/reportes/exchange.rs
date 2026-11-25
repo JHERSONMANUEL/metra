@@ -196,7 +196,7 @@ impl Budget {
     pub(in crate::presupuesto) fn open_print(&mut self, what: Report, window: &mut Window, cx: &mut Context<Self>) -> Entity<PrintDialog> {
         let read = self.read_report_source(what, cx);
         let snapshot = self.snapshot.clone();
-        let levels = crate::comun::estilo::sheet_style::current(cx).printed();
+        let levels = crate::comun::printed_levels(&crate::comun::estilo::sheet_style::current(cx));
         let build = cx.background_spawn(async move {
             let (header, formula) = read.await?;
             let builder: Builder = Arc::new(move |settings: &PrintSettings| what.document(&header, settings, &snapshot, formula.as_ref(), levels));
@@ -232,7 +232,7 @@ impl Budget {
     /// formula's data for it), builds the document and lays it out off the UI thread.
     pub(in crate::presupuesto) fn print_report(&mut self, what: Report, settings: PrintSettings, output: Output, cx: &mut Context<Self>) {
         let snapshot = self.snapshot.clone();
-        let levels = crate::comun::estilo::sheet_style::current(cx).printed();
+        let levels = crate::comun::printed_levels(&crate::comun::estilo::sheet_style::current(cx));
         let name = what.label();
         self.message = t!("print.working", report = name).into();
         self.error = false;

@@ -2,6 +2,7 @@
 //! and project users (only the projects ticked for them, seen or edited). The rules live in
 //! the server (`connection/server/users.rs`, `members.surql`); this page lists and edits them.
 
+use bix_ui::form::{card, field, heading};
 use std::collections::BTreeSet;
 
 use gpui_kit::{
@@ -20,11 +21,11 @@ use rust_i18n::t;
 
 use crate::inicio::{
     Home,
-    layout::{card, field, heading},
 };
 use crate::{
     comun::{estilo::table::record_id, on_tokio},
-    conexion::{error::SessionError, server::role_label},
+    comun::errores::SessionError,
+    conexion::server::role_label,
 };
 use bix_core::conexion::{DatabaseUser, ProjectMember, Role};
 

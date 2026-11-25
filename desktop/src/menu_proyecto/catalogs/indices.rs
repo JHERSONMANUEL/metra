@@ -17,7 +17,7 @@ use gpui_kit::{
 use rust_i18n::t;
 
 use crate::comun::on_tokio;
-use crate::conexion::error::{SessionError, rule_in_words};
+use crate::comun::errores::{SessionError, rule_in_words};
 use crate::inicio::{Home, Page};
 
 impl Home {

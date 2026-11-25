@@ -53,7 +53,7 @@ use rust_i18n::t;
 
 use crate::comun::estilo::toolbar::{bar, rule, tool};
 use crate::comun::on_tokio;
-use crate::conexion::{error::explain, server::renewing};
+use crate::{comun::errores::explain, conexion::server::renewing};
 
 /// Events the cronograma emits to its owner (`Budget` -> `Home`).
 #[derive(Clone, Debug)]
@@ -310,7 +310,7 @@ impl Schedule {
             return;
         }
         if let Err(rule) = settings.check() {
-            return self.say_error(crate::conexion::error::rule_in_words(&rule), cx);
+            return self.say_error(crate::comun::errores::rule_in_words(&rule), cx);
         }
         let repository = self.repository.clone();
         let credentials = self.credentials.clone();

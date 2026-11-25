@@ -1,4 +1,4 @@
-use crate::conexion::error::SessionError;
+use crate::comun::errores::SessionError;
 use std::{
     fs::OpenOptions,
     net::{Ipv4Addr, TcpListener, UdpSocket},

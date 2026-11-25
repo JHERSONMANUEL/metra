@@ -1,11 +1,11 @@
 //! Ajustes → Actualizaciones: the channel, looking for a newer BIX, installing it and restarting.
 //! BIX also looks once when it starts, if a channel is set (`Home::new`).
 
+use bix_ui::form::{card, field, heading};
 use rust_i18n::t;
 
 use super::{
     Home, Page,
-    layout::{card, field, heading},
 };
 use crate::{
     comun::on_tokio,

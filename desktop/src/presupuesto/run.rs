@@ -1,7 +1,7 @@
 //! Talking to the database: every change goes through `run_all`, which saves it and patches
 //! the budget on screen with what it read back; `confirm` asks first.
 
-use crate::conexion::error::explain;
+use crate::comun::errores::explain;
 use bix_core::presupuesto::{BudgetChange, IndexedSnapshot};
 use gpui_kit::{component::WindowExt, *};
 use rust_i18n::t;
@@ -82,7 +82,7 @@ impl Budget {
         }
         if self.read_only() && !changes.is_empty() {
             self.error = true;
-            self.message = crate::conexion::error::explain(&bix_core::comun::Rule::ReadOnly.into()).into();
+            self.message = crate::comun::errores::explain(&bix_core::comun::Rule::ReadOnly.into()).into();
             cx.notify();
             return;
         }

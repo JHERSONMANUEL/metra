@@ -20,7 +20,7 @@ const KEEP_DAYS: usize = 14;
 
 /// Where the log files are: `logs` next to `config.json`.
 pub fn folder() -> PathBuf {
-    crate::conexion::config::config_path().with_file_name("logs")
+    crate::comun::config::config_path().with_file_name("logs")
 }
 
 /// Starts the log for this run. Without a folder to write in, BIX runs without a log.

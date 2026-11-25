@@ -1,4 +1,4 @@
-use crate::conexion::error::SessionError;
+use crate::comun::errores::SessionError;
 use serde::{Deserialize, Serialize};
 
 /// PID plus kernel creation time prevents acting on a reused PID.

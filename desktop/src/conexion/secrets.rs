@@ -1,7 +1,7 @@
 //! Secrets kept on this computer, readable only by the same Windows user (DPAPI): a hosted
 //! server's credential and, if the user chooses, a remote sign-in (`remembered.rs`).
 
-use crate::conexion::error::SessionError;
+use crate::comun::errores::SessionError;
 
 #[cfg(windows)]
 fn transform(input: &[u8], encrypt: bool) -> Result<Vec<u8>, SessionError> {

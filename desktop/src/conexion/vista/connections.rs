@@ -1,8 +1,8 @@
+use bix_ui::form::{card, field, heading};
 use crate::conexion::remembered;
 use crate::conexion::server::AuthModeText;
 use crate::inicio::{
     Home, Page,
-    layout::{card, field, heading},
 };
 use bix_core::conexion::AuthMode;
 use gpui_kit::{

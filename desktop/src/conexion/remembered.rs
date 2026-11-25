@@ -3,7 +3,7 @@
 //! user (`secrets`, DPAPI) in `remembered.bin` next to `config.json`. Another user or computer
 //! cannot read it, and it is never written in plain text. One login: the last remembered.
 
-use crate::conexion::error::SessionError;
+use crate::comun::errores::SessionError;
 use std::path::{Path, PathBuf};
 
 use bix_core::conexion::{AuthMode, RemoteLogin};

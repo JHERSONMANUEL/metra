@@ -247,7 +247,7 @@ impl Home {
         {
             entries.push(action(IconName::ArrowRight, t!("palette.reconnect", place = place).to_string(), Target::Reconnect));
         }
-        let (mode, icon, label) = crate::comun::estilo::theme::other(cx);
+        let (mode, icon, label) = crate::comun::theme_switch(cx);
         entries.push(action(icon, label, Target::Theme(mode)));
         entries
     }

@@ -16,7 +16,7 @@ use gpui_kit::{
 use rust_i18n::t;
 
 use crate::comun::{estilo::table::record_id, on_tokio};
-use crate::conexion::error::SessionError;
+use crate::comun::errores::SessionError;
 use crate::inicio::Home;
 
 /// The most entries offered for what is typed.

@@ -15,7 +15,7 @@
 
 use std::{cell::Cell, rc::Rc};
 
-use crate::comun::estilo::row::hoverable;
+use crate::estilo::row::hoverable;
 use bix_core::comun::RecordId;
 use gpui_kit::{
     Bounds, ClickEvent, Context, Div, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, Keystroke, MouseButton, MouseDownEvent, MouseMoveEvent, ParentElement, Pixels, ScrollHandle,

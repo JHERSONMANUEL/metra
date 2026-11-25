@@ -29,13 +29,9 @@ pub fn set_text_size(size: Option<u8>, cx: &mut App) {
     cx.refresh_windows();
 }
 
-/// The theme not in use, with its icon and its name: what a switch offers.
-pub fn other(cx: &App) -> (ThemeMode, IconName, String) {
-    if cx.theme().mode == ThemeMode::Dark {
-        (ThemeMode::Light, IconName::Sun, rust_i18n::t!("palette.light").to_string())
-    } else {
-        (ThemeMode::Dark, IconName::Moon, rust_i18n::t!("palette.dark").to_string())
-    }
+/// The theme not in use, with its icon: what a switch offers (its name is the app's words).
+pub fn other(cx: &App) -> (ThemeMode, IconName) {
+    if cx.theme().mode == ThemeMode::Dark { (ThemeMode::Light, IconName::Sun) } else { (ThemeMode::Dark, IconName::Moon) }
 }
 
 /// The outline of a container (a pane, a card): stronger than the lines inside it, so each

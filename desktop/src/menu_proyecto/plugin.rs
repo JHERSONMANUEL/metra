@@ -14,7 +14,8 @@ use gpui_kit::*;
 use rust_i18n::t;
 
 use crate::{
-    conexion::{error::SessionError, server::ServerSession},
+    comun::errores::SessionError,
+    conexion::server::ServerSession,
     inicio::{Command, Home},
 };
 

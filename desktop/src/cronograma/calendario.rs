@@ -17,7 +17,7 @@ use rust_i18n::t;
 
 use super::Schedule;
 use crate::comun::estilo::table::record_id;
-use crate::conexion::error::rule_in_words;
+use crate::comun::errores::rule_in_words;
 
 #[derive(Default)]
 pub(super) struct CalendarState {

@@ -2,11 +2,11 @@
 //! or from its menu, «Editar datos»). Its dates are picked on a calendar; the plazo, in calendar
 //! days, working days or months, gives the end from the start.
 
+use bix_ui::form::{card, field, heading};
 use bix_core::menu_proyecto::TermUnit;
 
 use crate::inicio::{
     Home,
-    layout::{card, field, heading},
 };
 use gpui_kit::{
     component::{

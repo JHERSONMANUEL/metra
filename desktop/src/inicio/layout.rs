@@ -14,7 +14,6 @@ use gpui_kit::{
     component::{
         ActiveTheme, Disableable, Icon, Selectable, Sizable,
         button::{Button, ButtonVariants},
-        input::Input,
         kbd::Kbd,
         menu::{DropdownMenu, PopupMenuItem},
     },
@@ -28,47 +27,6 @@ const CONTENT: f32 = 1320.;
 /// The column every page and its heading sit in.
 fn column() -> Div {
     div().w_full().max_w(px(CONTENT)).mx_auto()
-}
-
-pub(crate) fn card(cx: &App) -> Div {
-    div().flex().flex_col().gap_4().p_6().bg(cx.theme().background).border_1().border_color(crate::comun::estilo::theme::edge(cx)).rounded_xl().min_w_0()
-}
-
-pub(crate) fn heading(title: impl Into<SharedString>, subtitle: impl Into<SharedString>, cx: &App) -> Div {
-    let title: SharedString = title.into();
-    let subtitle: SharedString = subtitle.into();
-    div().flex().flex_col().gap_2().child(div().font_semibold().text_lg().child(title)).child(div().text_sm().text_color(cx.theme().muted_foreground).child(subtitle))
-}
-
-pub(crate) fn field(label: impl Into<SharedString>, input: &Entity<gpui_kit::component::input::InputState>, disabled: bool, cx: &App) -> Div {
-    div().flex().flex_col().gap_2().flex_1().min_w_0().child(div().text_sm().text_color(cx.theme().muted_foreground).child(label.into())).child(Input::new(input).disabled(disabled))
-}
-
-/// An icon on its tinted square, as the cards and tiles that lead somewhere start.
-pub(crate) fn badge(icon: IconName, cx: &App) -> Div {
-    div().size_12().flex_none().rounded_xl().bg(cx.theme().accent).flex().items_center().justify_center().child(Icon::new(icon).size_6().text_color(cx.theme().primary))
-}
-
-/// A card's title and the line under it, next to its badge.
-pub(crate) fn titled(title: impl Into<SharedString>, hint: impl Into<SharedString>, cx: &App) -> Div {
-    div()
-        .flex()
-        .flex_col()
-        .gap_1()
-        .flex_1()
-        .min_w_0()
-        .child(div().text_lg().font_semibold().truncate().child(title.into()))
-        .child(div().text_sm().text_color(cx.theme().muted_foreground).child(hint.into()))
-}
-
-/// A search box: the icon, then what is typed (Enter searches: `comun::on_enter`).
-pub(crate) fn search_box(input: &Entity<gpui_kit::component::input::InputState>, disabled: bool) -> Div {
-    div().flex_1().min_w_0().max_w(px(420.)).child(Input::new(input).prefix(Icon::new(IconName::Search).small()).disabled(disabled))
-}
-
-/// A short state in a rounded tag («En ejecución»): the same in the list and in the project.
-pub(crate) fn pill(text: String, cx: &App) -> Div {
-    div().flex_none().px_2().py_0p5().rounded_full().bg(cx.theme().accent).text_color(cx.theme().accent_foreground).text_xs().font_medium().child(text)
 }
 
 /// A step of the trail: its name, where it goes and, behind its chevron, where one can go from
@@ -397,7 +355,7 @@ impl Home {
             .child(div().truncate().child(state))
             .tooltip(crate::comun::tip(t!("nav.server")))
             .when(!self.busy, |chip| chip.cursor_pointer().on_click(cx.listener(|this, _, _, cx| this.visit(this.connection_page(), cx))));
-        let (other, icon, tip) = crate::comun::estilo::theme::other(cx);
+        let (other, icon, tip) = crate::comun::theme_switch(cx);
         // What is clicked covers the bar: on Windows the bar is the window's caption, and a press
         // that reaches it moves the window instead of clicking. The empty room still moves it.
         let way = div().flex().items_center().gap_2().flex_1().min_w_0().child(logo.occlude()).child(div().occlude().child(self.version_chip(cx))).child(self.trail_bar(cx).occlude());

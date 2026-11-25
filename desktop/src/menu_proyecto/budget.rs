@@ -1,6 +1,6 @@
 //! How Home opens the budget of the open project. The budget view itself is `crate::presupuesto`.
 
-use crate::conexion::error::explain;
+use crate::comun::errores::explain;
 use bix_core::comun::DbError;
 use gpui_kit::*;
 use rust_i18n::t;

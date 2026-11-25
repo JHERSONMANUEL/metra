@@ -18,7 +18,7 @@ pub(crate) fn location(project: &Project, separator: &str) -> String {
 }
 use crate::comun::fecha::{date_state, picked, show};
 use crate::comun::on_tokio;
-use crate::conexion::error::SessionError;
+use crate::comun::errores::SessionError;
 
 /// A project being created, or the open one: its menu shows `saved`, its form edits the fields.
 pub(crate) struct ProjectEditor {
@@ -117,13 +117,13 @@ impl Home {
         let Some(place) = self.database_place() else {
             return;
         };
-        let last = crate::conexion::config::LastProject { place, name: name.to_owned() };
+        let last = crate::comun::config::LastProject { place, name: name.to_owned() };
         if self.last_project.as_ref() == Some(&last) {
             return;
         }
         self.last_project = Some(last.clone());
         cx.background_spawn(async move {
-            if let Err(error) = crate::conexion::config::save_last_project(last) {
+            if let Err(error) = crate::comun::config::save_last_project(last) {
                 tracing::warn!("last project not saved: {error}");
             }
         })

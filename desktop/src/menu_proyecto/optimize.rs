@@ -20,7 +20,7 @@ use crate::comun::{
     estilo::{scroll::scrolled, table::record_id},
     on_tokio,
 };
-use crate::conexion::error::SessionError;
+use crate::comun::errores::SessionError;
 use crate::inicio::Home;
 
 /// A line of the groups: a group's heading, or an entry of a group.

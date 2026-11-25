@@ -8,7 +8,7 @@ pub(in crate::presupuesto) mod view;
 
 use crate::comun::on_tokio;
 use crate::{
-    conexion::error::explain,
+    comun::errores::explain,
     ia::assistant_error::{ai_in_words, notes_in_words, profile_in_words},
     ia::{assistant_badge, profiles_folder},
 };

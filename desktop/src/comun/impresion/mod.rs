@@ -30,7 +30,7 @@ use gpui_kit::{
 };
 use rust_i18n::t;
 
-use crate::conexion::{config, error::rule_in_words};
+use crate::comun::{config, errores::rule_in_words};
 
 /// Width of the options' side, in pixels of the dialog.
 const OPTIONS_WIDTH: f32 = 400.;

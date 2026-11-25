@@ -1,10 +1,10 @@
 //! The open project's page: its name with its data in one line and «Editar datos» in the
 //! heading, and its modules: the budget and its cronograma; the next ones are named on one line.
 
+use bix_ui::form::{badge, card, pill, titled};
 use super::projects::location;
 use crate::inicio::{
     Home,
-    layout::{badge, card, pill, titled},
 };
 use gpui_kit::{
     assets::IconName,

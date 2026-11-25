@@ -34,7 +34,7 @@ use crate::comun::estilo::sheet_style::tree_row;
 use crate::comun::estilo::table::{Colors, cell, colors, grid_row, header_cell, header_row, input_cell, record_id};
 use crate::comun::fecha::{date_state, picked};
 use crate::comun::marks::{ListActions, Marks, keyed, markable};
-use crate::conexion::error::rule_in_words;
+use crate::comun::errores::rule_in_words;
 
 pub(super) const CODE: f32 = 96.;
 pub(super) const NAME: f32 = 230.;

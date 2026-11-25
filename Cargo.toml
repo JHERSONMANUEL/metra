@@ -6,6 +6,7 @@ members = [
   "bix_backup",
   "bix_plugin",
   "bix_reports",
+  "bix_ui",
   "desktop",
   "bix_conversiones",
 ]

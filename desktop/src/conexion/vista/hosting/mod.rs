@@ -2,10 +2,10 @@ mod actions;
 mod form;
 mod form_actions;
 
-use crate::conexion::{config::Config, hosting::registry::ServerEntry};
+use bix_ui::form::{card, heading};
+use crate::{comun::config::Config, conexion::hosting::registry::ServerEntry};
 use crate::inicio::{
     Home,
-    layout::{card, heading},
 };
 use gpui_kit::{
     assets::IconName,

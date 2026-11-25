@@ -190,7 +190,7 @@ fn a_remembered_sign_in_can_be_forgotten_from_settings(cx: &mut TestAppContext) 
     // «Continuar» on that server signs in with it instead of showing the form.
     view.update(cx, |home, _, cx| {
         home.page = Page::Overview;
-        home.saved = Some(crate::conexion::config::Config { mode: Some("remote".into()), url: Some(url.clone()), ..Default::default() });
+        home.saved = Some(crate::comun::config::Config { mode: Some("remote".into()), url: Some(url.clone()), ..Default::default() });
         home.connect_saved(cx);
     });
     let (page, busy) = view.home(cx).read_with(cx, |home, _| (home.page, home.busy));
@@ -224,7 +224,7 @@ fn the_way_in_from_the_list_to_the_project_and_the_catalogs(cx: &mut TestAppCont
     });
     let view = open(cx, runtime);
     view.update(cx, |home, _, cx| {
-        home.saved = Some(crate::conexion::config::Config { mode: Some("local".into()), path: Some(path.display().to_string()), database: "obras".into(), ..Default::default() });
+        home.saved = Some(crate::comun::config::Config { mode: Some("local".into()), path: Some(path.display().to_string()), database: "obras".into(), ..Default::default() });
         cx.notify();
     });
     assert!(view.home(cx).read_with(cx, |home, _| home.page == Page::Welcome && home.saved_place().is_some_and(|place| place.ends_with("· obras"))));

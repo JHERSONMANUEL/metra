@@ -9,7 +9,7 @@
 
 mod view;
 
-use crate::conexion::error::rule_in_words;
+use crate::comun::errores::rule_in_words;
 use std::sync::Arc;
 
 use crate::comun::estilo::{menu::opens, toolbar::tool};
@@ -38,7 +38,8 @@ use crate::presupuesto::{
 };
 use crate::{
     comun::on_tokio,
-    conexion::{error::explain, server::renewing},
+    comun::errores::explain,
+    conexion::server::renewing,
 };
 
 const SYMBOL: f32 = 76.;

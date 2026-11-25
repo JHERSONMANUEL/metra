@@ -23,7 +23,7 @@ impl Home {
         }
         // The first port no saved server uses: several servers can run side by side.
         let port = (8000..u16::MAX).find(|port| self.servers.iter().all(|entry| entry.profile.port != *port)).unwrap_or(8000);
-        let profile = crate::conexion::config::Config { url: Some(format!("ws://127.0.0.1:{port}")), username: Some("bix_admin".into()), ..Default::default() };
+        let profile = crate::comun::config::Config { url: Some(format!("ws://127.0.0.1:{port}")), username: Some("bix_admin".into()), ..Default::default() };
         self.new_host_fields(&profile, window, cx);
         // A ready password, so a new server for this PC takes no typing; the form says to change
         // it before sharing on the network. An existing folder has its own.
@@ -50,7 +50,7 @@ impl Home {
             return;
         }
         let profile =
-            crate::conexion::config::Config { url: Some(format!("ws://127.0.0.1:{}", entry.profile.port)), username: Some(entry.profile.username.clone()), hosted: true, ..Default::default() };
+            crate::comun::config::Config { url: Some(format!("ws://127.0.0.1:{}", entry.profile.port)), username: Some(entry.profile.username.clone()), hosted: true, ..Default::default() };
         self.new_host_fields(&profile, window, cx);
         self.host_fields.name.update(cx, |field, cx| field.set_value(entry.profile.name.clone(), window, cx));
         self.host_path = Some(entry.profile.path.clone());

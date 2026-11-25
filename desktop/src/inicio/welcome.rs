@@ -2,11 +2,11 @@
 //! (the projects of the database, the project left open, or the last place to reconnect), the
 //! connection, the version and what is new in it.
 
+use bix_ui::form::{badge, card, titled};
 use rust_i18n::t;
 
 use super::{
     Home, Page,
-    layout::{badge, card, titled},
     update,
     updates::UpdateState,
 };

@@ -11,8 +11,8 @@ use std::{future::Future, ops::Deref, path::PathBuf};
 use bix_core::conexion::{self, AuthMode, Connection, ConnectionError, Credentials, Expiry, RemoteLogin, Role, Session};
 use bix_core::menu_proyecto::Project;
 
-use super::config::{self, Config};
-use super::error::{SessionError, connection_in_words, notice_in_words};
+use crate::comun::config::{self, Config};
+use crate::comun::errores::{SessionError, connection_in_words, notice_in_words};
 
 /// A sign-in mode's words in the sign-in form.
 pub trait AuthModeText {

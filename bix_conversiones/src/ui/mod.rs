@@ -6,11 +6,10 @@ mod plugin;
 mod texts;
 mod to_bix;
 
-use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 
 use gpui_kit::{
-    assets::{Assets, IconName},
+    assets::IconName,
     base::StyledExt,
     component::{ActiveTheme, Icon, Sizable, Theme, ThemeMode, button::Button},
     prelude::FluentBuilder,
@@ -21,29 +20,12 @@ use gpui_kit::{
 gpui_kit::assets::icon_assets!(MenuIcons, [Database, FileText, Layers]);
 
 /// The menu's icons, then GPUI Kit's.
-struct AppAssets;
-
-impl AssetSource for AppAssets {
-    fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
-        match MenuIcons.load(path)? {
-            Some(bytes) => Ok(Some(bytes)),
-            None => Assets.load(path),
-        }
-    }
-
-    fn list(&self, path: &str) -> Result<Vec<SharedString>> {
-        let mut paths = Assets.list(path)?;
-        paths.extend(MenuIcons.list(path)?);
-        paths.sort();
-        paths.dedup();
-        Ok(paths)
-    }
-}
+const APP_ASSETS: bix_ui::assets::WithKit<MenuIcons> = bix_ui::assets::WithKit(MenuIcons);
 
 /// Opens the window and runs until it closes: the converters, or as BIX's plugin, the one for
 /// `task`.
 pub fn run(task: Option<bix_plugin::Task>) {
-    application().with_assets(AppAssets).run(move |cx| {
+    application().with_assets(APP_ASSETS).run(move |cx| {
         init(cx);
         Theme::change(ThemeMode::Light, None, cx);
         cx.on_window_closed(|cx, _| {
@@ -263,10 +245,9 @@ fn safe_name(name: &str) -> String {
     if cleaned.is_empty() { texts::UNNAMED.to_owned() } else { cleaned }
 }
 
-/// The user's Documents folder (else the home folder, else the temporary one).
+/// The user's Documents folder as Windows knows it (also where OneDrive moved it), else home.
 fn documents() -> PathBuf {
-    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from);
-    home.as_ref().map(|h| h.join("Documents")).filter(|d| d.is_dir()).or(home).unwrap_or_else(std::env::temp_dir)
+    bix_ui::files::documents_folder()
 }
 
 impl Render for Conversiones {
@@ -310,7 +291,7 @@ mod tests {
     fn the_icons_shown_are_embedded() {
         use gpui_kit::{AssetSource, assets::IconName};
         for icon in [IconName::Database, IconName::FileText, IconName::Layers, IconName::Check] {
-            assert!(super::AppAssets.load(icon.path().as_ref()).unwrap().is_some(), "{icon:?}");
+            assert!(super::APP_ASSETS.load(icon.path().as_ref()).unwrap().is_some(), "{icon:?}");
         }
     }
 }

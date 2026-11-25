@@ -38,7 +38,7 @@ struct Settings {
 }
 
 fn settings_path() -> PathBuf {
-    crate::conexion::config::config_path().with_file_name("update.json")
+    crate::comun::config::config_path().with_file_name("update.json")
 }
 
 /// The saved channel, else the one built in (`BIX_UPDATE_URL` when compiling), else none.

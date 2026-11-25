@@ -5,7 +5,7 @@
 //! Amounts are computed by `budget::footer`, never stored.
 
 use crate::comun::estilo::toolbar::tool;
-use crate::conexion::error::rule_in_words;
+use crate::comun::errores::rule_in_words;
 use bix_core::comun::RecordId;
 use bix_core::presupuesto::{BudgetChange, FooterLine, FooterMethod, in_words, references};
 use gpui_kit::component::checkbox::Checkbox;

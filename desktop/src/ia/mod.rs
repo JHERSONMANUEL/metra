@@ -95,7 +95,7 @@ use std::path::PathBuf;
 use gpui_kit::{base::StyledExt, *};
 use rust_i18n::t;
 
-use crate::conexion::config::config_path;
+use crate::comun::config::config_path;
 
 /// The folder with the user's copies of the assistants (`metrados.yaml`, `base_de_datos.md`...).
 pub(crate) fn profiles_folder() -> PathBuf {

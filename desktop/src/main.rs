@@ -23,7 +23,7 @@ use gpui_kit::*;
 fn main() {
     comun::log::init();
     inicio::update::clean_previous();
-    conexion::config::clean_leftovers();
+    comun::config::clean_leftovers();
     // Tokio only waits on the database and the network (GPUI has its own pool for the rest): a
     // few workers serve one user, and every idle one still holds a stack and allocator caches.
     let workers = std::thread::available_parallelism().map_or(2, |n| n.get().clamp(2, 4));
@@ -36,14 +36,14 @@ fn main() {
         }
     };
 
-    let config = conexion::config::read_config();
+    let config = comun::config::read_config();
     i18n::init(config.as_ref().and_then(|c| c.locale.as_deref()));
     comun::estilo::theme::remember_text_size(config.as_ref().and_then(|c| c.text_size));
     // The assistants' client, built while the window opens: the panels only read it.
     runtime.spawn_blocking(ia::warm_up);
 
     let exit_runtime = runtime.clone();
-    application().with_assets(app_assets::AppAssets).run(move |cx| {
+    application().with_assets(app_assets::APP_ASSETS).run(move |cx| {
         init(cx);
         comun::estilo::theme::apply(gpui_kit::component::ThemeMode::Light, cx);
         cx.on_window_closed(|cx, _| {

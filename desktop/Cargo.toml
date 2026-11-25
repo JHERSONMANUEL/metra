@@ -15,6 +15,8 @@ path = "src/main.rs"
 bix_core = { path = "../bix_core" }
 # The assistants (`ia/`, the AI panels of the budget and the schedule).
 bix_ia = { path = "../bix_ia" }
+# The look, the forms' pieces and the file helpers, shared with BIX Conversiones.
+bix_ui = { path = "../bix_ui" }
 # The pipe to BIX Conversiones (`menu_proyecto/plugin.rs`): its frames only, no file format work.
 bix_plugin = { path = "../bix_plugin" }
 bix_reports = { path = "../bix_reports", features = ["printer"] }

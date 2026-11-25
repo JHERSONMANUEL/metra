@@ -3,33 +3,15 @@
 //! An icon missing from this list draws as an empty square: `every_icon_used_is_embedded`
 //! catches it.
 
-use std::borrow::Cow;
-
-use gpui_kit::{AssetSource, Result, SharedString, assets::Assets};
+use bix_ui::assets::WithKit;
 
 gpui_kit::assets::icon_assets!(
     ExtraIcons,
     [BookOpen, Building, CalendarDays, Calculator, ChartGantt, ChartLine, Database, DatabaseZap, House, Languages, Laptop, Layers, Pencil, Printer, Search, Server, ShoppingCart, Unplug, Users]
 );
 
-pub struct AppAssets;
-
-impl AssetSource for AppAssets {
-    fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
-        if let Some(bytes) = ExtraIcons.load(path)? {
-            return Ok(Some(bytes));
-        }
-        Assets.load(path)
-    }
-
-    fn list(&self, path: &str) -> Result<Vec<SharedString>> {
-        let mut paths = Assets.list(path)?;
-        paths.extend(ExtraIcons.list(path)?);
-        paths.sort();
-        paths.dedup();
-        Ok(paths)
-    }
-}
+/// BIX's icons, then GPUI Kit's.
+pub(crate) const APP_ASSETS: WithKit<ExtraIcons> = WithKit(ExtraIcons);
 
 #[cfg(test)]
 mod tests {
@@ -37,7 +19,7 @@ mod tests {
 
     use gpui_kit::{AssetSource, assets::IconName};
 
-    use super::AppAssets;
+    use super::APP_ASSETS;
 
     fn icons_used(folder: &Path, names: &mut BTreeSet<String>) {
         for entry in std::fs::read_dir(folder).unwrap() {
@@ -66,7 +48,7 @@ mod tests {
         let missing: Vec<_> = IconName::ALL
             .iter()
             .filter(|icon| used.contains(&format!("{icon:?}")))
-            .filter(|icon| AppAssets.load(icon.path().as_ref()).ok().flatten().is_none())
+            .filter(|icon| APP_ASSETS.load(icon.path().as_ref()).ok().flatten().is_none())
             .map(|icon| format!("{icon:?}"))
             .collect();
         assert!(missing.is_empty(), "add them to `icon_assets!`: {missing:?}");

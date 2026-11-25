@@ -284,7 +284,7 @@ fn receive_projects(wanted: &[String], target: &Target) {
                 let done = match target {
                     Target::Bix(folder) => {
                         let path = free_path(folder, name, "bix");
-                        std::fs::write(&path, &bytes).map_err(|e| texts::file_error(&path, &e))
+                        bix_ui::files::write_whole(&path, &bytes).map_err(|e| texts::file_error(&path, &e))
                     }
                     Target::Delphin(path) => add_to_base(&mut base, path, &bytes, name),
                 };

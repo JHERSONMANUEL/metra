@@ -25,7 +25,7 @@ use crate::comun::estilo::toolbar::tool;
 use crate::comun::i18n::words;
 use crate::comun::impresion::{Builder, Output, PrintJob, deliver, open_print};
 use crate::comun::on_tokio;
-use crate::conexion::{error::explain, server::renewing};
+use crate::{comun::errores::explain, conexion::server::renewing};
 
 /// Makes the open tab's report for a header and a sheet. Owns a copy of what it shows (the
 /// plan, the amounts), so it lays out off the UI thread.

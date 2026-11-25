@@ -3,7 +3,7 @@
 
 use bix_ia::{AiError, profile::ProfileError};
 
-use crate::conexion::error::rule_in_words;
+use crate::comun::errores::rule_in_words;
 
 /// What a proposal says beside its preview: the model's notes, then how many of its changes BIX
 /// left out (they are not valid). Empty when there is nothing to say.

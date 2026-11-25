@@ -35,7 +35,7 @@ use crate::comun::{
     marks::{KeyedOwner, Marks},
     on_tokio,
 };
-use crate::conexion::error::SessionError;
+use crate::comun::errores::SessionError;
 use crate::inicio::{Home, Page};
 
 use super::catalog_replace::Replacing;

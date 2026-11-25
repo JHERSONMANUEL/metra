@@ -1,11 +1,11 @@
 //! «Proyectos»: the page BIX opens on. Not connected, how to connect; connected, the projects
 //! of the database: one click opens one, and each row has its own edit and delete.
 
+use bix_ui::form::{card, heading, pill, search_box};
 use super::projects::location;
 use crate::comun::estilo::table::record_id;
 use crate::inicio::{
     Command, Home,
-    layout::{card, heading, pill, search_box},
 };
 use gpui_kit::{
     assets::IconName,

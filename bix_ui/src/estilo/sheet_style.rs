@@ -68,7 +68,7 @@ impl Tone {
     }
 
     /// The colour it prints with: the light theme's, on white paper; none for the text's.
-    fn printed(self) -> Option<[u8; 3]> {
+    pub fn printed(self) -> Option<[u8; 3]> {
         self.hex().map(|(light, _)| {
             let [_, red, green, blue] = light.to_be_bytes();
             [red, green, blue]
@@ -160,12 +160,6 @@ impl SheetStyle {
         }
     }
 
-    /// The same look for the reports (PDF, printer and Excel), level by level.
-    pub fn printed(&self) -> bix_reports::Levels {
-        let look = |style: LevelStyle| bix_reports::Look { color: style.tone.printed(), bold: style.bold };
-        bix_reports::Levels { level1: look(self.title1), level2: look(self.title2), level3: look(self.title3), level4: look(self.title4), item: look(self.item) }
-    }
-
     pub fn level_mut(&mut self, level: Level) -> &mut LevelStyle {
         match level {
             Level::Title1 => &mut self.title1,
@@ -238,9 +232,6 @@ mod tests {
         assert_eq!(Tone::Default.color(false), None, "the theme's own colour");
         assert_ne!(Tone::Blue.color(false), Tone::Blue.color(true), "lighter on the dark theme");
         assert_eq!(Tone::Red.printed(), Some([0xb9, 0x1c, 0x1c]), "printed as on the light theme");
-        let printed = SheetStyle { title2: LevelStyle { tone: Tone::Green, bold: false }, ..Default::default() }.printed();
-        assert_eq!(printed.level2, bix_reports::Look { color: Some([0x15, 0x80, 0x3d]), bold: false }, "reports follow the sheet");
-        assert_eq!(printed.item, bix_reports::Look { color: None, bold: false });
     }
 
     #[test]

@@ -1,12 +1,12 @@
+use bix_ui::form::{card, heading};
 use rust_i18n::t;
 
 use super::{
     Home,
-    layout::{card, heading},
 };
 use crate::comun::estilo::menu::{side_item, side_menu};
 use crate::comun::i18n::{self, Language};
-use crate::{comun::log, conexion::config, inicio::update};
+use crate::{comun::config, comun::log, inicio::update};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,

@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use crate::{
     comun::{documents_folder, file_safe, on_tokio},
-    conexion::error::SessionError,
+    comun::errores::SessionError,
     inicio::Home,
 };
 

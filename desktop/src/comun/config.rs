@@ -1,6 +1,6 @@
 //! The user's saved settings: `config.json` (last connection, language) and `host.json`.
 
-use crate::conexion::error::SessionError;
+use crate::comun::errores::SessionError;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};

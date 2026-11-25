@@ -2,6 +2,7 @@
 //! bold or not per level, and the partidas, one look for all (`comun::estilo::sheet_style`). A change is
 //! saved at once; the next budget opened and every report show it.
 
+use bix_ui::form::{card, heading};
 use gpui_kit::{
     base::StyledExt,
     component::{
@@ -14,10 +15,9 @@ use rust_i18n::t;
 
 use super::{
     Home,
-    layout::{card, heading},
 };
 use crate::comun::estilo::sheet_style::{self, Level, LevelStyle, SheetStyle, Tone};
-use crate::conexion::config;
+use crate::comun::config;
 
 impl Home {
     /// Changes one level and remembers it; a failure to save is told, the choice stays on screen.
