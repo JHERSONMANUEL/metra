@@ -1,0 +1,15 @@
+[package]
+name = "bix_backup"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+# Backups: the `.bix` project file (`bix_files`): its data and its bytes. No database, no BIX core, no UI, so any
+# program (BIX, a converter) reads and writes the same files. Versions come from the workspace.
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+zstd.workspace = true

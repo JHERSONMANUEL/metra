@@ -1,0 +1,32 @@
+[package]
+name = "bix_reports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "BIX's reports: documents as data, given as PDF (Typst), Excel, or to a printer."
+
+[lints]
+workspace = true
+
+[features]
+# Printers of this computer and print jobs (Windows: GDI). Only the app turns it on: the core
+# builds documents and never prints.
+printer = ["dep:windows"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+typst.workspace = true
+# `PagedDocument` lives here since 0.15 (typst no longer re-exports it); already built with typst.
+typst-layout.workspace = true
+typst-pdf.workspace = true
+typst-render.workspace = true
+rust_xlsxwriter.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+# Its own version, apart from GPUI's 0.62: new features there would rebuild GPUI.
+windows = { workspace = true, optional = true, features = [
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Printing",
+    "Win32_Storage_Xps",
+] }

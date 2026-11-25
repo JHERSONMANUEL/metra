@@ -1,0 +1,17 @@
+# Build output (large; rebuilt by cargo)
+target/
+
+# Local databases and the app's files (never part of the code)
+ejemplos/bix.server/
+logs/
+config.json
+remembered.bin
+*.surrealkv
+
+# Scratch notes that contain credentials or personal data
+history.txt
+
+# Per-user Claude settings
+.claude/settings.local.json
+Claude outputs/
+.claude/hooks/.ultimo-check

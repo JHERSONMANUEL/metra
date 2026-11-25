@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIX · Vista simulada</title>
+<style>
+  :root{
+    --bg:#f4f4f5; --card:#fff; --fg:#18181b; --muted:#71717a; --border:#e4e4e7;
+    --primary:#2563eb; --primary-fg:#fff; --accent:#eff6ff; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--fg);background:var(--bg);height:100vh;display:flex;flex-direction:column}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid transparent;padding:7px 12px;display:inline-flex;align-items:center;gap:6px;background:none;color:var(--fg)}
+  button:disabled{opacity:.5;cursor:default}
+  .primary{background:var(--primary);color:var(--primary-fg)}
+  .primary:hover{filter:brightness(1.08)}
+  .outline{border-color:var(--border);background:var(--card)}
+  .outline:hover,.ghost:hover{background:var(--accent)}
+  .small{padding:4px 9px;font-size:13px}
+  .sel{background:var(--accent);color:var(--primary);font-weight:600}
+  input,select{font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:8px;width:100%;background:#fff}
+  input:focus{outline:2px solid var(--primary);outline-offset:-1px}
+  label.f{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13px}
+
+  /* title bar */
+  .titlebar{height:42px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--card);border-bottom:1px solid var(--border)}
+  .logo{font-weight:800;color:var(--primary);letter-spacing:.5px;cursor:pointer;margin-right:6px}
+  .crumbs{display:flex;align-items:center;gap:4px;flex:1;min-width:0;color:var(--muted)}
+  .crumbs a{color:var(--muted);text-decoration:none;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}
+  .crumbs a:hover{background:var(--accent);color:var(--fg)}
+  .crumbs a.last{color:var(--fg);font-weight:600;cursor:default;background:none}
+  .chip{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border);border-radius:99px;font-size:12px;cursor:pointer}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  .dot.on{background:var(--ok)}
+
+  /* header band */
+  .band{background:var(--card);border-bottom:1px solid var(--border);padding:22px 32px 16px}
+  .band h1{margin:0;font-size:22px}
+  .band p{margin:4px 0 0;color:var(--muted)}
+  .bandrow{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  main{flex:1;overflow:auto;padding:24px 32px}
+  .status{display:flex;justify-content:space-between;gap:16px;padding:6px 32px;background:var(--card);border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:14px}
+  .card.hi{border-color:var(--primary)}
+  .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .col{display:flex;flex-direction:column;gap:24px}
+  .grow{flex:1;min-width:0}
+  .badge{width:40px;height:40px;border-radius:10px;background:var(--accent);color:var(--primary);display:grid;place-items:center;font-size:18px;flex:none}
+  .t{font-weight:600;font-size:15px}
+  .h{color:var(--muted);font-size:13px}
+  .xs{font-size:12px;color:var(--muted)}
+  .pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent);color:var(--primary);white-space:nowrap}
+  .pill.ok{background:#dcfce7;color:var(--ok)}
+  .pill.off{background:#f4f4f5;color:var(--muted)}
+  .welcome{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+  .welcome .main{flex:2 1 620px;min-width:min(520px,100%)}
+  .welcome .side{flex:1 1 340px;min-width:min(320px,100%)}
+  .openrow{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;width:100%}
+  .openrow:hover{background:var(--accent)}
+
+  .tiles{display:flex;flex-wrap:wrap;gap:16px}
+  .tile{flex:1 1 220px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .12s}
+  .tile:hover{border-color:var(--primary)}
+
+  .list{padding:0;gap:0;overflow:hidden}
+  .sec{padding:12px 20px 4px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border)}
+  .prow{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--border);cursor:pointer}
+  .prow:hover{background:#fafafa}
+  .prow:last-child{border-bottom:none}
+  .folder{width:36px;height:36px;border-radius:9px;background:var(--accent);color:var(--primary);display:grid;place-items:center;flex:none}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .tabs button{color:var(--muted)}
+  .tabs button.sel{color:var(--primary)}
+  .srv{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:10px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .adv{padding-left:16px;border-left:2px solid var(--border);display:flex;flex-direction:column;gap:14px}
+  .chk{display:flex;flex-direction:column;gap:2px}
+  .chk label{display:flex;align-items:center;gap:8px;color:var(--fg)}
+  .chk input{width:auto}
+  .settings{display:flex;gap:24px;align-items:flex-start}
+  .snav{width:210px;flex:none;display:flex;flex-direction:column;gap:2px}
+  .snav button{justify-content:flex-start;width:100%}
+  .modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .toast{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);background:#18181b;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:.92}
+  .note{font-size:12px;color:var(--muted);border:1px dashed var(--border);border-radius:8px;padding:8px 12px;background:#fafafa}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <span class="logo" onclick="go('welcome')">BIX</span>
+  <nav class="crumbs" id="crumbs"></nav>
+  <button class="ghost small" onclick="toast('Paleta: busca una página, un proyecto o una acción')">⌕ Buscar…</button>
+  <span class="chip" onclick="visit('database')"><span class="dot" id="dot"></span><span id="chipText">Sin conexión</span></span>
+  <button class="ghost small" onclick="visit('settings')" title="Configuración">⚙</button>
+</div>
+
+<div class="band" id="band"></div>
+<main id="main"></main>
+<div class="status"><span id="msg">Listo.</span><span>BIX 0.9.0 · simulación</span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- datos simulados ---------- */
+const S = {
+  page:'welcome', back:null,
+  conn:null,                // {mode,label,place}
+  saved:{mode:'Servidor',label:'Servidor Oficina',place:'Servidor Oficina · obras'},
+  last:'Pistas y veredas Jr. Los Pinos',
+  open:null,
+  search:'',
+  settings:'general',
+  hostForm:null,            // 'create' | 'open'
+  adv:false,
+  servers:[
+    {name:'Servidor Oficina', folder:'D:\\BIX\\oficina.server', port:8000, on:true, net:true},
+    {name:'Pruebas', folder:'D:\\BIX\\pruebas.server', port:8001, on:false, net:false},
+  ],
+  projects:[
+    {name:'Mejoramiento del colegio N° 1024', client:'Municipalidad Distrital de Ejemplo', where:'Cusco · Anta', status:'En ejecución'},
+    {name:'Pistas y veredas Jr. Los Pinos', client:'Municipalidad Provincial Demo', where:'Puno · Juliaca', status:'Expediente'},
+    {name:'Puesto de salud Villa Sol', client:'Gobierno Regional Muestra', where:'Arequipa · Camaná', status:'Licitación'},
+    {name:'Canal de riego Huaycco', client:'Junta de usuarios Simulada', where:'Apurímac · Abancay', status:'En ejecución'},
+    {name:'Losa deportiva San Martín', client:'Comunidad Ficticia', where:'Junín · Tarma', status:'Terminado'},
+  ],
+};
+
+const TITLES = {
+  welcome:['Inicio','Tus obras, tu conexión y lo nuevo de BIX, de un vistazo.'],
+  overview:['Proyectos','Haz clic en una obra para abrirla.'],
+  connect:['Bienvenido a BIX','Elige dónde están tus obras para empezar.'],
+  database:['Configurar base de datos','Elige cómo trabajar: solo en esta app, con un servidor o en uno remoto.'],
+  local:['Local embebido','Solo esta app, un proyecto a la vez.'],
+  hosting:['Servidor','Tus servidores en esta PC: varios proyectos abiertos a la vez.'],
+  remote:['Remoto','Pega la clave BIX que te dieron y entra.'],
+  server:['Conexión actual','Detalles y administración del espacio de trabajo.'],
+  settings:['Configuración','Personaliza las preferencias generales de tu aplicación.'],
+  project:['',''],
+  budget:['Presupuesto','Títulos, partidas, ACU, metrados e insumos.'],
+};
+const CONNECTION = ['database','local','hosting','remote','server'];
+const isVisit = p => p==='settings' || CONNECTION.includes(p);
+
+/* ---------- navegación ---------- */
+function go(p){
+  if (isVisit(p) && !isVisit(S.page)) S.back = S.page;
+  if (!isVisit(p)) S.back = null;
+  S.page = p; render();
+}
+function visit(p){
+  const open = p==='settings' ? S.page==='settings' : CONNECTION.includes(S.page);
+  if (open && S.back) return go(S.back);
+  go(p);
+}
+function msg(t){ document.getElementById('msg').textContent=t; }
+function toast(t){ const e=document.getElementById('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove('show'),1800); msg(t); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function connect(mode,label){
+  S.conn={mode,label,place:label+' · obras'}; S.saved={...S.conn};
+  toast('Conectado a '+label); go('overview');
+}
+function disconnect(){ S.conn=null; S.open=null; toast('Desconectado'); go('welcome'); }
+function openProject(name){ S.open=name; S.last=name; toast('Proyecto abierto: '+name); go('project'); }
+
+/* ---------- breadcrumbs ---------- */
+function crumbs(){
+  const c=[['Inicio','welcome']];
+  const base = isVisit(S.page) ? (S.back||null) : S.page;
+  if (base==='overview') c.push(['Proyectos','overview']);
+  if (base==='project'||base==='budget'){ c.push(['Proyectos','overview']); c.push([S.open,'project']); }
+  if (base==='budget') c.push(['Presupuesto','budget']);
+  if (S.page==='settings') c.push(['Configuración',null]);
+  else if (CONNECTION.includes(S.page)){
+    c.push(['Conexión','database']);
+    if (S.page!=='database') c.push([TITLES[S.page][0],null]);
+  }
+  const el=document.getElementById('crumbs');
+  el.innerHTML = c.map((x,i)=>{
+    const last=i===c.length-1;
+    return (i?'<span>›</span>':'')+`<a class="${last?'last':''}" ${!last&&x[1]?`onclick="go('${x[1]}')"`:''}>${i===0?'⌂ ':''}${esc(x[0])}</a>`;
+  }).join('');
+  document.getElementById('dot').className='dot'+(S.conn?' on':'');
+  document.getElementById('chipText').textContent=S.conn?S.conn.label:'Sin conexión';
+}
+
+/* ---------- piezas ---------- */
+const badge = i => `<div class="badge">${i}</div>`;
+const titled = (t,h) => `<div class="grow"><div class="t">${esc(t)}</div><div class="h">${esc(h)}</div></div>`;
+
+function runningHosts(){
+  const on=S.servers.filter(s=>s.on);
+  if(!on.length) return '';
+  return `<div class="col" style="gap:8px">${on.map(s=>`
+    <div class="srv"><span class="dot on"></span>
+      <div class="grow"><b>${esc(s.name)}</b> <span class="xs">· ws://127.0.0.1:${s.port}${s.net?' · en la red':''}</span></div>
+      <button class="outline small" onclick="connect('Servidor','${esc(s.name)}')">Conectar</button>
+      <button class="ghost small" onclick="go('hosting')">Ver</button>
+    </div>`).join('')}</div>`;
+}
+
+function tiles(){
+  const t=[
+    ['💻','Local embebido','Solo esta app, un proyecto a la vez. Lo más simple.','local'],
+    ['🖥','Servidor','Varios proyectos abiertos a la vez, en esta PC o compartidos en la red.','hosting'],
+    ['🌐','Remoto','Pega la clave BIX que te dieron y entra.','remote'],
+  ];
+  return `<div class="tiles">${t.map(x=>`
+    <div class="tile" onclick="go('${x[3]}')">${badge(x[0])}<div class="t">${x[1]}</div><div class="h">${x[2]}</div></div>`).join('')}</div>`;
+}
+
+function actionCard(title,hint,btn){
+  return `<div class="card hi"><div class="row">${badge('🗄')}${titled(title,hint)}${btn}</div></div>`;
+}
+
+function tabs(){
+  const t=[['database','⚙ Configurar base de datos']];
+  if(S.conn) t.push(['server','🗄 Conexión actual']);
+  t.push(['local','💻 Local embebido'],['hosting','🖥 Servidor'],['remote','🌐 Remoto']);
+  return `<div class="tabs">${t.map(x=>`<button class="ghost ${S.page===x[0]?'sel':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
+}
+
+/* ---------- páginas ---------- */
+const P = {};
+
+P.welcome = () => {
+  let way='';
+  if (S.conn){
+    way=`<div class="card hi"><div class="row">${badge('📁')}${titled('Tus proyectos','Las obras de obras: abre, crea o importa.')}</div>
+      ${S.open?`<div class="openrow" onclick="go('project')">🏢 <span class="h">Seguir en</span> <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.open)}</b></div>`:''}
+      <div><button class="primary" onclick="go('overview')">Ir a proyectos →</button></div></div>`;
+  } else if (S.saved){
+    way=actionCard('Continuar donde quedé',S.saved.place,`<button class="primary" onclick="connect('${S.saved.mode}','${esc(S.saved.label)}')">Continuar →</button>`);
+  }
+  const hint=S.conn?'Conectado a '+S.conn.place:'Sin conexión. Elige cómo trabajar en Configurar base de datos.';
+  const conn=`<div class="card"><div class="row">${badge('🗄')}${titled('Conexión',hint)}
+      <button class="outline" onclick="go('database')">⚙ Configurar base de datos</button></div>${runningHosts()}</div>`;
+  return `<div class="welcome">
+    <div class="main col">${way}${conn}</div>
+    <div class="side col">
+      <div class="card"><div class="row">${badge('ℹ')}${titled('BIX 0.9.0','Gestión de obras')}</div>
+        <div>Tienes la última versión (0.9.0).</div>
+        <div><button class="outline" onclick="toast('Buscando actualizaciones… ya tienes la última')">↻ Buscar actualizaciones</button></div></div>
+      <div class="card"><div class="t">Novedades de BIX 0.9.0</div>
+        <ul style="margin:0;padding-left:18px;color:var(--muted)">
+          <li>«Último usado» arriba en Proyectos.</li>
+          <li>Configurar base de datos: tres formas de trabajar.</li>
+          <li>Servidores: crear o abrir existente; «Buscar encendidos» a mano.</li>
+          <li>Unidades siempre en minúscula al importar.</li>
+        </ul></div>
+    </div></div>`;
+};
+
+P.overview = () => {
+  if(!S.conn) return P.database();
+  const q=S.search.trim().toLowerCase();
+  const list=S.projects.filter(p=>!q||p.name.toLowerCase().includes(q)||p.client.toLowerCase().includes(q));
+  const last=list.find(p=>p.name===S.last);
+  const row=p=>`<div class="prow" onclick="openProject('${esc(p.name)}')">
+      <div class="folder">📁</div>
+      <div class="grow"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</div>
+        <div class="xs">${esc(p.client)}  —  ${esc(p.where)}</div></div>
+      <span class="pill">${esc(p.status)}</span>
+      <button class="ghost small" title="Editar" onclick="event.stopPropagation();toast('Editar datos de '+${JSON.stringify(p.name).replace(/"/g,'&quot;')})">✎</button>
+      <button class="ghost small" title="Eliminar" onclick="event.stopPropagation();toast('Se pediría confirmar antes de eliminar')">🗑</button>
+      <span class="xs">›</span></div>`;
+  let body='';
+  if(!list.length) body=`<div style="padding:48px;text-align:center"><div style="font-size:28px">📂</div><div class="t">No se encontraron proyectos</div><div class="h">Prueba con otro nombre o cliente.</div></div>`;
+  else {
+    if(last) body+=`<div class="sec">Último usado</div>${row(last)}<div class="sec">Todos</div>`;
+    body+=list.filter(p=>p!==last).map(row).join('');
+  }
+  return `<div class="card list">${body}</div>`;
+};
+
+P.database = () => {
+  let current='';
+  if(S.conn) current=actionCard('Conexión actual','Conectado a '+S.conn.place,`<button class="primary" onclick="go('server')">Ver conexión →</button>`);
+  else if(S.saved) current=actionCard('Continuar donde quedé',S.saved.place,`<button class="primary" onclick="connect('${S.saved.mode}','${esc(S.saved.label)}')">Continuar →</button>`);
+  return `<div class="col">${current}${runningHosts()}
+    <div style="font-weight:600;font-size:13px">¿Cómo quieres trabajar?</div>${tiles()}
+    <div class="row" style="gap:10px"><button class="ghost" onclick="S.settings='servers';go('settings')">🖥 Administrar servidores</button>
+      <span class="xs">Avanzado: usuarios, accesos, copias y el resto de la configuración.</span></div></div>`;
+};
+
+P.local = () => tabs()+`<div class="grid2">
+  <div class="card"><div class="t">Crear espacio nuevo</div><div class="h">Una carpeta nueva en esta PC para tus obras.</div>
+    <label class="f">Nombre de la base<input value="obras"></label>
+    <div><button class="primary" onclick="connect('Local','Mis obras (local)')">＋ Crear y abrir</button></div></div>
+  <div class="card"><div class="t">Abrir espacio existente</div><div class="h">Elige una carpeta que ya usaste antes.</div>
+    <div class="row"><button class="outline" onclick="toast('Se abriría el selector de carpetas')">📂 Elegir carpeta</button><span class="xs">C:\\Users\\usuario\\Documents\\BIX\\obras</span></div>
+    <div><button class="outline" onclick="connect('Local','Mis obras (local)')">Abrir</button></div></div></div>`;
+
+P.hosting = () => {
+  if(S.hostForm) return tabs()+hostForm();
+  const on=S.servers.filter(s=>s.on).length;
+  return tabs()+`<div class="card">
+    <div class="row"><div class="grow"><div class="t">Tus servidores</div><div class="xs">Servidores: ${S.servers.length} · encendidos: ${on}</div></div>
+      <button class="ghost" title="Mira de nuevo cuáles están encendidos" onclick="toast('Lista actualizada: se revisaron los procesos y puertos')">↻ Buscar encendidos</button>
+      <button class="outline" onclick="S.hostForm='open';S.adv=false;render()">📂 Abrir existente</button>
+      <button class="primary" onclick="S.hostForm='create';S.adv=false;render()">＋ Crear servidor</button></div>
+    ${S.servers.map((s,i)=>`<div class="srv"><span class="dot ${s.on?'on':''}"></span>
+      <div class="grow"><b>${esc(s.name)}</b> <span class="pill ${s.on?'ok':'off'}">${s.on?'Encendido':'Apagado'}</span>${s.net?' <span class="pill">En la red</span>':''}
+        <div class="xs">${esc(s.folder)} · puerto ${s.port}</div></div>
+      ${s.on?`<button class="primary small" onclick="connect('Servidor','${esc(s.name)}')">Conectar</button>
+        <button class="outline small" onclick="toast('Clave BIX copiada')">⧉ Copiar clave</button>
+        <button class="ghost small" onclick="S.servers[${i}].on=false;toast('Servidor detenido')">■ Detener</button>`
+      :`<button class="outline small" onclick="S.servers[${i}].on=true;toast('Servidor encendido')">▶ Iniciar</button>
+        <button class="ghost small" onclick="toast('Configurar: nombre, puerto, red')">⚙</button>
+        <button class="ghost small" onclick="S.servers.splice(${i},1);toast('Quitado de la lista (los datos siguen en su carpeta)')">✕</button>`}
+    </div>`).join('')}</div>`;
+};
+
+function hostForm(){
+  const create=S.hostForm==='create';
+  return `<div class="card" style="max-width:640px">
+    <div><div class="t">${create?'Nuevo servidor':'Abrir servidor existente'}</div>
+      <div class="h">${create?'BIX crea la carpeta y lo enciende. Listo para usar en esta PC.':'Elige la carpeta de un servidor que ya usaste: vuelven sus datos y usuarios.'}</div></div>
+    <label class="f">Nombre<input value="${create?'Servidor nuevo':'Servidor recuperado'}"></label>
+    <div class="col" style="gap:6px"><span class="xs">${create?'Carpeta de datos':'Carpeta existente'}</span>
+      <div class="row"><button class="outline" onclick="toast('Se abriría el selector de carpetas')">📂 Elegir carpeta</button><span class="xs">D:\\BIX\\${create?'nuevo':'anterior'}.server</span></div></div>
+    <label class="f">${create?'Contraseña Root':'Contraseña Root o clave BIX'}<input type="password" value="${create?'12345678':''}"></label>
+    <div class="xs">${create?'Lista para esta PC. Cámbiala antes de compartir en la red.':'La que usaste al crearlo.'}</div>
+    <div class="chk"><label><input type="checkbox"> Compartir en la red</label><span class="xs" style="padding-left:24px">Otras PCs de tu oficina podrán entrar con la clave BIX.</span></div>
+    <div class="chk"><label><input type="checkbox" checked> Seguir encendido al cerrar BIX</label><span class="xs" style="padding-left:24px">Los demás siguen trabajando aunque cierres la app.</span></div>
+    <div><button class="ghost small" onclick="S.adv=!S.adv;render()">${S.adv?'▾':'▸'} Opciones avanzadas</button></div>
+    ${S.adv?`<div class="adv"><div class="row" style="align-items:flex-end"><label class="f" style="width:140px">Puerto local<input value="8002"></label><label class="f grow">Usuario Root<input value="bix_admin"></label></div></div>`:''}
+    <div class="row"><button class="primary" onclick="${create?`S.servers.push({name:'Servidor nuevo',folder:'D:\\\\BIX\\\\nuevo.server',port:8002,on:true,net:false})`:`S.servers.push({name:'Servidor recuperado',folder:'D:\\\\BIX\\\\anterior.server',port:8002,on:true,net:false})`};S.hostForm=null;toast('Servidor encendido')">${create?'Crear servidor':'Abrir servidor'}</button>
+      <button class="ghost" onclick="S.hostForm=null;render()">Cancelar</button></div></div>`;
+}
+
+P.remote = () => tabs()+`<div class="card" style="max-width:640px">
+  <div><div class="t">Pegar clave BIX</div><div class="h">Te la da quien administra el servidor. Trae la dirección, la base y el acceso.</div></div>
+  <label class="f">Clave BIX<input id="key" placeholder="BIX1-xxxx-xxxx-xxxx-xxxx"></label>
+  <div class="row"><button class="primary" onclick="connect('Remoto','Servidor de la oficina (remoto)')">Conectar →</button>
+    <button class="ghost small" onclick="document.getElementById('key').value='BIX1-DEMO-7Q2K-91XZ-LM04';toast('Clave pegada desde el portapapeles')">⧉ Pegar</button></div>
+  <details><summary class="xs" style="cursor:pointer">Usar dirección y usuario</summary>
+    <div class="col" style="gap:12px;margin-top:12px"><label class="f">Dirección<input value="wss://servidor.ejemplo:8000"></label>
+    <div class="grid2"><label class="f">Usuario<input value="usuario"></label><label class="f">Contraseña<input type="password" value="••••••••"></label></div></div></details>
+</div>`;
+
+P.server = () => {
+  if(!S.conn) return P.database();
+  return tabs()+`<div class="grid2">
+    <div class="card"><div class="t">Conectado</div>
+      <table><tr><th>Modo</th><td>${esc(S.conn.mode)}</td></tr><tr><th>Lugar</th><td>${esc(S.conn.label)}</td></tr>
+      <tr><th>Namespace</th><td>bix</td></tr><tr><th>Base de datos</th><td>obras</td></tr><tr><th>Tu rol</th><td>Administrador</td></tr></table>
+      <div class="row"><button class="outline" onclick="disconnect()">Desconectar de servidor</button></div></div>
+    <div class="card"><div class="t">Base de datos</div><div class="h">Elige dónde están tus obras.</div>
+      <label class="f">Namespace<select><option>bix</option><option>pruebas</option></select></label>
+      <label class="f">Base de datos<select><option>obras</option><option>obras_2025</option></select></label>
+      <div><button class="primary" onclick="toast('Base elegida: obras');go('overview')">Usar esta base</button></div></div></div>`;
+};
+
+P.settings = () => {
+  const secs=[['general','General'],['appearance','Apariencia'],['servers','Servidores'],['updates','Actualizaciones']];
+  let body='';
+  if(S.settings==='general') body=`<div class="card"><div class="t">General</div><label class="f">Idioma<select><option>Español</option><option>English</option></select></label>
+    <label class="f">Moneda<select><option>S/ Soles</option><option>US$ Dólares</option></select></label></div>`;
+  if(S.settings==='appearance') body=`<div class="card"><div class="t">Apariencia</div><div class="row"><button class="outline sel">☀ Claro</button><button class="outline">☾ Oscuro</button></div></div>`;
+  if(S.settings==='updates') body=`<div class="card"><div class="t">Actualizaciones</div><div>BIX 0.9.0 · al día</div><div><button class="outline" onclick="toast('Ya tienes la última versión')">↻ Buscar ahora</button></div></div>`;
+  if(S.settings==='servers') body=`<div class="col">
+    <div class="card"><div class="row"><div class="grow"><div class="t">Servidores de esta PC</div><div class="xs">Crear, abrir, iniciar y detener.</div></div><button class="outline" onclick="go('hosting')">Ir a Servidor →</button></div></div>
+    <div class="card"><div class="t">Usuarios y accesos</div>
+      <table><tr><th>Usuario</th><th>Rol</th><th>Proyectos</th><th></th></tr>
+      <tr><td>admin.demo</td><td>Administrador</td><td>Todos</td><td><button class="ghost small" onclick="toast('Editar usuario')">✎</button></td></tr>
+      <tr><td>ingeniero.uno</td><td>Editor</td><td>2</td><td><button class="ghost small" onclick="toast('Editar usuario')">✎</button></td></tr>
+      <tr><td>visor.obras</td><td>Lector</td><td>Todos</td><td><button class="ghost small" onclick="toast('Editar usuario')">✎</button></td></tr></table>
+      <div><button class="outline small" onclick="toast('Nuevo usuario')">＋ Nuevo usuario</button></div></div>
+    <div class="card"><div class="t">Copias de seguridad</div><div class="h">Guarda toda la base en un archivo, o vuelve a una copia.</div>
+      <div class="row"><button class="outline small" onclick="toast('Copia guardada (simulado)')">Guardar copia</button><button class="ghost small" onclick="toast('Se pediría elegir el archivo')">Restaurar…</button></div></div></div>`;
+  return `<div class="settings"><div class="snav">${secs.map(s=>`<button class="ghost ${S.settings===s[0]?'sel':''}" onclick="S.settings='${s[0]}';render()">${s[1]}</button>`).join('')}</div><div class="grow">${body}</div></div>`;
+};
+
+P.project = () => {
+  const p=S.projects.find(x=>x.name===S.open)||S.projects[0];
+  return `<div class="col">
+    <div class="card" style="align-items:center;text-align:center">
+      <div style="font-size:20px;font-weight:700">${esc(p.name)}</div>
+      <div class="row" style="justify-content:center"><span class="pill">${esc(p.client)}</span><span class="pill">${esc(p.where)}</span><span class="pill">${esc(p.status)}</span><span class="pill">180 días</span></div>
+      <div class="row" style="justify-content:center"><button class="outline small" onclick="toast('Editar datos')">✎ Editar datos</button><button class="outline small" onclick="toast('Exportado a .bix (simulado)')">⇩ Exportar…</button></div></div>
+    <div style="font-weight:600;font-size:13px">Módulos</div>
+    <div class="modules">
+      <div class="tile" onclick="go('budget')">${badge('🧮')}<div class="t">Presupuesto</div><div class="h">Títulos, partidas, ACU, metrados e insumos.</div></div>
+      <div class="tile" onclick="toast('Cronograma: Gantt con ruta crítica (simulado)')">${badge('📅')}<div class="t">Cronograma</div><div class="h">Gantt con ruta crítica, cronograma valorizado y compra de insumos.</div></div>
+    </div><div class="xs">Pronto: valorizaciones de obra.</div></div>`;
+};
+
+P.budget = () => `<div class="card list"><table>
+  <tr><th style="width:90px">Ítem</th><th>Descripción</th><th>Und.</th><th style="text-align:right">Metrado</th><th style="text-align:right">P.U.</th><th style="text-align:right">Parcial</th></tr>
+  <tr><td><b>01</b></td><td><b>OBRAS PROVISIONALES</b></td><td></td><td></td><td></td><td style="text-align:right"><b>4,850.00</b></td></tr>
+  <tr><td>01.01</td><td>Cartel de obra 3.60 x 2.40 m</td><td>und</td><td style="text-align:right">1.00</td><td style="text-align:right">1,250.00</td><td style="text-align:right">1,250.00</td></tr>
+  <tr><td>01.02</td><td>Almacén y caseta de guardianía</td><td>m2</td><td style="text-align:right">40.00</td><td style="text-align:right">90.00</td><td style="text-align:right">3,600.00</td></tr>
+  <tr><td><b>02</b></td><td><b>MOVIMIENTO DE TIERRAS</b></td><td></td><td></td><td></td><td style="text-align:right"><b>12,384.50</b></td></tr>
+  <tr><td>02.01</td><td>Excavación manual de zanjas</td><td>m3</td><td style="text-align:right">215.40</td><td style="text-align:right">38.50</td><td style="text-align:right">8,292.90</td></tr>
+  <tr><td>02.02</td><td>Relleno compactado con material propio</td><td>m3</td><td style="text-align:right">120.30</td><td style="text-align:right">34.01</td><td style="text-align:right">4,091.60</td></tr>
+  <tr><td><b>03</b></td><td><b>CONCRETO SIMPLE</b></td><td></td><td></td><td></td><td style="text-align:right"><b>18,920.00</b></td></tr>
+  <tr><td>03.01</td><td>Cimientos corridos f'c=100 kg/cm2 + 30% PG</td><td>m3</td><td style="text-align:right">55.00</td><td style="text-align:right">344.00</td><td style="text-align:right">18,920.00</td></tr>
+  <tr><td></td><td style="text-align:right"><b>Costo directo</b></td><td></td><td></td><td></td><td style="text-align:right"><b>36,154.50</b></td></tr>
+</table></div>`;
+
+/* ---------- cabecera por página ---------- */
+function band(){
+  let key=S.page;
+  if(key==='overview'&&!S.conn) key='connect';
+  if(key==='project'){
+    return `<div class="bandrow"><div><h1>${esc(S.open||'')}</h1><p>Información general de la obra.</p></div></div>`;
+  }
+  const [t,h]=TITLES[key];
+  let tools='';
+  if(S.page==='overview'&&S.conn){
+    tools=`<div class="row" style="gap:8px"><input style="width:220px" placeholder="Buscar" value="${esc(S.search)}" oninput="S.search=this.value;renderMain()">
+      <button class="ghost" onclick="toast('Lista actualizada')">↻</button>
+      <button class="outline" onclick="toast('Abre un archivo .bix y lo guarda como proyecto nuevo')">⇧ Importar…</button>
+      <button class="primary" onclick="toast('Nuevo proyecto (formulario)')">＋ Nuevo proyecto</button></div>`;
+  }
+  return `<div class="bandrow"><div><h1>${esc(t)}</h1><p>${esc(h)}</p></div>${tools}</div>`;
+}
+
+function renderMain(){ document.getElementById('main').innerHTML=(P[S.page]||P.welcome)(); }
+function render(){
+  crumbs();
+  document.getElementById('band').innerHTML=band();
+  renderMain();
+  document.getElementById('main').scrollTop=0;
+}
+render();
+</script>
+</body>
+</html>
