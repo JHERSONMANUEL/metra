@@ -939,8 +939,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "bix_app"
+version = "2026.0.13"
+dependencies = [
+ "bix_core",
+ "bix_ia",
+ "bix_reports",
+ "bix_ui",
+ "gpui-kit",
+ "image",
+ "log",
+ "rust-i18n",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "bix_backup"
-version = "2026.0.8"
+version = "2026.0.13"
 dependencies = [
  "serde",
  "serde_json",
@@ -948,22 +968,68 @@ dependencies = [
 ]
 
 [[package]]
+name = "bix_calc"
+version = "2026.0.13"
+
+[[package]]
+name = "bix_comun"
+version = "2026.0.13"
+dependencies = [
+ "bix_calc",
+ "hashbrown 0.17.1",
+ "rustc-hash 2.1.3",
+ "surrealdb",
+ "surrealdb-types",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "bix_conversiones"
-version = "2026.0.8"
+version = "2026.0.13"
 dependencies = [
  "bix_backup",
+ "bix_calc",
+ "bix_ui",
  "gpui-kit",
  "rusqlite",
 ]
 
 [[package]]
 name = "bix_core"
-version = "2026.0.8"
+version = "2026.0.13"
 dependencies = [
  "bix_backup",
+ "bix_comun",
+ "bix_cronograma",
+ "bix_presupuesto",
  "bix_reports",
- "calamine",
- "hashbrown 0.17.1",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "surrealdb",
+ "surrealdb-types",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
+name = "bix_cronograma"
+version = "2026.0.13"
+dependencies = [
+ "bix_calc",
+ "bix_comun",
+ "bix_presupuesto",
+ "bix_reports",
+ "rustc-hash 2.1.3",
+ "surrealdb",
+ "surrealdb-types",
+]
+
+[[package]]
+name = "bix_ia"
+version = "2026.0.13"
+dependencies = [
+ "bix_core",
  "reqwest",
  "rustc-hash 2.1.3",
  "serde",
@@ -976,8 +1042,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "bix_impresion"
+version = "2026.0.13"
+dependencies = [
+ "bix_reports",
+ "bix_ui",
+ "gpui-kit",
+ "image",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "bix_presupuesto"
+version = "2026.0.13"
+dependencies = [
+ "bix_calc",
+ "bix_comun",
+ "bix_reports",
+ "calamine",
+ "hashbrown 0.17.1",
+ "rustc-hash 2.1.3",
+ "surrealdb",
+ "surrealdb-types",
+]
+
+[[package]]
 name = "bix_reports"
-version = "2026.0.8"
+version = "2026.0.13"
 dependencies = [
  "rust_xlsxwriter",
  "serde",
@@ -987,6 +1079,17 @@ dependencies = [
  "typst-pdf",
  "typst-render",
  "windows 0.62.2",
+]
+
+[[package]]
+name = "bix_ui"
+version = "2026.0.13"
+dependencies = [
+ "gpui-kit",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2162,14 +2265,15 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "2026.0.8"
+version = "2026.0.13"
 dependencies = [
+ "bix_app",
  "bix_backup",
  "bix_core",
+ "bix_ia",
  "bix_reports",
+ "bix_ui",
  "gpui-kit",
- "image",
- "log",
  "reqwest",
  "rust-i18n",
  "rustc-hash 2.1.3",
@@ -2178,6 +2282,8 @@ dependencies = [
  "sha2 0.11.1",
  "tokio",
  "tracing",
+ "ui_cronograma",
+ "ui_presupuesto",
  "windows-sys 0.61.2",
 ]
 
@@ -12030,6 +12136,38 @@ dependencies = [
  "memoffset",
  "tempfile",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ui_cronograma"
+version = "2026.0.13"
+dependencies = [
+ "bix_app",
+ "bix_core",
+ "bix_ia",
+ "bix_reports",
+ "bix_ui",
+ "gpui-kit",
+ "rust-i18n",
+ "rustc-hash 2.1.3",
+ "tracing",
+]
+
+[[package]]
+name = "ui_presupuesto"
+version = "2026.0.13"
+dependencies = [
+ "bix_app",
+ "bix_core",
+ "bix_ia",
+ "bix_reports",
+ "bix_ui",
+ "gpui-kit",
+ "rust-i18n",
+ "rustc-hash 2.1.3",
+ "tokio",
+ "tracing",
+ "ui_cronograma",
 ]
 
 [[package]]

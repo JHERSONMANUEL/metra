@@ -1,0 +1,227 @@
+# El core de BIX
+
+Todo el trabajo de BIX sin interfaz: reglas, cálculo, base de datos, reportes y archivos `.bix`.
+Ninguna crate de `core/` depende de `ui/`. Cada crate compila por separado, así que un cambio en
+el cronograma no recompila el presupuesto. Con LTO y `codegen-units=1`, esa separación no cuesta
+nada en el ejecutable final.
+
+> Versión del workspace: `2026.0.12`. Números de líneas aproximados (solo `.rs`).
+
+## Carpetas
+
+```
+core/
+├── bix_calc          reglas puras: redondeo, fechas, calendario, costo de una fila      (~630)
+├── bix_backup        formato .bix y tubería de plugins                                 (~660)
+├── bix_reports       Document → PDF (Typst) / Excel / impresora                        (~1 900)
+├── bix_comun         ids, errores, reglas, esquema de la BD, texto, verificado        (~1 400, 4 .surql)
+├── bix_presupuesto   partidas, ACUs, metrados, GG, pie, fórmula, reportes             (~8 500, 52 .surql)
+├── bix_cronograma    CPM, plazo, recursos, insumos, valorizado, MS Project            (~3 700, 2 .surql)
+├── bix_core          conexión, proyectos, .bix; fachada que re-exporta las tres       (~6 600, 13 .surql)
+└── bix_ia            asistentes de IA (Claude) del presupuesto y del cronograma       (~3 100, 1 .surql)
+```
+
+## Jerarquía de dependencias
+
+Las flechas significan «usa a». Nada apunta hacia arriba, y no hay ciclos.
+
+```mermaid
+graph TD
+    ia[bix_ia] --> core[bix_core]
+    core --> crono[bix_cronograma]
+    core --> pres[bix_presupuesto]
+    core --> comun[bix_comun]
+    core --> backup[bix_backup]
+    core --> reports[bix_reports]
+    crono --> pres
+    crono --> comun
+    crono --> calc[bix_calc]
+    crono --> reports
+    pres --> comun
+    pres --> calc
+    pres --> reports
+    comun --> calc
+```
+
+Por capas, de la base a la cima:
+
+| Capa | Crates | Qué sabe |
+|---|---|---|
+| 0 · puras | `bix_calc`, `bix_backup`, `bix_reports` | Nada de BD ni de dominio de proyectos. `bix_calc` no tiene dependencias. |
+| 1 · base | `bix_comun` | Ids, errores y el esquema de SurrealDB |
+| 2 · dominio | `bix_presupuesto` → `bix_cronograma` | El presupuesto, y el cronograma encima de él |
+| 3 · fachada | `bix_core` | Abrir la BD, proyectos, `.bix` |
+| 4 · asistentes | `bix_ia` | Usa solo la API pública de `bix_core` |
+
+Dependencias externas principales:
+
+| Crate | Externas |
+|---|---|
+| `bix_calc` | ninguna |
+| `bix_backup` | serde, serde_json, zstd |
+| `bix_reports` | typst (+layout, pdf, render), rust_xlsxwriter, windows (feature `printer`) |
+| `bix_comun` | surrealdb, surrealdb-types, thiserror, rustc-hash, hashbrown |
+| `bix_presupuesto` | surrealdb, rustc-hash, hashbrown (`inline-more`), calamine |
+| `bix_cronograma` | surrealdb, rustc-hash |
+| `bix_core` | surrealdb (`kv-surrealkv`, `protocol-ws`, `allocator`), tokio, serde, serde_json, thiserror |
+| `bix_ia` | reqwest (`json`, `rustls`), serde_norway (YAML), serde |
+
+Solo `bix_core` elige el motor de SurrealDB (SurrealKV local y WebSocket). El resto usa sus
+tipos.
+
+## Ejecutables que usan el core
+
+En `core/` no hay ejecutables; todos están en `ui/`.
+
+| Binario | Crate | Usa del core |
+|---|---|---|
+| `desktop` (la app BIX) | `ui/desktop` (+ `bix_app`, `ui_presupuesto`, `ui_cronograma`) | `bix_core`, `bix_ia`, `bix_reports`, `bix_backup` |
+| `bix_conversiones` (plugin Delphin ↔ BIX) | `ui/bix_conversiones` | `bix_backup`, `bix_calc` (sin SurrealDB) |
+| `bix_impresion` | `ui/bix_impresion` | `bix_reports` |
+
+Por eso existe `bix_calc`: Conversiones aplica las mismas reglas de redondeo, fechas y costos
+que el core sin arrastrar la base de datos.
+
+---
+
+## Módulos por crate
+
+### `bix_calc`: reglas puras
+| Módulo | Contenido |
+|---|---|
+| `numero` | Cómo se redondean y escriben las cifras (`rounded`, `money`), con el ajuste tipo Excel (1.005 → 1.01) |
+| `calendario` | `Date` (días desde 1970), `Calendar` (días laborables y feriados), `peru_holidays`, error `NoWorkdays` |
+| `costo` | Costo de una fila: `%mo`, cuadrilla, merma, parcial de metrado, kilos de acero |
+
+### `bix_backup`: archivos `.bix`
+| Módulo | Contenido |
+|---|---|
+| `bix_files::model` | Lo que guarda un `.bix` (`ProjectFile`, `ItemInfo`, `LinkInfo`…), sin ids |
+| `bix_files::format` | Bytes: magia + JSON comprimido con zstd |
+| `bix_files::check` | Que todo lo nombrado exista en el archivo |
+| `bix_files::error` | `FileError` como dato |
+| `plugin` | Tubería BIX ↔ plugins (solo std) |
+
+### `bix_reports`: documentos
+| Módulo | Contenido |
+|---|---|
+| `document` | `Document`: encabezado, tablas, textos, `labels` traducidos |
+| `page` | `PageSetup`: papel, márgenes, orientación |
+| `pdf` | Maquetado con Typst (`document.typ`) |
+| `excel` | `Sheet` (tablas de datos), CSV y XLSX, documentos a Excel |
+| `printer` | Impresión directa en Windows (feature `printer`) |
+
+### `bix_comun`: lo compartido
+| Módulo | Contenido |
+|---|---|
+| `id` | `RecordId` interno: cada id existe una vez durante toda la ejecución |
+| `error` | `DbError` y cómo se leen los errores de SurrealDB (`Said`) |
+| `rule` | `Rule`: todas las reglas como dato (`rule:<clave>` en los `THROW`) |
+| `domain_error` | `DomainError` de los datos del proyecto |
+| `schema` + `schema/*.surql` | Esquema de la BD: tablas, jerarquía, catálogo, únicos |
+| `texto` | Búsqueda sin acentos (`fold`, `Query`, `top`), `split_line`, `parse_number` |
+| `verificado` | Huella de «verificar antes de imprimir» |
+| `query_lint` (test) | Guarda contra `WHERE` sin índice en bucles; revisa los `.surql` de todo `core/` |
+| `Words`, `keys`, `test_path` | Textos que da la app; ayudas de test (feature `test-support`) |
+
+### `bix_presupuesto`: el presupuesto
+Su centro es `BudgetRepository`: abre un proyecto, lo lee (`load`) y aplica `BudgetChange`.
+Cada cambio es una transacción con la recarga en la misma petición.
+
+| Módulo | Contenido |
+|---|---|
+| `model` | Datos y reglas puras: partidas, títulos, códigos, insumos, ACUs |
+| `indexed` | `IndexedSnapshot`: el snapshot con sus búsquedas, armado una vez |
+| `amount` | `Amount`: número del presupuesto leído una vez |
+| `costs` | La pasada de costos (usa `bix_calc::costo`) |
+| `expr` | Evaluador de fórmulas sin asignaciones (metrados, pie) |
+| `format` | Códigos `01.02` → `1.2` y montos (sobre `bix_calc`) |
+| `change/` | `BudgetChange`, su validación (`validate`) y su consulta (`prepare`) |
+| `reload` | Releer solo hasta donde llega el cambio |
+| `queries/*.surql` | Las 52 consultas de escritura |
+| `metrados/` | `measurement` (por filas) y `steel` (acero en kilos, catálogo de barras) |
+| `overhead` | Gastos generales |
+| `footer` | Pie de presupuesto |
+| `formula/` | Fórmula polinómica: `polynomial` (cálculo), `indices` (INEI desde archivo), `store` |
+| `reportes/` | Presupuesto, ACUs, insumos, GG, fórmula, metrados; CSV/Excel (`sheet`, `table`, `import`) |
+| `review` | «Verificar» del presupuesto |
+| `verificado` | Guarda la huella de la última verificación limpia |
+| `search` | Autocompletado sobre el catálogo |
+
+### `bix_cronograma`: el cronograma
+Fechas y duraciones nunca se guardan: siguen al presupuesto. Solo se guarda lo que fija el
+usuario.
+
+| Módulo | Contenido |
+|---|---|
+| `calendario` | Re-exporta `bix_calc::calendario` |
+| `tareas` | `TaskSettings` de cada partida y la duración que da (metrado ÷ rendimiento) |
+| `dependencias` | Predecesoras (`1.2FC+2`, `+7dc` en días calendario), chequeo de ciclos |
+| `ruta_critica` | CPM sobre CSR: holguras, partidas críticas, `Plan`, `candidate_paths` (rutas posibles) |
+| `plazo` | Ajustar al plazo acortando la ruta crítica |
+| `recursos` | Obreros y máquinas por día, límites diarios |
+| `insumos` | Adquisición de insumos por período |
+| `valorizado` | Montos por período, curva S, avance real |
+| `verificacion` | «Verificar» del cronograma |
+| `reportes` | PDF/Excel del cronograma |
+| `msproject` | Exportar a MS Project (MSPDI XML) |
+| `modelo` | `ScheduleData`: lo guardado, tal como lo lee el resto |
+| `store` + `queries/` | **`ScheduleStore`**: trait sobre `BudgetRepository` (`schedule_data`, `save_task`, `save_calendar`…) |
+
+`ScheduleStore` es un trait porque `BudgetRepository` pertenece a otra crate (regla de
+huérfanos). El despacho es estático, sin `dyn` ni cajas. Quien llame
+`repository.save_task(..)` importa `bix_core::cronograma::ScheduleStore`.
+
+### `bix_core`: conexión, proyectos y fachada
+| Módulo | Contenido |
+|---|---|
+| `conexion` | Abrir el espacio local (SurrealKV) o un servidor (WebSocket) |
+| `conexion::server` | `Session`: `connect`, `navigation` (namespaces/BD), `access` (roles), `users`, `renewal` (volver a iniciar sesión), `projects`, `budget`, `transfer` |
+| `conexion::{crud, access_key, selection, error, embedded}` | CRUD de proyectos, claves de acceso BIX, selección, errores de conexión |
+| `proyecto` | `Project` y su `store` (crear, leer, renombrar, borrar, paginar) |
+| `proyecto::catalogs` | Catálogos de la BD: `change`, `replace` («Reemplazar»), `similar` (Optimizar BD) |
+| `transferencia` | `.bix` ↔ BD: `export_project`, `encode`, `decode`, `import_project` (todo o nada) |
+| `comun`, `presupuesto`, `cronograma` | **Re-exportes** de `bix_comun`, `bix_presupuesto`, `bix_cronograma` |
+
+Por los re-exportes, `bix_core::presupuesto::BudgetRepository` y `bix_core::cronograma::Plan`
+siguen funcionando igual que antes de separar.
+
+Los tests de integración contra la BD viven en `conexion/server/tests/` (`budget`,
+`catalog`, `projects`, `reload`, `remove`, `scale`, `schedule`, `steel`, `ten_thousand`,
+`transfer`).
+
+### `bix_ia`: asistentes
+| Módulo | Contenido |
+|---|---|
+| `lib` | Cliente de la API Messages de Claude (HTTP directo), propuestas (`Proposal`) |
+| `profile` + `assistants/` | Cada asistente descrito en YAML |
+| `context`, `item` | Lo que el asistente ve del presupuesto o de una partida |
+| `budget`, `item`, `acu`, `inputs`, `measurements`, `specs` | Asistentes por área del presupuesto |
+| `cronograma` | Asistente del cronograma (`ScheduleProposal`) |
+| `memory` + `queries/` | Memoria de conversaciones por proyecto |
+
+---
+
+## Convenciones
+
+- **Consultas**: el SurrealQL va en `queries/*.surql` junto al módulo y entra con
+  `include_str!`. `query_lint` revisa todas las de `core/`.
+- **Sin migraciones**: el esquema está en `bix_comun/src/schema/*.surql`. Un campo nuevo se
+  agrega con `DEFINE FIELD IF NOT EXISTS`.
+- **Idioma**: el core no tiene textos. Devuelve `Rule` y `DomainError` como datos y recibe
+  `Words` para los reportes. La UI traduce.
+- **Visibilidad**: `pub` solo lo que usa otra crate. Lo interno queda `pub(crate)` o `pub(super)`.
+- **Tests de otras crates**: feature `test-support` (en `bix_comun`, reenviada por `bix_core`)
+  para `test_path` y `keys`.
+- **Rendimiento**: ids internos, índices `hashbrown` sin copiar ids, CPM sobre arrays planos
+  (CSR) con scratch reutilizable, recarga parcial tras cada cambio.
+
+## Compilar una sola crate
+
+```powershell
+cargo clippy -p bix_cronograma --all-targets
+```
+
+```powershell
+cargo test -p bix_presupuesto
+```
