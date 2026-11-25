@@ -1,0 +1,51 @@
+[package]
+name = "desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "desktop"
+path = "src/main.rs"
+
+[dependencies]
+bix_app = { path = "../bix_app" }
+ui_cronograma = { path = "../ui_cronograma" }
+ui_presupuesto = { path = "../ui_presupuesto" }
+bix_core = { path = "../../core/bix_core" }
+# Settings → IA (`inicio/ai_settings.rs`) picks models and providers.
+bix_ia = { path = "../../core/bix_ia" }
+# The look, the forms' pieces and the file helpers, shared with BIX Conversiones.
+bix_ui = { path = "../bix_ui" }
+# The pipe to BIX Conversiones (`bix_backup::plugin`, used by `proyecto/plugin.rs`).
+bix_backup = { path = "../../core/bix_backup" }
+# Exporting catalogs to Excel/CSV (`proyecto/catalogs/indices.rs`).
+bix_reports = { path = "../../core/bix_reports" }
+serde_json.workspace = true
+serde.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "sync", "time", "macros"] }
+gpui-kit.workspace = true
+rustc-hash.workspace = true
+rust-i18n.workspace = true
+tracing.workspace = true
+# Updates (`inicio/update.rs`): the same reqwest as bix_ia's assistants, and the hash
+# that proves a download is the program the channel announced.
+reqwest = { workspace = true, features = ["rustls"] }
+sha2.workspace = true
+
+[features]
+# Opcional, para probar: GPUI Fast (el fork de Longbridge con optimizaciones de render y layout)
+# en lugar de gpui-pre, a través de gpui-kit. Se compila aparte: `--features fast --target-dir target/fast`.
+fast = ["gpui-kit/gpui-fast"]
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_Threading", "Win32_NetworkManagement_IpHelper", "Win32_Storage_FileSystem", "Win32_UI_Shell", "Win32_System_Com"] }
+
+[dev-dependencies]
+bix_app = { path = "../bix_app", features = ["test-support"] }
+bix_core = { path = "../../core/bix_core", features = ["test-support"] }
+# Headless UI tests (`#[gpui_kit::test]`): through gpui-kit, so they follow its backend (`fast` too).
+gpui-kit = { workspace = true, features = ["test-support"] }

@@ -1,0 +1,23 @@
+[package]
+name = "bix_impresion"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Estudio de impresión y exportación (PDF, Excel, impresora) independiente para BIX"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "bix_impresion"
+path = "src/main.rs"
+
+# Standalone Print Studio executable: holds Typst, fonts, PDF/Excel writers and raster previews
+# in its own process so closing the window returns 100% of its RAM to the OS.
+[dependencies]
+bix_reports = { path = "../../core/bix_reports", features = ["printer"] }
+bix_ui = { path = "../bix_ui" }
+gpui-kit.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true

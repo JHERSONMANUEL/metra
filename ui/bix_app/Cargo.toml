@@ -1,0 +1,32 @@
+[package]
+name = "bix_app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bix_core = { path = "../../core/bix_core" }
+bix_ia = { path = "../../core/bix_ia" }
+bix_ui = { path = "../bix_ui" }
+bix_reports = { path = "../../core/bix_reports", features = ["printer"] }
+gpui-kit.workspace = true
+image.workspace = true
+log.workspace = true
+rust-i18n.workspace = true
+rustc-hash.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "time", "process", "io-util"] }
+tracing.workspace = true
+
+[features]
+test-support = []
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Security_Cryptography", "Win32_System_Threading"] }
+
+[dev-dependencies]
+bix_core = { path = "../../core/bix_core", features = ["test-support"] }
