@@ -2,13 +2,6 @@
 //! buttons and hints, and the names that match what is typed (this project's first, with their
 //! price; then other projects'). `acu.rs` draws the rows already there.
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{
-    InputType,
-    format::{display_code, money},
-    is_percent_of_labor,
-    search::{self, Query},
-};
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -17,6 +10,13 @@ use gpui_kit::{
     },
     prelude::FluentBuilder,
     *,
+};
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{
+    InputType,
+    format::{display_code, money},
+    is_percent_of_labor,
+    search::{self, Query},
 };
 use rust_i18n::t;
 
@@ -87,7 +87,7 @@ impl Budget {
         let item = self.current_item().map(|item| &item.id);
         let row_of = |input: &RecordId| item.and_then(|item| self.snapshot.acu_row_of(item, input)).map(|row| row.id.clone());
         if let Some(row) = form.input.as_ref().and_then(row_of) {
-            let warning = div().flex().items_center().gap_2().px_2().py_1().bg(bix_app::estilo::theme::notice(cx)).child(text(t!("budget.already_in_acu")).flex_1().text_xs()).child(
+            let warning = div().flex().items_center().gap_2().px_2().py_1().bg(metra_app::estilo::theme::notice(cx)).child(text(t!("budget.already_in_acu")).flex_1().text_xs()).child(
                 Button::new("edit-existing-acu")
                     .outline()
                     .xsmall()

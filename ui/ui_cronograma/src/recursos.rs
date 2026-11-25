@@ -7,8 +7,6 @@
 
 use std::{cell::RefCell, rc::Rc};
 
-use bix_core::cronograma::{Plan, Resources};
-use bix_core::presupuesto::format::{display_code, money};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -20,14 +18,16 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::cronograma::{Plan, Resources};
+use metra_core::presupuesto::format::{display_code, money};
 use rust_i18n::t;
 
 use super::Schedule;
 use super::tabla::{CODE, NAME};
-use bix_app::estilo::row_number::{gutter, numbered};
-use bix_app::estilo::sheet_style::tree_row;
-use bix_app::estilo::table::{cell, colors, grid_row, group_row, header_cell, header_row};
-use bix_app::estilo::toolbar::{bar, rule, tool};
+use metra_app::estilo::row_number::{gutter, numbered};
+use metra_app::estilo::sheet_style::tree_row;
+use metra_app::estilo::table::{cell, colors, grid_row, group_row, header_cell, header_row};
+use metra_app::estilo::toolbar::{bar, rule, tool};
 
 /// A column of figures.
 const FIGURE: f32 = 110.;
@@ -281,7 +281,7 @@ impl Schedule {
                     .collect::<Vec<_>>()
             }),
         );
-        let list = bix_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.resources_page.scroll);
+        let list = metra_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.resources_page.scroll);
         div().size_full().flex().flex_col().child(tools).child(charts).child(heading).child(list)
     }
 

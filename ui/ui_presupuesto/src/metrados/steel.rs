@@ -2,8 +2,6 @@
 //! weight in kilos is the partida's metrado. And the bars catalog of the database, which only
 //! fills a new row in (each row keeps its own values).
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{Amount, BudgetChange, BudgetItem, SteelRow, nominal_weight};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::{
     assets::IconName,
@@ -16,6 +14,8 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{Amount, BudgetChange, BudgetItem, SteelRow, nominal_weight};
 use rust_i18n::t;
 
 use crate::{
@@ -23,7 +23,7 @@ use crate::{
     editor::{number, value},
     widgets::*,
 };
-use bix_app::marks::markable;
+use metra_app::marks::markable;
 
 // Column widths of the steel sheet and of the catalog.
 const SMALL: f32 = 48.;

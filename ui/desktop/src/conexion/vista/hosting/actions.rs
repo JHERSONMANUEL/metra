@@ -1,5 +1,5 @@
 //! What a saved server does from its card: refresh the list, connect, start, stop, copy its
-//! BIX key, remove it from the list. The form that adds or configures one: `form.rs`.
+//! Metra key, remove it from the list. The form that adds or configures one: `form.rs`.
 
 use super::Home;
 use crate::comun::errores::SessionError;

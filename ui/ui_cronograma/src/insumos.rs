@@ -4,8 +4,6 @@
 
 use std::rc::Rc;
 
-use bix_core::cronograma::Supplies;
-use bix_core::presupuesto::format::money;
 use gpui_kit::{
     component::{
         ActiveTheme, Sizable,
@@ -14,15 +12,17 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::cronograma::Supplies;
+use metra_core::presupuesto::format::money;
 use rust_i18n::t;
 
 use super::Schedule;
 use super::tabla::{CODE, NAME};
 use super::valorizado::{AMOUNT, across, periods_window, shown};
-use bix_app::estilo::row::summary;
-use bix_app::estilo::row_number::{gutter, numbered};
-use bix_app::estilo::table::{cell, grid_row, group_row, header_cell, header_row};
-use bix_app::estilo::toolbar::{bar, rule};
+use metra_app::estilo::row::summary;
+use metra_app::estilo::row_number::{gutter, numbered};
+use metra_app::estilo::table::{cell, grid_row, group_row, header_cell, header_row};
+use metra_app::estilo::toolbar::{bar, rule};
 
 /// The most working days ahead an input may be bought.
 const MAX_LEAD: u32 = 365;
@@ -143,7 +143,7 @@ impl Schedule {
                     .collect::<Vec<_>>()
             }),
         );
-        let list = bix_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.supplies_page.scroll);
+        let list = metra_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.supplies_page.scroll);
         let total: f64 = supplies.totals.iter().sum();
         let foot = summary(div().flex_none().flex().w_full().border_t_1().border_color(cx.theme().border), cx).child(gutter(None, count, cx)).child(
             grid_row(cx)

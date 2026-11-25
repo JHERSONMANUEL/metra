@@ -1,7 +1,7 @@
 //! The rows of the schedule: every title and partida of the budget in code order, each with its
 //! days, dates, predecesoras, holgura and avance, and the Gantt bar beside it. The budget's
 //! titles are shown as they are, never folded nor moved here (that is the budget's work); the
-//! search shows what it finds with its titles (the sheet's tree: `bix_app::arbol`). A partida is edited in place like a spreadsheet: Enter or a double click
+//! search shows what it finds with its titles (the sheet's tree: `metra_app::arbol`). A partida is edited in place like a spreadsheet: Enter or a double click
 //! opens its cells (días, cuadrillas, inicio, fin, predecesoras, avance), Enter saves, Esc
 //! cancels. Inicio and fin are picked on a calendar and saved at once: the inicio is the
 //! «no comenzar antes de», the fin gives the working days from the inicio. Empty días come
@@ -9,11 +9,6 @@
 
 use std::{cell::RefCell, rc::Rc};
 
-use bix_core::comun::{RecordId, Rule};
-use bix_core::cronograma::{Date, Source, TaskSettings, check_cycle, needed_crews, parse_links, write_links};
-use bix_core::presupuesto::BudgetItem;
-use bix_core::presupuesto::format::{display_code, money};
-use bix_core::presupuesto::search;
 use gpui_kit::{
     component::{
         Sizable,
@@ -23,18 +18,23 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::{RecordId, Rule};
+use metra_core::cronograma::{Date, Source, TaskSettings, check_cycle, needed_crews, parse_links, write_links};
+use metra_core::presupuesto::BudgetItem;
+use metra_core::presupuesto::format::{display_code, money};
+use metra_core::presupuesto::search;
 use rust_i18n::t;
 
 use super::Schedule;
 use super::flechas::{Arrow, ArrowIndex};
 use super::gantt::Frame;
-use bix_app::arbol::{SearchIn, Tree, search_in_picker};
-use bix_app::errores::rule_in_words;
-use bix_app::estilo::row_number::{gutter, numbered};
-use bix_app::estilo::sheet_style::tree_row;
-use bix_app::estilo::table::{Colors, cell, colors, grid_row, header_cell, header_row, input_cell, record_id};
-use bix_app::fecha::{date_state, picked};
-use bix_app::marks::{ListActions, Marks, keyed, markable};
+use metra_app::arbol::{SearchIn, Tree, search_in_picker};
+use metra_app::errores::rule_in_words;
+use metra_app::estilo::row_number::{gutter, numbered};
+use metra_app::estilo::sheet_style::tree_row;
+use metra_app::estilo::table::{Colors, cell, colors, grid_row, header_cell, header_row, input_cell, record_id};
+use metra_app::fecha::{date_state, picked};
+use metra_app::marks::{ListActions, Marks, keyed, markable};
 
 pub(super) const CODE: f32 = 96.;
 pub(super) const NAME: f32 = 230.;
@@ -188,7 +188,7 @@ impl Schedule {
                 range.map(|index| numbered(index + 1, count, this.row(rows[index], index as u32, &arrows, &frame, colors, cx), cx)).collect::<Vec<_>>()
             }),
         );
-        let list = bix_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.table.scroll);
+        let list = metra_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.table.scroll);
         keyed(
             self,
             list,
@@ -322,10 +322,10 @@ impl Schedule {
         let item = editor.item.clone();
         let read = || -> Result<TaskSettings, Rule> {
             let whole = |text: String, wrong: Rule| -> Result<Option<u32>, Rule> { if text.is_empty() { Ok(None) } else { text.parse::<u32>().map(Some).map_err(|_| wrong) } };
-            let days = whole(value(&editor.days), Rule::TaskDays { max: bix_core::cronograma::MAX_DAYS })?;
+            let days = whole(value(&editor.days), Rule::TaskDays { max: metra_core::cronograma::MAX_DAYS })?;
             let crews = match value(&editor.crews).replace(',', ".") {
                 text if text.is_empty() => None,
-                text => Some(text.parse::<f64>().ok().filter(|crews| crews.is_finite()).ok_or(Rule::Crews { max: bix_core::cronograma::MAX_CREWS })?),
+                text => Some(text.parse::<f64>().ok().filter(|crews| crews.is_finite()).ok_or(Rule::Crews { max: metra_core::cronograma::MAX_CREWS })?),
             };
             let start = picked(editor.start.read(cx));
             let progress = match value(&editor.progress).trim_end_matches('%').trim().replace(',', ".") {

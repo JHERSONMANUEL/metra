@@ -2,8 +2,8 @@
 //! or from its menu, «Editar datos»). Its dates are picked on a calendar; the plazo, in calendar
 //! days, working days or months, gives the end from the start.
 
-use bix_core::proyecto::TermUnit;
-use bix_ui::form::{card, field, heading};
+use metra_core::proyecto::TermUnit;
+use metra_ui::form::{card, field, heading};
 
 use crate::inicio::Home;
 use gpui_kit::{

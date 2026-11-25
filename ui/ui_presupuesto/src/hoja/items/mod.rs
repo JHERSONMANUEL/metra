@@ -3,17 +3,12 @@
 //! rows are edited in place and a right click inserts around them.
 //!
 //! This file holds the sheet's state: its tree (folds and search, shared with the cronograma:
-//! `bix_app::arbol`) and the rows shown; `view` draws it.
+//! `metra_app::arbol`) and the rows shown; `view` draws it.
 
 mod view;
 
 use std::{cell::RefCell, rc::Rc};
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{
-    BudgetItem, ItemKind,
-    search::{self, Query},
-};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -26,14 +21,19 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{
+    BudgetItem, ItemKind,
+    search::{self, Query},
+};
 use rust_i18n::t;
 
 use crate::{Budget, Edit, hoja::actions::Move, ia::Scope, widgets::*};
-use bix_app::arbol::{SearchIn, Tree};
-use bix_app::estilo::medidas::{CELL_PADDING, DIGIT, DOT, FOLD};
-use bix_app::estilo::row_number::{gutter, numbered};
-use bix_app::estilo::sheet_style::{Level, tree_row};
-use bix_app::estilo::toolbar::{flow, flow_tool, rule};
+use metra_app::arbol::{SearchIn, Tree};
+use metra_app::estilo::medidas::{CELL_PADDING, DIGIT, DOT, FOLD};
+use metra_app::estilo::row_number::{gutter, numbered};
+use metra_app::estilo::sheet_style::{Level, tree_row};
+use metra_app::estilo::toolbar::{flow, flow_tool, rule};
 
 /// A row of the virtual sheet: an item (its position in the snapshot) or the one being created.
 #[derive(Clone, Copy)]
@@ -50,7 +50,7 @@ pub(crate) struct SheetState {
     /// alone is selected. What the menu and the toolbar delete goes for all of them.
     pub(crate) marked: rustc_hash::FxHashSet<RecordId>,
     /// While the left button is held on the rows (`marks`).
-    pub(crate) drag: bix_app::marks::Drag,
+    pub(crate) drag: metra_app::marks::Drag,
     /// Titles folded and what the search shows: changed through `fold`, `unfold`,
     /// `toggle_fold` and `filter_sheet`, which drop `rows`.
     tree: Tree,
@@ -60,7 +60,7 @@ pub(crate) struct SheetState {
     /// the sheet. Its field may still hold the focus once gone, so "nothing focused" misses it.
     pub(crate) refocus: bool,
     /// A CSV read and waiting for where to go (append, replace or update by code).
-    pub(crate) pending_import: Option<Vec<bix_core::presupuesto::reportes::sheet::SheetRow>>,
+    pub(crate) pending_import: Option<Vec<metra_core::presupuesto::reportes::sheet::SheetRow>>,
     /// The partida copied and which of its parts, waiting to be pasted.
     pub(crate) copied: Option<(RecordId, super::menu::Copied)>,
     /// The search field of the toolbar, built on render (it needs a window).

@@ -6,8 +6,6 @@
 
 use std::sync::Arc;
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetChange, BudgetItem, IndexedSnapshot, InputType, Parts, Paste, format::display_code, is_percent_of_labor, review::has_labor, search::fold};
 use gpui_kit::{
     component::{
         ActiveTheme, Sizable, WindowExt,
@@ -19,9 +17,11 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{BudgetChange, BudgetItem, IndexedSnapshot, InputType, Parts, Paste, format::display_code, is_percent_of_labor, review::has_labor, search::fold};
 use rust_i18n::t;
 
-use bix_app::estilo::{row_number::numbered, table::record_id};
+use metra_app::estilo::{row_number::numbered, table::record_id};
 
 use super::{
     Budget,
@@ -232,7 +232,7 @@ impl Render for PickItems {
                             .border_b_1()
                             .border_color(cx.theme().border)
                             .cursor_pointer()
-                            .map(|row| bix_app::estilo::row::hoverable(row, false, cx))
+                            .map(|row| metra_app::estilo::row::hoverable(row, false, cx))
                             .child(Checkbox::new(("pick-check", index)).checked(this.picked.contains(&item.id)))
                             .child(div().w(px(90.)).flex_none().text_xs().text_color(cx.theme().muted_foreground).child(display_code(&item.code)))
                             .child(div().flex_1().min_w_0().truncate().text_sm().child(item.item.clone()))

@@ -1,0 +1,34 @@
+[package]
+name = "metra_presupuesto"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Metra budgets: partidas, unit cost analyses, metrados, overheads, polynomial formula and reports."
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+metra_comun = { path = "../metra_comun" }
+# Rounding and the cost of a row: the same rules Metra Conversiones uses.
+metra_calc = { path = "../metra_calc" }
+# Reports are `metra_reports` documents, and data tables its sheets; the budget never prints.
+metra_reports = { path = "../metra_reports" }
+surrealdb.workspace = true
+surrealdb-types.workspace = true
+rustc-hash.workspace = true
+# Indexes of the snapshot that keep row positions and compare with the row's own id, so
+# building them copies no id (`model.rs`: `Positions`, `Groups`).
+hashbrown = { workspace = true, features = ["inline-more"] }
+# Excel import (`reportes/sheet.rs`).
+calamine.workspace = true
+
+[dev-dependencies]
+metra_comun = { path = "../metra_comun", features = ["test-support"] }
+# Report tests write PDF and Excel to check what comes out.
+metra_reports = { path = "../metra_reports", features = ["pdf", "excel"] }

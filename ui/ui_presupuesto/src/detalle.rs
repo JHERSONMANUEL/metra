@@ -3,11 +3,11 @@
 //! `metrados` and `especificaciones`. A new tab is a variant of `Tab`, an entry in `details`
 //! and its module.
 
-use bix_core::presupuesto::format::display_code;
 use gpui_kit::{
     component::{ActiveTheme, tab::TabBar},
     *,
 };
+use metra_core::presupuesto::format::display_code;
 use rust_i18n::t;
 
 use super::{

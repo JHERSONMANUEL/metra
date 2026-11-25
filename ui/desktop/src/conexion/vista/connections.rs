@@ -1,8 +1,6 @@
 use crate::conexion::remembered;
 use crate::conexion::server::AuthModeText;
 use crate::inicio::{Home, Page};
-use bix_core::conexion::AuthMode;
-use bix_ui::form::{card, field, heading};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -15,6 +13,8 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::conexion::AuthMode;
+use metra_ui::form::{card, field, heading};
 use rust_i18n::t;
 
 impl Home {

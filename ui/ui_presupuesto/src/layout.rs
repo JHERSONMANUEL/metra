@@ -2,7 +2,6 @@
 
 use std::rc::Rc;
 
-use bix_core::presupuesto::ImportMode;
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -13,6 +12,7 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::presupuesto::ImportMode;
 use rust_i18n::t;
 
 use super::{
@@ -20,7 +20,7 @@ use super::{
     reportes::exchange::{Exchange, Report},
     widgets::{Handler, colors},
 };
-use bix_app::estilo::menu::opens;
+use metra_app::estilo::menu::opens;
 
 /// One action of the top bar: a short label (with an icon, or the icon alone) and its
 /// explanation on hover. With `menu`, pressing it opens that list instead (Archivo ▾, Reportes ▾).
@@ -135,7 +135,7 @@ impl Budget {
     /// who may write), Reportes (printed, PDF or Excel) and refreshing.
     /// A new kind of file or a new report is one more entry here.
     fn top_actions(&self) -> Vec<Action> {
-        // Each opens its guide first: the columns BIX reads, a template, then the file.
+        // Each opens its guide first: the columns Metra reads, a template, then the file.
         let import = |what: Exchange| -> Handler { Rc::new(move |this: &mut Budget, window: &mut Window, cx: &mut Context<Budget>| this.open_import(what, window, cx)) };
         let mut file = Vec::new();
         // Importing writes: not offered to a reader, nor while a row is edited.
@@ -235,11 +235,11 @@ impl Budget {
             .text_xs()
             .text_color(if self.status.error { theme.danger } else { theme.muted_foreground })
             .child(message.clone())
-            .when(!message.is_empty(), |status| status.tooltip(bix_app::tip(message.clone())));
+            .when(!message.is_empty(), |status| status.tooltip(metra_app::tip(message.clone())));
         // One row: whether it only reads at the left (the way back and the project are the
         // window's trail); what just happened and the actions on the whole budget at the right.
         let read_only =
-            self.read_only().then(|| div().id("budget-read-only").flex_none().text_xs().text_color(theme.warning).child(t!("budget.read_only")).tooltip(bix_app::tip(t!("budget.read_only_hint"))));
+            self.read_only().then(|| div().id("budget-read-only").flex_none().text_xs().text_color(theme.warning).child(t!("budget.read_only")).tooltip(metra_app::tip(t!("budget.read_only_hint"))));
         div()
             .flex()
             .flex_none()
@@ -249,7 +249,7 @@ impl Budget {
             .px_3()
             .bg(cx.theme().background)
             .border_1()
-            .border_color(bix_app::estilo::theme::edge(cx))
+            .border_color(metra_app::estilo::theme::edge(cx))
             .rounded_lg()
             .shadow_xs()
             .children(read_only)

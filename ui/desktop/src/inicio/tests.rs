@@ -1,16 +1,16 @@
 //! Inicio (Home) in a headless window (GPUI's test platform: nothing reaches the screen), with
-//! its settings in a temporary folder (`BIX_CONFIG_PATH`) instead of the user's: the settings
+//! its settings in a temporary folder (`METRA_CONFIG_PATH`) instead of the user's: the settings
 //! page with the error log and updates, a remembered sign-in, and that leaving closes the database.
 
 use std::{sync::Arc, time::Duration};
 
-use bix_core::proyecto::Project;
 use gpui_kit::{AnyWindowHandle, AppContext, Context, Entity, Window, WindowOptions, base::Root};
 use gpui_kit::{TestAppContext, WindowHandle};
+use metra_core::proyecto::Project;
 
 use super::{Home, Page, updates::UpdateState};
 use crate::{comun::wait_on_exit, conexion::server::ServerSession, inicio::update};
-use bix_core::conexion::{AuthMode, RemoteLogin};
+use metra_core::conexion::{AuthMode, RemoteLogin};
 
 /// Every test of this file uses the same temporary settings folder: the variable is the
 /// process's, so they must not point it at different places.
@@ -20,7 +20,7 @@ fn temporary_settings() {
         let folder = crate::comun::test_path("home_settings");
         std::fs::create_dir_all(&folder).unwrap();
         // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("BIX_CONFIG_PATH", folder.join("config.json")) };
+        unsafe { std::env::set_var("METRA_CONFIG_PATH", folder.join("config.json")) };
     });
 }
 
@@ -96,19 +96,19 @@ fn settings_show_the_error_log_and_the_updates(cx: &mut TestAppContext) {
 
     // A plain-http channel on another machine is saved but refused.
     view.update(cx, |home, window, cx| {
-        home.updates.channel.update(cx, |field, cx| field.set_value("http://bix.example/latest.json", window, cx));
+        home.updates.channel.update(cx, |field, cx| field.set_value("http://metra.example/latest.json", window, cx));
         home.check_updates(false, cx);
     });
     settle(cx, view, |home| !matches!(home.updates.state, UpdateState::Checking));
     let refused = view.home(cx).read_with(cx, |home, _| matches!(&home.updates.state, UpdateState::Failed(message) if message.contains("https")));
     assert!(refused, "only https is accepted");
-    assert_eq!(update::channel().as_deref(), Some("http://bix.example/latest.json"), "the channel is remembered");
+    assert_eq!(update::channel().as_deref(), Some("http://metra.example/latest.json"), "the channel is remembered");
     view.draw(cx);
 
     // A newer version shows how to install it, and the restart once installed.
     view.update(cx, |home, _, cx| {
         home.updates.state =
-            UpdateState::Available(update::Release { version: "9.0.0".into(), url: "https://bix.example/bix.exe".into(), sha256: "0".repeat(64), notes: "Copiar y pegar partidas".into() });
+            UpdateState::Available(update::Release { version: "9.0.0".into(), url: "https://metra.example/metra.exe".into(), sha256: "0".repeat(64), notes: "Copiar y pegar partidas".into() });
         cx.notify();
     });
     view.draw(cx);
@@ -169,7 +169,7 @@ fn a_remembered_sign_in_can_be_forgotten_from_settings(cx: &mut TestAppContext) 
         namespace: String::new(),
         database: String::new(),
         username: "root".into(),
-        secret: "bix-private-test-password".into(),
+        secret: "metra-private-test-password".into(),
         access: String::new(),
         params: "{}".into(),
     })

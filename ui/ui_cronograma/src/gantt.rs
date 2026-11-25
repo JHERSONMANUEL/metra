@@ -11,7 +11,6 @@
 
 use std::rc::Rc;
 
-use bix_core::cronograma::{CandidatePath, Date, Task, TaskSettings};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -25,12 +24,13 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::cronograma::{CandidatePath, Date, Task, TaskSettings};
 use rust_i18n::t;
 use rustc_hash::FxHashSet;
 
 use super::{Schedule, flechas};
-use bix_app::estilo::table::record_id;
-use bix_app::estilo::toolbar::{bar, rule, tool};
+use metra_app::estilo::table::record_id;
+use metra_app::estilo::toolbar::{bar, rule, tool};
 
 /// The widest a timeline is drawn: covers ultrawide viewports while cutting per-frame elements ~45%.
 const SPAN: f32 = 2_200.;
@@ -171,7 +171,7 @@ impl Schedule {
         let chosen = self.gantt.path.zip(paths.as_ref()).and_then(|(at, paths)| paths.get(at).map(|path| (at, path)));
         let frame = Rc::new(self.frame(chosen.map(|(_, path)| path)));
         let zoom = Zoom::ALL.iter().position(|zoom| *zoom == self.gantt.zoom).unwrap_or(1);
-        let colors = bix_app::estilo::table::colors(cx);
+        let colors = metra_app::estilo::table::colors(cx);
         let show = self.gantt.show;
         let tools = bar(cx)
             .child(div().flex().items_center().px_2().child(TabBar::new("schedule-zoom").segmented().small().selected_index(zoom).children(Zoom::ALL.map(Zoom::label)).on_click(cx.listener(
@@ -353,7 +353,7 @@ impl Schedule {
     /// The part of a row under the timeline: the lines behind, the arrows crossing it (`row`:
     /// its place on screen) and the row's bar.
     pub(super) fn bar_cell(&self, at: usize, row: u32, arrows: &[flechas::Arrow], task: Option<&Task>, frame: &Frame, cx: &mut Context<Self>) -> Div {
-        let colors = bix_app::estilo::table::colors(cx);
+        let colors = metra_app::estilo::table::colors(cx);
         let mut lane = div().relative().flex_1().min_w_0().h_full().overflow_hidden();
         for x in &frame.lines {
             lane = lane.child(div().absolute().top_0().bottom_0().left(px(*x)).w_px().bg(colors.border.opacity(0.6)));
@@ -414,7 +414,7 @@ impl Schedule {
             .overflow_hidden()
             .bg(color)
             .when(progress > 0., |bar| bar.child(div().absolute().top_0().bottom_0().left_0().w(px(width * (progress / 100.) as f32)).bg(colors.foreground.opacity(0.3))))
-            .tooltip(bix_app::tip(t!("schedule.bar_tip", start = task.start.display(), finish = task.finish.display(), days = task.days, float = task.total_float)));
+            .tooltip(metra_app::tip(t!("schedule.bar_tip", start = task.start.display(), finish = task.finish.display(), days = task.days, float = task.total_float)));
         if !frame.locked {
             bar = bar.cursor_pointer().on_mouse_down(MouseButton::Left, cx.listener(move |this, event: &MouseDownEvent, _, cx| this.hold_bar(at, false, event, cx))).child(
                 div()

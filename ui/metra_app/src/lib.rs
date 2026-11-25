@@ -1,0 +1,139 @@
+//! What every UI screen in Metra shares: the open-project context (`proyecto::ProjectContext` and
+//! `renewing`), the Tokio bridge (`on_tokio`, exit cleanup), saved settings (`config`), errors in
+//! the user's words (`errores`), the error log (`log`), interface language (`i18n`), Windows DPAPI
+//! secret storage (`secrets`), the partidas tree (`arbol`), date picker helpers (`fecha`),
+//! the print dialog & Print Studio launcher (`impresion`), verification before printing
+//! (`verificar`), and the shared AI assistant plumbing & chat (`ia`).
+
+#[macro_use]
+extern crate rust_i18n;
+
+i18n!("../desktop/locales", fallback = "es");
+
+pub mod arbol;
+pub mod config;
+pub mod errores;
+pub mod fecha;
+pub mod i18n;
+pub mod ia;
+pub mod impresion;
+pub mod log;
+pub mod proyecto;
+pub mod secrets;
+pub mod verificar;
+
+// The look, the marked rows, the forms' pieces and the file helpers are `metra_ui`'s, shared with
+// Metra Conversiones: re-exported here under their usual names.
+pub use metra_ui::estilo;
+pub use metra_ui::files::{ask_path, documents_folder, file_safe, read_capped, settings_folder, write_whole};
+
+/// Rows marked on a list (`metra_ui::marks`), keyed by record unless a list says otherwise.
+pub mod marks {
+    use metra_core::comun::RecordId;
+    pub use metra_ui::marks::*;
+    pub type Marks<K = RecordId> = metra_ui::marks::Marks<K>;
+    pub type Drag<K = RecordId> = metra_ui::marks::Drag<K>;
+}
+pub use metra_ui::{on_enter, tip};
+
+/// The theme not in use, with its icon and its name in the user's language: what a switch offers.
+pub fn theme_switch(cx: &gpui_kit::App) -> (gpui_kit::component::ThemeMode, gpui_kit::assets::IconName, String) {
+    let (mode, icon) = estilo::theme::other(cx);
+    let label = if mode == gpui_kit::component::ThemeMode::Dark { rust_i18n::t!("palette.dark") } else { rust_i18n::t!("palette.light") };
+    (mode, icon, label.into_owned())
+}
+
+/// The sheet's look for the reports (PDF, printer and Excel), level by level.
+pub fn printed_levels(style: &estilo::sheet_style::SheetStyle) -> metra_reports::Levels {
+    let look = |level: estilo::sheet_style::LevelStyle| metra_reports::Look { color: level.tone.printed(), bold: level.bold };
+    metra_reports::Levels { level1: look(style.title1), level2: look(style.title2), level3: look(style.title3), level4: look(style.title4), item: look(style.item) }
+}
+
+/// A fresh path for a test's files: `metra_core`'s, one sweep for the whole run.
+#[cfg(test)]
+pub(crate) use metra_core::comun::test_path;
+
+use std::{future::Future, sync::Mutex, time::Duration};
+
+use tokio::{runtime::Runtime, task::JoinHandle};
+
+/// Work that must finish before the program ends (closing a database), started when the app
+/// quits. GPUI polls its quit callbacks for only 200 ms, so they start it here and `main` waits.
+static ON_EXIT: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
+
+/// Starts `work` on tokio; `wait_on_exit` waits for it before the program ends.
+pub fn finish_before_exit(runtime: &Runtime, work: impl Future<Output = ()> + Send + 'static) {
+    let task = runtime.spawn(work);
+    if let Ok(mut pending) = ON_EXIT.lock() {
+        pending.push(task);
+    }
+}
+
+/// Waits, up to `limit`, for what `finish_before_exit` started. Called by `main` once the
+/// windows are gone, while the tokio runtime still runs.
+pub fn wait_on_exit(runtime: &Runtime, limit: Duration) {
+    let pending = ON_EXIT.lock().map(|mut pending| std::mem::take(&mut *pending)).unwrap_or_default();
+    if pending.is_empty() {
+        return;
+    }
+    let all = async move {
+        for task in pending {
+            let _ = task.await;
+        }
+    };
+    // The timer is made inside the runtime: `main` calls this from outside it.
+    if runtime.block_on(async move { tokio::time::timeout(limit, all).await }).is_err() {
+        tracing::warn!("closing work still running after {limit:?}: the program ends anyway");
+    }
+}
+
+/// Runs `future` on the tokio runtime and gives back its output. Awaiting it holds no thread,
+/// unlike `block_on` inside a background task, which keeps one of the UI's workers waiting on
+/// the database or the network.
+pub fn on_tokio<T: Send + 'static, F: Future<Output = T> + Send + 'static>(runtime: &Runtime, future: F) -> impl Future<Output = T> + use<T, F> {
+    let task = runtime.spawn(future);
+    async move {
+        match task.await {
+            Ok(output) => output,
+            // A panic in the task surfaces here, as `block_on` would have raised it.
+            Err(error) => std::panic::resume_unwind(error.into_panic()),
+        }
+    }
+}
+
+/// The largest sheet (Excel or CSV) Metra reads.
+pub const SHEET_MAX: u64 = 64 << 20;
+
+#[cfg(test)]
+mod exit_tests {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+
+    use super::*;
+
+    /// As `main` does it: from outside tokio, once the windows are gone.
+    #[test]
+    fn exit_waits_for_the_closing_work() {
+        let runtime = Runtime::new().unwrap();
+        let done = Arc::new(AtomicBool::new(false));
+        let flag = done.clone();
+        finish_before_exit(&runtime, async move {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            flag.store(true, Ordering::SeqCst);
+        });
+        wait_on_exit(&runtime, Duration::from_secs(5));
+        assert!(done.load(Ordering::SeqCst));
+        // Nothing left: a second call returns at once.
+        wait_on_exit(&runtime, Duration::from_secs(5));
+    }
+
+    #[test]
+    fn reports_print_the_sheets_look() {
+        use estilo::sheet_style::{LevelStyle, SheetStyle, Tone};
+        let printed = printed_levels(&SheetStyle { title2: LevelStyle { tone: Tone::Green, bold: false }, ..Default::default() });
+        assert_eq!(printed.level2, metra_reports::Look { color: Some([0x15, 0x80, 0x3d]), bold: false }, "reports follow the sheet");
+        assert_eq!(printed.item, metra_reports::Look { color: None, bold: false });
+    }
+}

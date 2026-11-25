@@ -1,16 +1,16 @@
-//! BIX Conversiones as BIX's plugin (`bix_backup::plugin`): BIX only starts it and trades
+//! Metra Conversiones as Metra's plugin (`metra_backup::plugin`): Metra only starts it and trades
 //! projects with it over a pipe. All the heavy part (Delphin, SQLite, converting, reading and
 //! writing files) runs in the plugin's own process, which closes once its task is done and so
-//! gives everything it used back. BIX keeps nothing of it: one thread that talks while it is
+//! gives everything it used back. Metra keeps nothing of it: one thread that talks while it is
 //! open, then waits for it to end (no process is left behind) and is gone.
 
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command as Process, Stdio};
 
-use bix_backup::plugin::{self, Tag, Task};
-use bix_core::conexion::Expiry;
 use gpui_kit::*;
+use metra_backup::plugin::{self, Tag, Task};
+use metra_core::conexion::Expiry;
 use rust_i18n::t;
 
 use crate::{
@@ -18,12 +18,12 @@ use crate::{
     inicio::{Command, Home},
 };
 
-/// `bix_conversiones.exe` beside BIX's own program, looked for once: the side bar asks on
+/// `metra_conversiones.exe` beside Metra's own program, looked for once: the side bar asks on
 /// every frame.
 pub(crate) fn converter() -> Option<&'static Path> {
     static PATH: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
     PATH.get_or_init(|| {
-        let path = std::env::current_exe().ok()?.with_file_name(format!("bix_conversiones{}", std::env::consts::EXE_SUFFIX));
+        let path = std::env::current_exe().ok()?.with_file_name(format!("metra_conversiones{}", std::env::consts::EXE_SUFFIX));
         path.is_file().then_some(path)
     })
     .as_deref()
@@ -40,7 +40,7 @@ enum Ended {
 }
 
 impl Home {
-    /// Starts BIX Conversiones for `task`; one at a time.
+    /// Starts Metra Conversiones for `task`; one at a time.
     pub(crate) fn open_plugin(&mut self, task: Task, cx: &mut Context<Self>) {
         if self.plugin_open || self.status.busy {
             return;

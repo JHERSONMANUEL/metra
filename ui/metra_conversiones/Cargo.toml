@@ -1,0 +1,30 @@
+[package]
+name = "metra_conversiones"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Conversiones entre Metra (.metra) y otros programas de presupuestos: Delphin Express hoy"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "metra_conversiones"
+path = "src/main.rs"
+
+# A program of its own beside Metra: it shares the `.metra` format (`metra_backup`, with the plugin pipe), the
+# plain rules of `metra_calc` and the window pieces of `metra_ui`, never Metra's core or database, and builds apart (`cargo run -p metra_conversiones`).
+[dependencies]
+metra_backup = { path = "../../core/metra_backup" }
+# The cost and date rules of Metra itself (the pipe Metra opens it with is `metra_backup::plugin`).
+metra_calc = { path = "../../core/metra_calc" }
+# Delphin's databases; `bundled` builds SQLite in, so nothing has to be installed.
+rusqlite = { workspace = true, features = ["bundled", "cache"] }
+# The window: the same GPUI Kit as Metra's desktop, and its icons and file helpers.
+metra_ui = { path = "../metra_ui" }
+gpui-kit.workspace = true

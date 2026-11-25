@@ -1,12 +1,12 @@
 //! Editing the ACU of the row on screen: the add row (inputs, catalog names, subpartidas),
 //! copying an analysis, opening a subpartida and the yield.
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{AcuRow, BudgetChange, CatalogInput, InputType, ItemKind, ProjectInput, is_percent_of_labor, review::has_labor};
 use gpui_kit::{
     component::input::{InputEvent, InputState},
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{AcuRow, BudgetChange, CatalogInput, InputType, ItemKind, ProjectInput, is_percent_of_labor, review::has_labor};
 use rust_i18n::t;
 
 use crate::{
@@ -16,7 +16,7 @@ use crate::{
     pick_items::Pick,
     widgets::type_order,
 };
-use bix_core::presupuesto::Amount;
+use metra_core::presupuesto::Amount;
 
 impl Budget {
     pub(crate) fn set_acu_type(&mut self, id: RecordId, cx: &mut Context<Self>) {

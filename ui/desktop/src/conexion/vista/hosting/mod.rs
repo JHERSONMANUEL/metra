@@ -4,7 +4,6 @@ mod form_actions;
 
 use crate::inicio::Home;
 use crate::{comun::config::Config, conexion::hosting::registry::ServerEntry};
-use bix_ui::form::{card, heading};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -16,6 +15,7 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_ui::form::{card, heading};
 use rust_i18n::t;
 
 pub(crate) struct HostFields {
@@ -30,7 +30,7 @@ impl HostFields {
         Self {
             name: cx.new(|cx| InputState::new(window, cx).placeholder(t!("hosting.name_placeholder"))),
             port: cx.new(|cx| InputState::new(window, cx).default_value(profile.url.as_deref().and_then(|url| url.rsplit(':').next()).unwrap_or("8000"))),
-            username: cx.new(|cx| InputState::new(window, cx).default_value(profile.username.clone().unwrap_or_else(|| "bix_admin".into()))),
+            username: cx.new(|cx| InputState::new(window, cx).default_value(profile.username.clone().unwrap_or_else(|| "metra_admin".into()))),
             password: cx.new(|cx| InputState::new(window, cx).masked(true).placeholder(t!("hosting.secret_placeholder"))),
         }
     }

@@ -33,7 +33,7 @@ impl Home {
         }
         self.begin(if create { t!("home.pick_create_local").to_string() } else { t!("home.pick_open_local").to_string() }, cx);
         let runtime = self.runtime.clone();
-        let path = crate::comun::ask_path(create.then_some("bix.server"), t!("home.open_local_dialog").to_string(), cx);
+        let path = crate::comun::ask_path(create.then_some("metra.server"), t!("home.open_local_dialog").to_string(), cx);
         cx.spawn(async move |this, cx| {
             // Opening the database afterwards is I/O and runs on tokio.
             let path = path.await.map(|mut path| {
@@ -126,7 +126,7 @@ impl Home {
             params: self.fields.params.read(cx).value().to_string(),
         };
         if self.auth == AuthMode::Key {
-            let key = match bix_core::conexion::access_key::ConnectionKey::decode(&self.fields.connection_key.read(cx).value()) {
+            let key = match metra_core::conexion::access_key::ConnectionKey::decode(&self.fields.connection_key.read(cx).value()) {
                 Ok(key) => key,
                 Err(error) => {
                     self.status.say_error(SessionError::from(error));

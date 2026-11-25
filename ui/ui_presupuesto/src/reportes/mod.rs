@@ -1,5 +1,5 @@
 //! What goes in and out of the budget as files or paper: `exchange` (import, export and the
-//! reports, printed through the shared dialog in `bix_app::impresion`) and `import_guide`
+//! reports, printed through the shared dialog in `metra_app::impresion`) and `import_guide`
 //! (what an import file must look like).
 
 mod examples;

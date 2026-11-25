@@ -1,4 +1,4 @@
-use bix_ui::form::{card, heading};
+use metra_ui::form::{card, heading};
 use rust_i18n::t;
 
 use super::Home;
@@ -28,7 +28,7 @@ pub(crate) enum Section {
 
 impl Home {
     pub(crate) fn settings_panel(&self, cx: &mut Context<Self>) -> Div {
-        // Four parts on a side menu, one on screen at a time: how BIX looks (language and theme
+        // Four parts on a side menu, one on screen at a time: how Metra looks (language and theme
         // side by side, then the sheet), the AI, the servers, and the program (updates, files).
         let section = self.settings_section;
         let entry = |id: &'static str, icon: IconName, label: SharedString, part: Section, cx: &mut Context<Self>| {
@@ -123,7 +123,7 @@ impl Home {
                                         .child(div().text_xs().text_color(cx.theme().foreground).child(logs_path)),
                                 )
                                 .child(Button::new("open-logs").outline().icon(IconName::FolderOpen).label(t!("settings.open_logs")).on_click(move |_, _, cx| {
-                                    // The folder exists once BIX has written its first line.
+                                    // The folder exists once Metra has written its first line.
                                     let _ = std::fs::create_dir_all(&logs);
                                     cx.open_with_system(&logs);
                                 })),
@@ -136,7 +136,7 @@ impl Home {
     }
 }
 
-/// «Tamaño del texto»: smaller, the size in use, bigger, and back to BIX's own. Every window
+/// «Tamaño del texto»: smaller, the size in use, bigger, and back to Metra's own. Every window
 /// follows at once (tables, rows and columns are in rem); the choice is saved in `config.json`.
 fn text_size_row(cx: &App) -> Div {
     use crate::comun::estilo::{

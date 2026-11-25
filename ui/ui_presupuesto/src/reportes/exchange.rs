@@ -1,30 +1,29 @@
 //! The budget and its files: import (Excel or CSV) of the sheet, of the inputs and of the
 //! unified indices (whose list is also exported, from the fórmula's page), and the reports
 //! (`Report`: budget, ACU, inputs, gastos generales, fórmula polinómica), printed or saved as
-//! PDF or Excel through the shared print dialog (`bix_app::impresion`). A new kind of file
+//! PDF or Excel through the shared print dialog (`metra_app::impresion`). A new kind of file
 //! is one more `Exchange` or `Report` here.
 
-use std::{rc::Rc, sync::Arc};
+use std::sync::Arc;
 
-use bix_app::errores::{explain, rule_in_words};
-use bix_core::comun::Rule;
-use bix_core::presupuesto::formula::indices::{indices_table, parse_indices};
+use metra_app::errores::{explain, rule_in_words};
+use metra_core::presupuesto::formula::indices::{indices_table, parse_indices};
 
-use bix_app::i18n::words;
-use bix_core::presupuesto::formula::{FormulaData, Polynomial};
-use bix_core::presupuesto::reportes::table::import_text;
-use bix_core::presupuesto::reportes::{Document, ReportHeader, sheet};
-use bix_core::presupuesto::{BudgetChange, ImportMode, IndexedSnapshot, reportes};
-use bix_reports::{
-    Levels, PrintSettings,
-    excel::{Sheet, to_csv, to_xlsx},
-};
 use gpui_kit::*;
+use metra_app::i18n::words;
+use metra_core::presupuesto::formula::{FormulaData, Polynomial};
+use metra_core::presupuesto::reportes::table::import_text;
+use metra_core::presupuesto::reportes::{Document, ReportHeader, sheet};
+use metra_core::presupuesto::{BudgetChange, ImportMode, IndexedSnapshot, reportes};
+use metra_reports::{
+    Levels, PrintSettings,
+    excel::{Sheet, to_csv},
+};
 use rust_i18n::t;
 
 use crate::Budget;
-use bix_app::impresion::{Builder, BuiltReport, Output, PrintDialog, PrintJob, TabsBuilder, deliver, deliver_in_background, open_print, saved};
-use bix_app::on_tokio;
+use metra_app::impresion::{Builder, BuiltReport, PrintJob, TabsBuilder, open_print};
+use metra_app::on_tokio;
 /// What goes to or comes from a spreadsheet.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Exchange {
@@ -112,13 +111,6 @@ impl Report {
 /// polinómica, its data.
 pub(crate) type ReportSource = (ReportHeader, Option<FormulaData>);
 
-/// Writes each part of a report as its own tab of one Excel file, named as the parts are.
-fn deliver_tabs(tabs: &[(std::borrow::Cow<'static, str>, Document)], path: &std::path::Path) -> Result<String, String> {
-    let sheets: Vec<(&str, &Document)> = tabs.iter().map(|(tab, document)| (tab.as_ref(), document)).collect();
-    let bytes = bix_reports::excel::documents_xlsx(&sheets).map_err(|error| rule_in_words(&Rule::ExcelWrite(error.0)))?;
-    saved(path, bytes)
-}
-
 impl Budget {
     /// Saves a table of the budget as the file its import reads (the import guide's template):
     /// what the budget has, or an example to start from when it has nothing. Excel by default,
@@ -153,7 +145,7 @@ impl Budget {
 
     /// Asks where and writes `table` there.
     fn save_table(&mut self, table: Sheet, what: Exchange, cx: &mut Context<Self>) {
-        let folder = bix_app::documents_folder();
+        let folder = metra_app::documents_folder();
         let file = format!("{}.xlsx", what.file_name());
         let receiver = cx.prompt_for_new_path(&folder, Some(&file));
         cx.spawn(async move |this, cx| {
@@ -168,8 +160,8 @@ impl Budget {
             // freeze it.
             let (result, path) = cx
                 .background_spawn(async move {
-                    let bytes = if csv { Ok(to_csv(&table).into_bytes()) } else { to_xlsx(&table).map_err(|error| rule_in_words(&Rule::ExcelWrite(error.0))) };
-                    (bytes.and_then(|bytes| bix_app::write_whole(&path, bytes).map_err(|e| e.to_string())), path)
+                    let res = if csv { metra_app::write_whole(&path, to_csv(&table).into_bytes()).map_err(|e| e.to_string()) } else { metra_app::impresion::export_table_xlsx(&table, &path) };
+                    (res, path)
                 })
                 .await;
             if let Err(error) = &result {
@@ -188,11 +180,11 @@ impl Budget {
         .detach();
     }
 
-    /// Opens the print dialog for `what`, with the budget as it is now; returns it for the tests.
-    pub(crate) fn open_print(&mut self, what: Report, window: &mut Window, cx: &mut Context<Self>) -> Option<Entity<PrintDialog>> {
+    /// Opens `what` in the standalone `metra_impresion.exe` Print Studio.
+    pub(crate) fn open_print(&mut self, what: Report, window: &mut Window, cx: &mut Context<Self>) {
         let read = self.read_report_source(what, cx);
         let snapshot = self.snapshot.clone();
-        let levels = bix_app::printed_levels(&bix_app::estilo::sheet_style::current(cx));
+        let levels = metra_app::printed_levels(&metra_app::estilo::sheet_style::current(cx));
         let build = cx.background_spawn(async move {
             let (header, formula) = read.await?;
             let header = Arc::new(header);
@@ -211,12 +203,8 @@ impl Budget {
             });
             Ok(BuiltReport { doc, excel_tabs })
         });
-        let budget = cx.entity().downgrade();
-        let deliver = Rc::new(move |settings: PrintSettings, output: Output, cx: &mut App| {
-            let _ = budget.update(cx, |budget, cx| budget.print_report(what, settings, output, cx));
-        });
         let file = what.file_name();
-        open_print(PrintJob { name: what.label(), file, wide: false, build, deliver }, window, cx)
+        open_print(PrintJob { name: what.label(), file, wide: false, build }, window, cx);
     }
 
     /// Reads what `what` needs beyond the budget on screen (`ReportSource`), in the database.
@@ -229,40 +217,13 @@ impl Budget {
                     Report::Formula => Some(ctx.repository.formula().await?),
                     _ => None,
                 };
-                Ok::<_, bix_core::comun::DbError>((header, formula))
+                Ok::<_, metra_core::comun::DbError>((header, formula))
             })
             .await
         });
         cx.background_spawn(async move { read.await.map_err(|error| explain(&error)) })
     }
 
-    /// Makes `what` into `output` as `settings` say: reuses the preview's layout when ready, else
-    /// reads the project's header (and the formula's data for it), builds the document and lays it
-    /// out off the UI thread.
-    pub(crate) fn print_report(&mut self, what: Report, settings: PrintSettings, output: Output, cx: &mut Context<Self>) {
-        let name = what.label();
-        self.status.say(t!("print.working", report = name));
-        cx.notify();
-        if matches!(&output, Output::Printer(Some(_)) | Output::Pdf(_, Some(_))) {
-            deliver_in_background(cx, |budget| &mut budget.status, async move { output.deliver_ready(&settings, &name).unwrap() });
-            return;
-        }
-        let snapshot = self.snapshot.clone();
-        let levels = bix_app::printed_levels(&bix_app::estilo::sheet_style::current(cx));
-        let read = self.read_report_source(what, cx);
-        deliver_in_background(cx, |budget| &mut budget.status, async move {
-            let (header, formula) = read.await?;
-            if let (Report::Takeoff, Output::Excel(path)) = (what, &output) {
-                let mut tabs = reportes::takeoff_sheets(&header, &settings.page, words, &snapshot);
-                for (_, tab) in &mut tabs {
-                    tab.levels = levels;
-                }
-                return deliver_tabs(&tabs, path);
-            }
-            let document = what.document(&header, &settings, &snapshot, formula.as_ref(), levels);
-            deliver(&document, &output, &settings, &name)
-        });
-    }
     /// Reads an Excel (.xlsx) or CSV file. The sheet asks where its rows go when the budget
     /// already has some; a price list updates the inputs the project has and adds the rest.
     pub(crate) fn import(&mut self, what: Exchange, cx: &mut Context<Self>) {
@@ -281,7 +242,7 @@ impl Budget {
             // Reading the file and unpacking an Excel, off the window's thread.
             let (text, path) = cx
                 .background_spawn(async move {
-                    let text = bix_app::read_capped(&path, bix_app::SHEET_MAX)
+                    let text = metra_app::read_capped(&path, metra_app::SHEET_MAX)
                         .map_err(|error| t!("sheet.not_read", path = path.display(), error = error).to_string())
                         .and_then(|bytes| import_text(bytes, excel).map_err(|rule| rule_in_words(&rule)));
                     (text, path)

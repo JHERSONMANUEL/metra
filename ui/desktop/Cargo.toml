@@ -1,29 +1,35 @@
 [package]
-name = "desktop"
+name = "metra"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Metra: construction budgets and schedules, native and fast."
 
 [lints]
 workspace = true
 
 [[bin]]
-name = "desktop"
+name = "metra"
 path = "src/main.rs"
 
 [dependencies]
-bix_app = { path = "../bix_app" }
+metra_app = { path = "../metra_app" }
 ui_cronograma = { path = "../ui_cronograma" }
 ui_presupuesto = { path = "../ui_presupuesto" }
-bix_core = { path = "../../core/bix_core" }
+metra_core = { path = "../../core/metra_core" }
 # Settings → IA (`inicio/ai_settings.rs`) picks models and providers.
-bix_ia = { path = "../../core/bix_ia" }
-# The look, the forms' pieces and the file helpers, shared with BIX Conversiones.
-bix_ui = { path = "../bix_ui" }
-# The pipe to BIX Conversiones (`bix_backup::plugin`, used by `proyecto/plugin.rs`).
-bix_backup = { path = "../../core/bix_backup" }
+metra_ia = { path = "../../core/metra_ia" }
+# The look, the forms' pieces and the file helpers, shared with Metra Conversiones.
+metra_ui = { path = "../metra_ui" }
+# The pipe to Metra Conversiones (`metra_backup::plugin`, used by `proyecto/plugin.rs`).
+metra_backup = { path = "../../core/metra_backup" }
 # Exporting catalogs to Excel/CSV (`proyecto/catalogs/indices.rs`).
-bix_reports = { path = "../../core/bix_reports" }
+metra_reports = { path = "../../core/metra_reports" }
 serde_json.workspace = true
 serde.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "net", "sync", "time", "macros"] }
@@ -31,7 +37,7 @@ gpui-kit.workspace = true
 rustc-hash.workspace = true
 rust-i18n.workspace = true
 tracing.workspace = true
-# Updates (`inicio/update.rs`): the same reqwest as bix_ia's assistants, and the hash
+# Updates (`inicio/update.rs`): the same reqwest as metra_ia's assistants, and the hash
 # that proves a download is the program the channel announced.
 reqwest = { workspace = true, features = ["rustls"] }
 sha2.workspace = true
@@ -45,7 +51,7 @@ fast = ["gpui-kit/gpui-fast"]
 windows-sys = { workspace = true, features = ["Win32_System_Threading", "Win32_NetworkManagement_IpHelper", "Win32_Storage_FileSystem", "Win32_UI_Shell", "Win32_System_Com"] }
 
 [dev-dependencies]
-bix_app = { path = "../bix_app", features = ["test-support"] }
-bix_core = { path = "../../core/bix_core", features = ["test-support"] }
+metra_app = { path = "../metra_app", features = ["test-support"] }
+metra_core = { path = "../../core/metra_core", features = ["test-support"] }
 # Headless UI tests (`#[gpui_kit::test]`): through gpui-kit, so they follow its backend (`fast` too).
 gpui-kit = { workspace = true, features = ["test-support"] }

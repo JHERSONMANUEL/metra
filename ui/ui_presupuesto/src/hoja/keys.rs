@@ -9,8 +9,8 @@
 //!   partida below · Ctrl+C copies it · Ctrl+V pastes below · Alt+↑ ↓ moves it among its
 //!   siblings · Alt+← takes it out of its title · Alt+→ puts it into the title above.
 
-use bix_core::presupuesto::{ItemKind, Parts};
 use gpui_kit::*;
+use metra_core::presupuesto::{ItemKind, Parts};
 
 use crate::{Budget, hoja::actions::Move};
 

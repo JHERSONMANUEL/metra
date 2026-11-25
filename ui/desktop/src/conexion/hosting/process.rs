@@ -93,7 +93,7 @@ mod native {
             Ok(created(&handle)? == self.created && unsafe { WaitForSingleObject(handle.0, 0) } == WAIT_TIMEOUT)
         }
 
-        /// The SurrealDB process listening on `port`, if there is one: a server this BIX did
+        /// The SurrealDB process listening on `port`, if there is one: a server this Metra did
         /// not record (an older list, a lost entry) can still be found and stopped.
         pub fn listening_on(port: u16) -> Option<Self> {
             use windows_sys::Win32::NetworkManagement::IpHelper::{GetExtendedTcpTable, MIB_TCPROW_OWNER_PID, MIB_TCPTABLE_OWNER_PID, TCP_TABLE_OWNER_PID_LISTENER};

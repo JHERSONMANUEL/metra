@@ -7,9 +7,9 @@
 use std::ops::Range;
 use std::rc::Rc;
 
-use bix_core::comun::RecordId;
-use bix_core::cronograma::{Date, LinkKind};
 use gpui_kit::*;
+use metra_core::comun::RecordId;
+use metra_core::cronograma::{Date, LinkKind};
 use rustc_hash::FxHashMap;
 
 use super::Schedule;

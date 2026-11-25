@@ -5,7 +5,6 @@
 //! The box is its own view: typing and choosing redraw it alone, not the window under it. It
 //! tells `Home` what to do through `Chosen`.
 
-use bix_core::presupuesto::search::fold;
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -15,6 +14,7 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::presupuesto::search::fold;
 use rust_i18n::t;
 
 use super::{Home, Jump, Page};
@@ -216,7 +216,7 @@ impl Home {
     /// Every entry there is now, in order: pages, projects, actions.
     fn palette_entries(&self, cx: &App) -> Vec<Entry> {
         let session = self.session.as_ref();
-        let works = session.filter(|s| s.has_bix_tables());
+        let works = session.filter(|s| s.has_metra_tables());
         let page = |icon, label: String, page| Entry { icon, label, kind: Kind::Page, target: Target::Go(Jump::Page(page)) };
         let mut entries = vec![page(IconName::House, t!("nav.welcome").to_string(), Page::Welcome), page(IconName::FolderClosed, t!("nav.projects").to_string(), Page::Overview)];
         if let Some(project) = self.current_project() {

@@ -1,4 +1,4 @@
-//! The window's frame, full width. The window's own title bar (`bix_ui::estilo::title_bar`) carries the way here (Inicio ›
+//! The window's frame, full width. The window's own title bar (`metra_ui::estilo::title_bar`) carries the way here (Inicio ›
 //! Proyectos › Menú › Presupuesto › its page…, each step a link and each chevron a menu
 //! of where to go from it, as a file explorer's address bar), the search, the connection, the
 //! theme and Configuración, on every page, the budget too. Under it the page's heading, the
@@ -150,7 +150,7 @@ impl Home {
     /// Proyectos, and from it the catalogs, the open project and the projects of the list.
     fn projects_crumb(&self) -> Crumb {
         let mut crumb = Crumb::new(t!("nav.projects").to_string(), Some(Page::Overview));
-        if self.session.as_ref().is_some_and(|session| session.has_bix_tables()) {
+        if self.session.as_ref().is_some_and(|session| session.has_metra_tables()) {
             crumb.next = Some(Self::projects_menu);
         }
         crumb
@@ -418,7 +418,7 @@ impl Home {
 
     fn header(&self, cx: &mut Context<Self>) -> Div {
         let (title, subtitle) = self.title();
-        let projects = self.page == Page::Overview && self.side == super::Side::Projects && self.session.as_ref().is_some_and(|session| session.has_bix_tables());
+        let projects = self.page == Page::Overview && self.side == super::Side::Projects && self.session.as_ref().is_some_and(|session| session.has_metra_tables());
         let band = div().flex().flex_col().px_8().pt_6().pb_4().bg(cx.theme().background).border_b_1().border_color(cx.theme().border);
         // The open project: one framed block, centred, with its name whole (it can be a long
         // sentence), its data as tags and what is done to the whole project under them.

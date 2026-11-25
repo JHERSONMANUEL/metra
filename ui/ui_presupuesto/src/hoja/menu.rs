@@ -1,16 +1,16 @@
 //! The right-click menu of a row, in three short groups, always in this order. The row itself:
-//! Nuevo ▸, «Editar ítem» (the one place where the code is typed; BIX numbers the rows otherwise)
+//! Nuevo ▸, «Editar ítem» (the one place where the code is typed; Metra numbers the rows otherwise)
 //! and Eliminar (the row or, when it is one of the rows marked with Ctrl+click or by dragging,
 //! all of them). Where it goes: Copiar (a title, whole) or Copiar ▸ (a partida, whole or one
 //! part), Pegar ▸ (when something was copied) and Mover ▸. How it is seen: a title unfolds or
 //! folds all it holds.
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{ItemKind, Parts};
 use gpui_kit::{
     component::menu::{PopupMenu, PopupMenuItem},
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{ItemKind, Parts};
 use rust_i18n::t;
 
 use crate::{

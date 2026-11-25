@@ -5,11 +5,11 @@
 
 use std::time::Duration;
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{CatalogKind, CopySource};
 use gpui_kit::*;
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{CatalogKind, CopySource};
 
-use bix_app::on_tokio;
+use metra_app::on_tokio;
 
 use super::{Budget, Edit, Module, Tab};
 
@@ -29,8 +29,8 @@ impl Budget {
     fn wanted_names(&self, cx: &App) -> Option<(CatalogKind, String)> {
         let (kind, field) = if let Some(editor) = &self.editor {
             match &editor.kind {
-                Edit::Item { kind: bix_core::presupuesto::ItemKind::Item, .. } => {}
-                Edit::Item { id: None, kind: bix_core::presupuesto::ItemKind::Subitem, .. } if self.subitems_from_database() => {}
+                Edit::Item { kind: metra_core::presupuesto::ItemKind::Item, .. } => {}
+                Edit::Item { id: None, kind: metra_core::presupuesto::ItemKind::Subitem, .. } if self.subitems_from_database() => {}
                 _ => return None,
             }
             (CatalogKind::Items, editor.field("budget.description")?)
@@ -42,7 +42,7 @@ impl Budget {
             (CatalogKind::Inputs, &form.name)
         };
         let value = field.read(cx).value();
-        bix_core::presupuesto::search::asks_catalog(&value).then(|| (kind, value.trim().to_owned()))
+        metra_core::presupuesto::search::asks_catalog(&value).then(|| (kind, value.trim().to_owned()))
     }
 
     /// Called on render: when the text a list needs changed, asks the database for it after a

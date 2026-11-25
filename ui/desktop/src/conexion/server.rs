@@ -1,4 +1,4 @@
-//! The session the window shows: `bix_core::conexion::Session` (what talks to the database)
+//! The session the window shows: `metra_core::conexion::Session` (what talks to the database)
 //! with the settings saved for it and the notice in the user's language. Steps that change the
 //! session go through here, so its notice and saved selection follow; the rest is read straight
 //! from the core session.
@@ -8,12 +8,12 @@ mod tests;
 
 use std::{ops::Deref, path::PathBuf};
 
-use bix_core::conexion::{AuthMode, ConnectionError, Expiry, RemoteLogin, Role, Session};
-use bix_core::proyecto::Project;
+use metra_core::conexion::{AuthMode, ConnectionError, Expiry, RemoteLogin, Role, Session};
+use metra_core::proyecto::Project;
 
 use crate::comun::config::{self, Config};
 use crate::comun::errores::{SessionError, notice_in_words};
-pub use bix_app::proyecto::{log_renewal, renewing};
+pub use metra_app::proyecto::{log_renewal, renewing};
 
 /// A sign-in mode's words in the sign-in form.
 pub trait AuthModeText {

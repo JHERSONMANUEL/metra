@@ -9,15 +9,9 @@
 
 mod view;
 
-use bix_app::errores::rule_in_words;
+use metra_app::errores::rule_in_words;
 use std::sync::Arc;
 
-use bix_app::estilo::{menu::opens, toolbar::tool};
-use bix_core::comun::DbError;
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::formula::indices::{IndexFile, IndexImport};
-use bix_core::presupuesto::formula::{AREAS, FormulaData, IndexValue, MonomialRow, Polynomial, Warning, search_indices};
-use bix_core::presupuesto::{BudgetRepository, IndexedSnapshot};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -30,13 +24,19 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_app::estilo::{menu::opens, toolbar::tool};
+use metra_core::comun::DbError;
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::formula::indices::{IndexFile, IndexImport};
+use metra_core::presupuesto::formula::{AREAS, FormulaData, IndexValue, MonomialRow, Polynomial, Warning, search_indices};
+use metra_core::presupuesto::{BudgetRepository, IndexedSnapshot};
 use rust_i18n::t;
 
 use crate::{
     Budget, Edit, Module,
     widgets::{SUGGESTIONS, cell, colors, grid_row, header_cell, header_row, money, number_cell, pane, record_id, scroll_body, suggestion, suggestion_list, text},
 };
-use bix_app::{errores::explain, on_tokio};
+use metra_app::{errores::explain, on_tokio};
 
 const SYMBOL: f32 = 76.;
 const COEFFICIENT: f32 = 84.;
@@ -80,7 +80,7 @@ pub(crate) struct FormulaState {
     pub(crate) reading: bool,
     /// The database's indices (code and name), read when an IU field first opens; an import
     /// drops them.
-    pub(crate) indices: Option<Arc<Vec<bix_core::presupuesto::formula::UnifiedIndex>>>,
+    pub(crate) indices: Option<Arc<Vec<metra_core::presupuesto::formula::UnifiedIndex>>>,
     pub(crate) indices_reading: bool,
     /// A file of indices that waits for the row being saved; it is imported when the save ends.
     pub(crate) queued: Option<IndexFile>,
@@ -132,7 +132,7 @@ impl Budget {
         if asks_month {
             let input = cx.new(|cx| InputState::new(window, cx).placeholder(t!("formula.month_placeholder")));
             input.update(cx, |state, cx| state.focus(window, cx));
-            let enter = bix_app::on_enter(&input, cx, Self::finish_index_import);
+            let enter = metra_app::on_enter(&input, cx, Self::finish_index_import);
             if let Some((_, field)) = self.formula.page.as_mut().and_then(|view| view.pending.as_mut()) {
                 *field = Some((input, enter));
             }
@@ -385,7 +385,7 @@ impl Budget {
         }
         let input = cx.new(|cx| InputState::new(window, cx).default_value(current.to_owned()));
         input.update(cx, |state, cx| state.focus(window, cx));
-        let enter = bix_app::on_enter(&input, cx, Self::save_symbol);
+        let enter = metra_app::on_enter(&input, cx, Self::save_symbol);
         if let Some(view) = self.formula.page.as_mut() {
             view.renaming = Some((at, input, enter));
         }
@@ -415,7 +415,7 @@ impl Budget {
         if self.status.busy {
             self.status.message = t!("budget.still_saving").into();
         } else if self.read_only() {
-            self.status.message = rule_in_words(&bix_core::comun::Rule::ReadOnly).into();
+            self.status.message = rule_in_words(&metra_core::comun::Rule::ReadOnly).into();
         }
         self.status.error = true;
         cx.notify();
@@ -468,7 +468,7 @@ impl Budget {
         if text.is_empty() {
             return Ok(None);
         }
-        if let Some(code) = bix_core::presupuesto::formula::index_code(&text) {
+        if let Some(code) = metra_core::presupuesto::formula::index_code(&text) {
             return Ok(Some(code));
         }
         let found = self.formula.indices.as_deref().map(|indices| search_indices(indices, &text, 2)).unwrap_or_default();

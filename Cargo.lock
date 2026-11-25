@@ -939,160 +939,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bix_app"
-version = "2026.0.13"
-dependencies = [
- "bix_core",
- "bix_ia",
- "bix_reports",
- "bix_ui",
- "gpui-kit",
- "image",
- "log",
- "rust-i18n",
- "rustc-hash 2.1.3",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "bix_backup"
-version = "2026.0.13"
-dependencies = [
- "serde",
- "serde_json",
- "zstd 0.14.4",
-]
-
-[[package]]
-name = "bix_calc"
-version = "2026.0.13"
-
-[[package]]
-name = "bix_comun"
-version = "2026.0.13"
-dependencies = [
- "bix_calc",
- "hashbrown 0.17.1",
- "rustc-hash 2.1.3",
- "surrealdb",
- "surrealdb-types",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "bix_conversiones"
-version = "2026.0.13"
-dependencies = [
- "bix_backup",
- "bix_calc",
- "bix_ui",
- "gpui-kit",
- "rusqlite",
-]
-
-[[package]]
-name = "bix_core"
-version = "2026.0.13"
-dependencies = [
- "bix_backup",
- "bix_comun",
- "bix_cronograma",
- "bix_presupuesto",
- "bix_reports",
- "rustc-hash 2.1.3",
- "serde",
- "serde_json",
- "surrealdb",
- "surrealdb-types",
- "thiserror 2.0.21",
- "tokio",
-]
-
-[[package]]
-name = "bix_cronograma"
-version = "2026.0.13"
-dependencies = [
- "bix_calc",
- "bix_comun",
- "bix_presupuesto",
- "bix_reports",
- "rustc-hash 2.1.3",
- "surrealdb",
- "surrealdb-types",
-]
-
-[[package]]
-name = "bix_ia"
-version = "2026.0.13"
-dependencies = [
- "bix_core",
- "reqwest",
- "rustc-hash 2.1.3",
- "serde",
- "serde_json",
- "serde_norway",
- "surrealdb",
- "surrealdb-types",
- "thiserror 2.0.21",
- "tokio",
-]
-
-[[package]]
-name = "bix_impresion"
-version = "2026.0.13"
-dependencies = [
- "bix_reports",
- "bix_ui",
- "gpui-kit",
- "image",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "bix_presupuesto"
-version = "2026.0.13"
-dependencies = [
- "bix_calc",
- "bix_comun",
- "bix_reports",
- "calamine",
- "hashbrown 0.17.1",
- "rustc-hash 2.1.3",
- "surrealdb",
- "surrealdb-types",
-]
-
-[[package]]
-name = "bix_reports"
-version = "2026.0.13"
-dependencies = [
- "rust_xlsxwriter",
- "serde",
- "serde_json",
- "typst",
- "typst-layout",
- "typst-pdf",
- "typst-render",
- "windows 0.62.2",
-]
-
-[[package]]
-name = "bix_ui"
-version = "2026.0.13"
-dependencies = [
- "gpui-kit",
- "rustc-hash 2.1.3",
- "serde",
- "serde_json",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "blake2"
 version = "0.10.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2261,30 +2107,6 @@ dependencies = [
  "quote",
  "rustc_version",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "desktop"
-version = "2026.0.13"
-dependencies = [
- "bix_app",
- "bix_backup",
- "bix_core",
- "bix_ia",
- "bix_reports",
- "bix_ui",
- "gpui-kit",
- "reqwest",
- "rust-i18n",
- "rustc-hash 2.1.3",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tokio",
- "tracing",
- "ui_cronograma",
- "ui_presupuesto",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -6365,6 +6187,181 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
 dependencies = [
  "autocfg",
+]
+
+[[package]]
+name = "metra"
+version = "2026.0.14"
+dependencies = [
+ "gpui-kit",
+ "metra_app",
+ "metra_backup",
+ "metra_core",
+ "metra_ia",
+ "metra_reports",
+ "metra_ui",
+ "reqwest",
+ "rust-i18n",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tokio",
+ "tracing",
+ "ui_cronograma",
+ "ui_presupuesto",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "metra_app"
+version = "2026.0.14"
+dependencies = [
+ "gpui-kit",
+ "log",
+ "metra_core",
+ "metra_ia",
+ "metra_reports",
+ "metra_ui",
+ "rust-i18n",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "metra_backup"
+version = "2026.0.14"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zstd 0.14.4",
+]
+
+[[package]]
+name = "metra_calc"
+version = "2026.0.14"
+
+[[package]]
+name = "metra_comun"
+version = "2026.0.14"
+dependencies = [
+ "hashbrown 0.17.1",
+ "metra_calc",
+ "rustc-hash 2.1.3",
+ "surrealdb",
+ "surrealdb-types",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "metra_conversiones"
+version = "2026.0.14"
+dependencies = [
+ "gpui-kit",
+ "metra_backup",
+ "metra_calc",
+ "metra_ui",
+ "rusqlite",
+]
+
+[[package]]
+name = "metra_core"
+version = "2026.0.14"
+dependencies = [
+ "metra_backup",
+ "metra_comun",
+ "metra_cronograma",
+ "metra_presupuesto",
+ "metra_reports",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "surrealdb",
+ "surrealdb-types",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
+name = "metra_cronograma"
+version = "2026.0.14"
+dependencies = [
+ "metra_calc",
+ "metra_comun",
+ "metra_presupuesto",
+ "metra_reports",
+ "rustc-hash 2.1.3",
+ "surrealdb",
+ "surrealdb-types",
+]
+
+[[package]]
+name = "metra_ia"
+version = "2026.0.14"
+dependencies = [
+ "metra_core",
+ "reqwest",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "surrealdb",
+ "surrealdb-types",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
+name = "metra_impresion"
+version = "2026.0.14"
+dependencies = [
+ "gpui-kit",
+ "image",
+ "metra_reports",
+ "metra_ui",
+]
+
+[[package]]
+name = "metra_presupuesto"
+version = "2026.0.14"
+dependencies = [
+ "calamine",
+ "hashbrown 0.17.1",
+ "metra_calc",
+ "metra_comun",
+ "metra_reports",
+ "rustc-hash 2.1.3",
+ "surrealdb",
+ "surrealdb-types",
+]
+
+[[package]]
+name = "metra_reports"
+version = "2026.0.14"
+dependencies = [
+ "rust_xlsxwriter",
+ "serde",
+ "serde_json",
+ "typst",
+ "typst-layout",
+ "typst-pdf",
+ "typst-render",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "metra_ui"
+version = "2026.0.14"
+dependencies = [
+ "gpui-kit",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -12140,14 +12137,14 @@ dependencies = [
 
 [[package]]
 name = "ui_cronograma"
-version = "2026.0.13"
+version = "2026.0.14"
 dependencies = [
- "bix_app",
- "bix_core",
- "bix_ia",
- "bix_reports",
- "bix_ui",
  "gpui-kit",
+ "metra_app",
+ "metra_core",
+ "metra_ia",
+ "metra_reports",
+ "metra_ui",
  "rust-i18n",
  "rustc-hash 2.1.3",
  "tracing",
@@ -12155,14 +12152,14 @@ dependencies = [
 
 [[package]]
 name = "ui_presupuesto"
-version = "2026.0.13"
+version = "2026.0.14"
 dependencies = [
- "bix_app",
- "bix_core",
- "bix_ia",
- "bix_reports",
- "bix_ui",
  "gpui-kit",
+ "metra_app",
+ "metra_core",
+ "metra_ia",
+ "metra_reports",
+ "metra_ui",
  "rust-i18n",
  "rustc-hash 2.1.3",
  "tokio",

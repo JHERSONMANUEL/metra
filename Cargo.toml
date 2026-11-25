@@ -1,30 +1,36 @@
 [workspace]
 members = [
   # The core: all the work, no UI, any platform.
-  "core/bix_calc",
-  "core/bix_backup",
-  "core/bix_reports",
-  "core/bix_comun",
-  "core/bix_presupuesto",
-  "core/bix_cronograma",
-  "core/bix_core",
-  "core/bix_ia",
+  "core/metra_calc",
+  "core/metra_backup",
+  "core/metra_reports",
+  "core/metra_comun",
+  "core/metra_presupuesto",
+  "core/metra_cronograma",
+  "core/metra_core",
+  "core/metra_ia",
   # The UI: what the user sees, over the core.
-  "ui/bix_ui",
-  "ui/bix_app",
+  "ui/metra_ui",
+  "ui/metra_app",
   "ui/ui_cronograma",
   "ui/ui_presupuesto",
   "ui/desktop",
-  "ui/bix_conversiones",
-  "ui/bix_impresion",
+  "ui/metra_conversiones",
+  "ui/metra_impresion",
 ]
 resolver = "3"
 default-members = ["ui/desktop"]
 
 [workspace.package]
-version = "2026.0.13"
+version = "2026.0.14"
 edition = "2024"
 rust-version = "1.100.0"
+authors = ["JHERSON"]
+license = "LicenseRef-Propietaria"
+repository = "https://github.com/JHERSONMANUEL/metra"
+homepage = "https://github.com/JHERSONMANUEL/metra#readme"
+# Private software: never published to crates.io.
+publish = false
 
 # Versions shared by several crates; each crate adds only the features it uses (Cargo unifies them,
 # so builds are the same as declaring them per crate).
@@ -75,11 +81,11 @@ needless_collect = "warn"
 large_types_passed_by_value = "warn"
 
 # Dependencies (SurrealDB, GPUI) are optimized even in debug builds: `cargo run` and the
-# tests run near release speed, while BIX's own crates keep fast incremental builds.
+# tests run near release speed, while Metra's own crates keep fast incremental builds.
 [profile.dev.package."*"]
 opt-level = 2
 # No debug info for dependencies: nobody steps into SurrealDB or GPUI, and their debug info is
-# most of what the linker writes (faster links, a much smaller target/). BIX's crates keep theirs.
+# most of what the linker writes (faster links, a much smaller target/). Metra's crates keep theirs.
 debug = false
 
 [profile.release]

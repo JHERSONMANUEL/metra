@@ -2,8 +2,6 @@
 //! start date, plazo (in calendar days, working days of the schedule's own calendar, or months)
 //! and end date directly, with a button to open the full project form.
 
-use bix_core::cronograma::{Calendar, Date};
-use bix_core::proyecto::{MAX_TERM_DAYS, TermUnit, term_days};
 use gpui_kit::{
     component::{
         ActiveTheme, Disableable, Selectable, Sizable, WindowExt,
@@ -13,10 +11,12 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::cronograma::{Calendar, Date};
+use metra_core::proyecto::{MAX_TERM_DAYS, TermUnit, term_days};
 use rust_i18n::t;
 
 use super::{Schedule, ScheduleEvent};
-use bix_app::fecha::{date_state, picked, show};
+use metra_app::fecha::{date_state, picked, show};
 
 const TERM_UNITS: [(TermUnit, &str); 3] = [(TermUnit::CalendarDays, "project_form.calendar_days"), (TermUnit::WorkDays, "project_form.work_days"), (TermUnit::Months, "project_form.months")];
 

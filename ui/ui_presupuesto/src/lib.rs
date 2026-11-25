@@ -50,17 +50,17 @@ mod inputs;
 mod overheads;
 mod subitems;
 
-use bix_ui::status::Status;
 use detalle::Tab;
+use metra_ui::status::Status;
 use std::{rc::Rc, sync::Arc};
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetRepository, BudgetSnapshot, Catalog, CatalogKind, FooterMethod, IndexedSnapshot, ItemKind, OverheadKind, OverheadSection};
 use gpui_kit::{component::input::InputState, *};
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{BudgetRepository, BudgetSnapshot, Catalog, CatalogKind, FooterMethod, IndexedSnapshot, ItemKind, OverheadKind, OverheadSection};
 
-use bix_core::conexion::Credentials;
+use metra_core::conexion::Credentials;
 
-use bix_app::proyecto::ProjectContext;
+use metra_app::proyecto::ProjectContext;
 
 /// Pages inside the budget module, shown as its own navigation.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -75,7 +75,7 @@ enum Module {
 /// The row being edited in place.
 enum Edit {
     /// `id` is `None` when creating; `parent` is the title that will contain the new row and
-    /// `code` the place it takes (the rows from there on move one down). BIX numbers the rows;
+    /// `code` the place it takes (the rows from there on move one down). Metra numbers the rows;
     /// `recode` (only «Editar ítem» of the row's menu) lets the code be typed too.
     Item {
         id: Option<RecordId>,
@@ -158,7 +158,7 @@ struct FoldedNames {
 
 impl FoldedNames {
     fn of(snapshot: &IndexedSnapshot) -> Self {
-        let fold = |item: &bix_core::presupuesto::BudgetItem| bix_core::presupuesto::search::fold(&item.item);
+        let fold = |item: &metra_core::presupuesto::BudgetItem| metra_core::presupuesto::search::fold(&item.item);
         Self { items: snapshot.items.iter().map(fold).collect(), subitems: snapshot.subitems.iter().map(fold).collect(), found: Default::default() }
     }
 
@@ -169,12 +169,12 @@ impl FoldedNames {
         if let Some((_, found)) = self.found.borrow().as_ref().filter(|(text, _)| text == typed) {
             return found.clone();
         }
-        let found: Rc<[u32]> = match bix_core::presupuesto::search::Query::new(typed) {
+        let found: Rc<[u32]> = match metra_core::presupuesto::search::Query::new(typed) {
             Some(query) => {
                 let subs = self.subitems.len();
                 let subitems = self.subitems.iter().enumerate().map(|(at, key)| (key.as_str(), at as u32));
                 let items = self.items.iter().enumerate().filter(|(at, _)| !snapshot.items[*at].is_title()).map(|(at, key)| (key.as_str(), (subs + at) as u32));
-                bix_core::presupuesto::search::top(subitems.chain(items), &query, widgets::SUGGESTIONS + 1).into()
+                metra_core::presupuesto::search::top(subitems.chain(items), &query, widgets::SUGGESTIONS + 1).into()
             }
             None => Rc::from([]),
         };
@@ -187,7 +187,7 @@ impl FoldedNames {
 #[derive(Clone, Debug)]
 pub enum BudgetEvent {
     /// The project's dates or plazo changed (`start_date`, `end_date`, `term_days`).
-    ProjectDatesChanged { start: Option<bix_core::cronograma::Date>, end: Option<bix_core::cronograma::Date>, term: Option<u32> },
+    ProjectDatesChanged { start: Option<metra_core::cronograma::Date>, end: Option<metra_core::cronograma::Date>, term: Option<u32> },
     /// The user asked to open the project's full data form.
     EditProject,
 }
@@ -238,13 +238,13 @@ pub struct Budget {
     /// The sheet's names folded for searching, built the first time a search needs them and
     /// dropped with the snapshot they came from (`set_snapshot`).
     names: std::cell::RefCell<Option<Rc<FoldedNames>>>,
-    /// Busy, the last message and whether it is an error (`bix_ui::status`).
+    /// Busy, the last message and whether it is an error (`metra_ui::status`).
     status: Status,
     stale: bool,
     /// A reload asked while saving (the catalogs changed): it runs once the save ends.
     reload_after: bool,
     /// Changes made while saving: they are saved, in order, once the save ends well.
-    queued: Vec<bix_core::presupuesto::BudgetChange>,
+    queued: Vec<metra_core::presupuesto::BudgetChange>,
     /// What the next save says when it ends well, instead of «Guardado» (an import's counts).
     saved_message: Option<SharedString>,
 }
@@ -306,7 +306,7 @@ impl Budget {
 
     /// This project's subpartidas and partidas (never titles) that best match `typed`,
     /// subpartidas first on a tie, `SUGGESTIONS + 1` at most (see `FoldedNames::suggest`).
-    fn suggest_items(&self, typed: &str) -> Vec<&bix_core::presupuesto::BudgetItem> {
+    fn suggest_items(&self, typed: &str) -> Vec<&metra_core::presupuesto::BudgetItem> {
         let found = self.folded_names().suggest(&self.snapshot, typed);
         let subs = self.snapshot.subitems.len();
         found
@@ -333,7 +333,7 @@ impl Budget {
     }
 
     /// The partida or title selected in the sheet.
-    fn current_item(&self) -> Option<&bix_core::presupuesto::BudgetItem> {
+    fn current_item(&self) -> Option<&metra_core::presupuesto::BudgetItem> {
         self.sheet.selected.as_ref().and_then(|id| self.snapshot.item(id))
     }
 

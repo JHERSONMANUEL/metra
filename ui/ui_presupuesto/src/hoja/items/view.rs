@@ -163,7 +163,7 @@ impl Budget {
                         .collect::<Vec<_>>()
                 }),
             );
-            bix_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.sheet.scroll).into_any_element()
+            metra_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.sheet.scroll).into_any_element()
         };
         pane(cx)
             .track_focus(&self.focus)
@@ -176,7 +176,7 @@ impl Budget {
     }
 
     /// The cells of a title or item being created or edited: its code as a field with «Editar
-    /// ítem», else as BIX gives it (`code`).
+    /// ítem», else as Metra gives it (`code`).
     fn item_editor_cells(&self, code: &str, title: bool, cx: &mut Context<Self>) -> Option<Vec<Div>> {
         let editor = self.editor.as_ref()?;
         let code = match editor.field("budget.code") {
@@ -277,7 +277,7 @@ impl Budget {
     /// The picker at the left of the search field: where it looks (all, item, partida, unit or
     /// input), the one in use checked.
     fn search_in_picker(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        bix_app::arbol::search_in_picker(self.sheet.search_in, cx.entity().downgrade(), Self::search_in)
+        metra_app::arbol::search_in_picker(self.sheet.search_in, cx.entity().downgrade(), Self::search_in)
     }
 
     /// The «Ítem» column: as wide as the budget's widest code, plus the fold arrow and the
@@ -334,7 +334,7 @@ impl Budget {
                 }
             }))
             // Dragging over the rows marks them, as in a spreadsheet.
-            .on_mouse_down(MouseButton::Left, cx.listener(move |this, event: &MouseDownEvent, _, _| bix_app::marks::press(&mut this.sheet.drag, &down, event.modifiers.control)))
+            .on_mouse_down(MouseButton::Left, cx.listener(move |this, event: &MouseDownEvent, _, _| metra_app::marks::press(&mut this.sheet.drag, &down, event.modifiers.control)))
             .on_mouse_move(cx.listener(move |this, event: &MouseMoveEvent, _, cx| match event.pressed_button {
                 Some(MouseButton::Left) => this.drag_to(&over, cx),
                 _ => this.sheet.drag = None,

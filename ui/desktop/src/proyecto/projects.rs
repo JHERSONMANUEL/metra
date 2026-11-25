@@ -1,5 +1,3 @@
-use bix_core::cronograma::Date;
-use bix_core::proyecto::{MAX_PROJECT_NAME_CHARS, MAX_TERM_DAYS, Project, TermUnit, term_days};
 use gpui_kit::{
     component::{
         WindowExt,
@@ -8,6 +6,8 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::cronograma::Date;
+use metra_core::proyecto::{MAX_PROJECT_NAME_CHARS, MAX_TERM_DAYS, Project, TermUnit, term_days};
 use rust_i18n::t;
 
 use crate::inicio::{Command, Home, Page};
@@ -83,9 +83,9 @@ impl ProjectEditor {
 
 impl Home {
     /// A project can be made (or imported) now: not busy, and the user may in a database with
-    /// BIX's tables.
+    /// Metra's tables.
     pub(crate) fn may_create_project(&self) -> bool {
-        !self.status.busy && self.session.as_ref().is_some_and(|s| s.may_manage_projects() && s.has_bix_tables())
+        !self.status.busy && self.session.as_ref().is_some_and(|s| s.may_manage_projects() && s.has_metra_tables())
     }
 
     /// The open project's form came from its menu or schedule: saving or cancelling goes back there.

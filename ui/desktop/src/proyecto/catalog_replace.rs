@@ -1,8 +1,6 @@
 //! «Reemplazar…» in Catálogos (inputs, partidas, units): the marked entries are replaced by the
 //! one typed and picked, in every project of the database (`CatalogChange::Replace`).
 
-use bix_core::comun::RecordId;
-use bix_core::proyecto::{CatalogChange, CatalogEntry, Usage};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -13,6 +11,8 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::proyecto::{CatalogChange, CatalogEntry, Usage};
 use rust_i18n::t;
 
 use crate::comun::{estilo::table::record_id, on_tokio};

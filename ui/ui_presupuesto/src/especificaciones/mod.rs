@@ -1,8 +1,6 @@
 //! Especificaciones técnicas of the row on screen: one text per partida or title, written in
 //! its tab of the detail panel and saved whole.
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetChange, BudgetItem};
 use gpui_kit::{
     component::{
         ActiveTheme, Disableable, Sizable,
@@ -11,6 +9,8 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{BudgetChange, BudgetItem};
 use rust_i18n::t;
 
 use super::{

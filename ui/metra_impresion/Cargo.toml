@@ -1,0 +1,26 @@
+[package]
+name = "metra_impresion"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Estudio de impresión y exportación (PDF, Excel, impresora) independiente para Metra"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "metra_impresion"
+path = "src/main.rs"
+
+# Standalone Print Studio executable: holds Typst, fonts, PDF/Excel writers and raster previews
+# in its own process so closing the window returns 100% of its RAM to the OS.
+[dependencies]
+metra_reports = { path = "../../core/metra_reports", features = ["full"] }
+metra_ui = { path = "../metra_ui" }
+gpui-kit.workspace = true
+image.workspace = true

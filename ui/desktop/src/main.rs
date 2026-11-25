@@ -1,4 +1,4 @@
-// Release builds are a window app on Windows: no console opens beside BIX. Debug keeps it for
+// Release builds are a window app on Windows: no console opens beside Metra. Debug keeps it for
 // `cargo run`. Errors still reach the log file (infrastructure/log.rs).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -13,7 +13,7 @@ mod conexion;
 mod inicio;
 mod proyecto;
 
-use bix_app::ia;
+use metra_app::ia;
 use ui_cronograma as cronograma;
 use ui_presupuesto as presupuesto;
 
@@ -32,7 +32,7 @@ fn main() {
         Ok(runtime) => std::sync::Arc::new(runtime),
         Err(error) => {
             tracing::error!("tokio runtime not started: {error}");
-            eprintln!("No se pudo iniciar BIX: {error}");
+            eprintln!("No se pudo iniciar Metra: {error}");
             return;
         }
     };
@@ -56,7 +56,7 @@ fn main() {
         let runtime = runtime;
         let window_title = rust_i18n::t!("app.title");
         let options = WindowOptions {
-            // BIX draws its own title bar (the trail lives there); the title still names the
+            // Metra draws its own title bar (the trail lives there); the title still names the
             // window on the taskbar.
             titlebar: Some(TitlebarOptions { title: Some(window_title.to_string().into()), ..gpui_kit::component::TitleBar::title_bar_options() }),
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1180.), px(800.)), cx))),
@@ -65,7 +65,7 @@ fn main() {
         };
         if let Err(error) = open_window(options, cx, |window, cx| cx.new(|cx| inicio::Home::new(runtime, window, cx))) {
             tracing::error!("main window not opened: {error}");
-            eprintln!("No se pudo abrir BIX: {error}");
+            eprintln!("No se pudo abrir Metra: {error}");
         }
     });
     // The windows are gone; the database closes the quit started finish before tokio stops.

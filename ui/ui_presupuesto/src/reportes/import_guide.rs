@@ -1,4 +1,4 @@
-//! The import guide: before a file is chosen, what BIX reads from it. Each column with what
+//! The import guide: before a file is chosen, what Metra reads from it. Each column with what
 //! goes in it and an example, the rules that matter, and a template to fill in: the budget's
 //! own rows as that file, or an example when it has none. A new kind of file to import is one
 //! more arm in `columns` and `notes`.

@@ -6,7 +6,7 @@
 use crate::comun::errores::SessionError;
 use std::path::{Path, PathBuf};
 
-use bix_core::conexion::{AuthMode, RemoteLogin};
+use metra_core::conexion::{AuthMode, RemoteLogin};
 use serde::{Deserialize, Serialize};
 
 use super::secrets;
@@ -103,13 +103,13 @@ mod tests {
             namespace: "obra".into(),
             database: "a".into(),
             username: "editor".into(),
-            secret: "bix-private-test-password".into(),
+            secret: "metra-private-test-password".into(),
             access: String::new(),
             params: "{}".into(),
         };
         save_to(&path, &login).unwrap();
         let raw = std::fs::read(&path).unwrap();
-        for plain in ["bix-private-test-password", "editor", "obra.example"] {
+        for plain in ["metra-private-test-password", "editor", "obra.example"] {
             assert!(!raw.windows(plain.len()).any(|part| part == plain.as_bytes()), "{plain} is not written in plain text");
         }
         let back = load_from(&path).unwrap();

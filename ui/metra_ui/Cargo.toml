@@ -1,0 +1,29 @@
+[package]
+name = "metra_ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Metra visual components: theme, forms, tables, status, icons and file helpers."
+
+[lints]
+workspace = true
+
+# What every Metra window builds with (Metra and Metra Conversiones): no database, no words, no core.
+[dependencies]
+gpui-kit.workspace = true
+# A row's id hashed fast (`estilo/table.rs`).
+rustc-hash.workspace = true
+# The sheet's look is kept in the app's settings (`estilo/sheet_style.rs`).
+serde.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+# The user's folders as the shell knows them and a file swapped in whole (`files.rs`).
+windows-sys = { workspace = true, features = ["Win32_UI_Shell", "Win32_System_Com", "Win32_Storage_FileSystem"] }
+
+[dev-dependencies]
+serde_json.workspace = true

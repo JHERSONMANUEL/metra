@@ -1,11 +1,6 @@
 //! The unified indices from a file: the guide of what it must hold, the template to fill, the
 //! import for every project and the month asked when the file leaves it out.
 
-use bix_core::presupuesto::formula::{
-    UnifiedIndex,
-    indices::{IndexImport, indices_table, parse_indices},
-};
-use bix_core::proyecto::{CatalogChange, CatalogList, Usage};
 use gpui_kit::{
     component::{
         ActiveTheme, Disableable, Sizable,
@@ -14,6 +9,11 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::presupuesto::formula::{
+    UnifiedIndex,
+    indices::{IndexImport, indices_table, parse_indices},
+};
+use metra_core::proyecto::{CatalogChange, CatalogList, Usage};
 use rust_i18n::t;
 
 use crate::comun::errores::rule_in_words;
@@ -70,11 +70,12 @@ impl Home {
             let result = cx
                 .background_spawn(async move {
                     let table = indices_table(&names, crate::comun::i18n::words);
-                    let bytes = match excel {
-                        true => bix_reports::excel::to_xlsx(&table).map_err(|error| rule_in_words(&bix_core::comun::Rule::ExcelWrite(error.0)))?,
-                        false => bix_reports::excel::to_csv(&table).into_bytes(),
-                    };
-                    crate::comun::write_whole(&path, bytes).map_err(|error| error.to_string())?;
+                    if excel {
+                        crate::comun::impresion::export_table_xlsx(&table, &path)?;
+                    } else {
+                        let bytes = metra_reports::excel::to_csv(&table).into_bytes();
+                        crate::comun::write_whole(&path, bytes).map_err(|error| error.to_string())?;
+                    }
                     Ok::<_, String>(path)
                 })
                 .await;
@@ -115,7 +116,7 @@ impl Home {
             let read = cx
                 .background_spawn(async move {
                     let bytes = crate::comun::read_capped(&path, crate::comun::SHEET_MAX).map_err(|error| t!("sheet.not_read", path = path.display(), error = error).to_string())?;
-                    bix_core::presupuesto::reportes::table::import_text(bytes, excel).and_then(|text| parse_indices(&text)).map_err(|rule| rule_in_words(&rule))
+                    metra_core::presupuesto::reportes::table::import_text(bytes, excel).and_then(|text| parse_indices(&text)).map_err(|rule| rule_in_words(&rule))
                 })
                 .await;
             let _ = this.update_in(cx, |this, window, cx| match read {

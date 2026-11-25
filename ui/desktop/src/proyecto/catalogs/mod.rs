@@ -16,9 +16,6 @@ mod form;
 mod indices;
 mod table;
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::formula::indices::IndexFile;
-use bix_core::proyecto::{CatalogChange, CatalogEntry, CatalogList, Usage};
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -29,6 +26,9 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::formula::indices::IndexFile;
+use metra_core::proyecto::{CatalogChange, CatalogEntry, CatalogList, Usage};
 use rust_i18n::t;
 
 use crate::comun::{
@@ -393,9 +393,9 @@ impl KeyedOwner for Home {
 mod tests {
     use std::sync::Arc;
 
-    use bix_core::presupuesto::{BudgetChange, ItemKind};
-    use bix_core::proyecto::{CatalogList, Project, Usage};
     use gpui_kit::TestAppContext;
+    use metra_core::presupuesto::{BudgetChange, ItemKind};
+    use metra_core::proyecto::{CatalogList, Project, Usage};
 
     use crate::conexion::server::ServerSession;
     use crate::inicio::{

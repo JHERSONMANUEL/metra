@@ -1,5 +1,5 @@
-//! The open project saved as a `.bix` file, from its own menu. Bringing projects in, and taking
-//! several out, is BIX Conversiones' (`plugin`).
+//! The open project saved as a `.metra` file, from its own menu. Bringing projects in, and taking
+//! several out, is Metra Conversiones' (`plugin`).
 
 use gpui_kit::*;
 use rust_i18n::t;
@@ -10,7 +10,7 @@ use crate::{
 };
 
 impl Home {
-    /// Saves the open project as a `.bix` file, to take to another database or keep as a copy.
+    /// Saves the open project as a `.metra` file, to take to another database or keep as a copy.
     /// Any reader may save it.
     pub(crate) fn export_project(&mut self, cx: &mut Context<Self>) {
         if self.status.busy {
@@ -19,7 +19,7 @@ impl Home {
         let (Some(session), Some(name)) = (self.session.clone(), self.open_project_name().map(str::to_owned)) else {
             return;
         };
-        let file = format!("{} {}.bix", t!("project_file.name"), file_safe(&name));
+        let file = format!("{} {}.metra", t!("project_file.name"), file_safe(&name));
         let receiver = cx.prompt_for_new_path(&documents_folder(), Some(&file));
         let runtime = self.runtime.clone();
         cx.spawn(async move |this, cx| {
@@ -27,7 +27,7 @@ impl Home {
                 return;
             };
             if path.extension().is_none() {
-                path.set_extension("bix");
+                path.set_extension("metra");
             }
             let _ = this.update(cx, |state, cx| state.begin(t!("project_file.exporting"), cx));
             let read = on_tokio(&runtime, async move { session.call(|| session.export_project(&name)).await }).await;

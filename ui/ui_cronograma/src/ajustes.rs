@@ -1,12 +1,9 @@
 //! The cronograma's menus of the top bar and of its amounts: the period (mes, semana, día),
 //! Configurar (the daily limits, the durations they give, the works fitted to the project's
 //! plazo and the plazo to the works) and Verificar (days over the limits, days with little
-//! work, the works past the plazo). What they work out comes from `bix_core::cronograma`; what
+//! work, the works past the plazo). What they work out comes from `metra_core::cronograma`; what
 //! changes many partidas is asked first.
 
-use bix_core::comun::RecordId;
-use bix_core::cronograma::ScheduleStore;
-use bix_core::cronograma::{Date, Limits, Period, ResourceLimit, TaskSettings, durations, fit_to_term, matches_term, span};
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -16,10 +13,13 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::cronograma::ScheduleStore;
+use metra_core::cronograma::{Date, Limits, Period, ResourceLimit, TaskSettings, durations, fit_to_term, matches_term, span};
 use rust_i18n::t;
 
 use super::Schedule;
-use bix_app::estilo::toolbar::tool;
+use metra_app::estilo::toolbar::tool;
 
 /// How the schedule's calendar duration compares to the project's plazo.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -170,7 +170,7 @@ impl Schedule {
         .detach();
     }
 
-    fn offer_fit(&mut self, fit: bix_core::cronograma::Fit, before_days: i32, term: u32, window: &mut Window, cx: &mut Context<Self>) {
+    fn offer_fit(&mut self, fit: metra_core::cronograma::Fit, before_days: i32, term: u32, window: &mut Window, cx: &mut Context<Self>) {
         if fit.tasks.is_empty() {
             return self.say(t!("schedule.fit_nothing", term = term), cx);
         }

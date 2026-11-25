@@ -1,7 +1,6 @@
 //! «Parecidos» inside Catálogos: entries written twice, grouped. The user picks the one that
 //! stays and the others are replaced by it in every project. Inputs, partidas and units.
 
-use bix_core::proyecto::{CatalogChange, CatalogEntry, CatalogList};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -13,6 +12,7 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::proyecto::{CatalogChange, CatalogEntry, CatalogList};
 use rust_i18n::t;
 use std::rc::Rc;
 

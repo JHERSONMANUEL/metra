@@ -1,11 +1,10 @@
 //! The server form on screen, for a new server («Crear servidor») or a folder one already used
 //! («Abrir existente»). At a glance only what everyone needs: a name, its folder, the Root
-//! password and two choices (share on the network, keep running when BIX closes). «Opciones
+//! password and two choices (share on the network, keep running when Metra closes). «Opciones
 //! avanzadas» holds the port and the Root user.
 //! What it does is in `form_actions.rs`.
 
 use super::Home;
-use bix_ui::form::field;
 use gpui_kit::{
     assets::IconName,
     base::Disableable,
@@ -18,6 +17,7 @@ use gpui_kit::{
     },
     *,
 };
+use metra_ui::form::field;
 use rust_i18n::t;
 
 impl Home {

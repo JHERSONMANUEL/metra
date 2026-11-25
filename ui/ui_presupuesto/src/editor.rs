@@ -4,12 +4,12 @@
 //! rows start with (`*_fields`, a `Start`) and what their cells mean (`*_change`), in its own
 //! file: a new kind of row is a variant of `Edit`, those two functions and its two arms here.
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetChange, FooterMethod};
 use gpui_kit::{
     component::input::{InputEvent, InputState},
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{BudgetChange, FooterMethod};
 use rust_i18n::t;
 
 use super::{Budget, Edit, Editor, metrados::steel::SteelEdit};

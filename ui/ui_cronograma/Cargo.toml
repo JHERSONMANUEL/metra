@@ -3,16 +3,22 @@ name = "ui_cronograma"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Metra schedule screen: Gantt, valorizado, supplies, resources, calendar and AI."
 
 [lints]
 workspace = true
 
 [dependencies]
-bix_app = { path = "../bix_app" }
-bix_core = { path = "../../core/bix_core" }
-bix_ia = { path = "../../core/bix_ia" }
-bix_reports = { path = "../../core/bix_reports" }
-bix_ui = { path = "../bix_ui" }
+metra_app = { path = "../metra_app" }
+metra_core = { path = "../../core/metra_core" }
+metra_ia = { path = "../../core/metra_ia" }
+metra_reports = { path = "../../core/metra_reports" }
+metra_ui = { path = "../metra_ui" }
 gpui-kit.workspace = true
 rust-i18n.workspace = true
 rustc-hash.workspace = true

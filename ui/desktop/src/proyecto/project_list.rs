@@ -1,10 +1,9 @@
-//! «Proyectos»: the page BIX opens on. Not connected, how to connect; connected, the projects
+//! «Proyectos»: the page Metra opens on. Not connected, how to connect; connected, the projects
 //! of the database: one click opens one, and each row has its own edit and delete.
 
 use super::projects::location;
 use crate::comun::estilo::table::record_id;
 use crate::inicio::{Command, Home};
-use bix_ui::form::{card, heading, pill, search_box};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -16,6 +15,7 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_ui::form::{card, heading, pill, search_box};
 use rust_i18n::t;
 
 impl Home {
@@ -38,7 +38,7 @@ impl Home {
                 })),
             );
         }
-        if session.bix_tables == Some(false) {
+        if session.metra_tables == Some(false) {
             let mut panel = card(cx).child(heading(t!("project_browser.prepare_title"), t!("project_browser.prepare_hint"), cx));
             if session.can_initialize {
                 panel = panel.child(
@@ -118,7 +118,7 @@ impl Home {
     }
 
     /// One project of the list: a click opens it; its own edit and delete as the user may.
-    fn project_row(&self, project: &bix_core::proyecto::Project, cx: &mut Context<Self>) -> Stateful<Div> {
+    fn project_row(&self, project: &metra_core::proyecto::Project, cx: &mut Context<Self>) -> Stateful<Div> {
         let muted = cx.theme().muted_foreground;
         // A Viewer opens projects only; a project user edits the ones given to it and deletes none.
         let (manage, editable) = self.session.as_ref().map_or((false, false), |session| (session.may_manage_projects(), session.may_edit(&project.name)));

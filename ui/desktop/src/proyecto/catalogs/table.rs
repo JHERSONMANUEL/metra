@@ -1,8 +1,6 @@
 //! The page drawn: the bar of actions, the usage tabs and the search, the virtual list of rows
 //! with its heading and each row's menu.
 
-use bix_core::proyecto::{CATALOG_PAGE, CatalogList, Usage};
-use bix_ui::form::{card, search_box};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -15,6 +13,8 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::proyecto::{CATALOG_PAGE, CatalogList, Usage};
+use metra_ui::form::{card, search_box};
 use rust_i18n::t;
 
 use crate::comun::estilo::menu::entry;

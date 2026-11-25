@@ -1,8 +1,6 @@
 //! The form of a row being made or edited: its fields per list, an input's type, the change it
 //! holds and the dialog that says how far a used row's change goes.
 
-use bix_core::comun::RecordId;
-use bix_core::proyecto::{CatalogChange, CatalogEntry, CatalogList};
 use gpui_kit::{
     component::{
         ActiveTheme, Disableable, Selectable, Sizable, WindowExt,
@@ -12,6 +10,8 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::proyecto::{CatalogChange, CatalogEntry, CatalogList};
 use rust_i18n::t;
 
 use crate::inicio::Home;

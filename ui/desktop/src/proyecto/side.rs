@@ -1,10 +1,8 @@
 //! The side bar of Proyectos: the server on top, its namespaces and databases, the projects,
-//! «Copias y proyectos» (BIX Conversiones, a plugin of its own: `plugin`) and the catalogs.
+//! «Copias y proyectos» (Metra Conversiones, a plugin of its own: `plugin`) and the catalogs.
 //! Plain entries, nothing folds: each one shows its list on the right, where the projects are.
 //! Namespaces and databases: find, use, create and remove, each from its own list.
 
-use bix_backup::plugin::Task;
-use bix_ui::form::{card, field, heading, pill};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -17,6 +15,8 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_backup::plugin::Task;
+use metra_ui::form::{card, field, heading, pill};
 use rust_i18n::t;
 
 use crate::inicio::{Command, CreateForm, Home, Page, Side};
@@ -104,7 +104,7 @@ impl Home {
                 self.entry("side-projects", IconName::FolderClosed, t!("side.projects"), projects, on_projects && self.side == Side::Projects, session.database.is_some(), cx)
                     .on_click(cx.listener(|this, _, _, cx| this.show_side(Side::Projects, cx))),
             )
-            // BIX Conversiones: its own program, opened for one task and closed after it.
+            // Metra Conversiones: its own program, opened for one task and closed after it.
             .child(label(t!("side.backups"), cx))
             .child(self.entry("side-import", IconName::ArrowDown, t!("side.import"), String::new(), false, import_ready, cx).on_click(cx.listener(|this, _, _, cx| this.open_plugin(Task::Import, cx))))
             .child(self.entry("side-export", IconName::ArrowUp, t!("side.export"), String::new(), false, plugin_ready, cx).on_click(cx.listener(|this, _, _, cx| this.open_plugin(Task::Export, cx))))
@@ -113,9 +113,9 @@ impl Home {
             .when(!plugin, |bar| bar.child(div().px_2().pl_5().pt_1().text_xs().text_color(muted).child(t!("side.plugin_missing"))))
             .when(self.plugin_open, |bar| bar.child(div().px_2().pl_5().pt_1().text_xs().text_color(muted).child(t!("plugin.open"))))
             .child(label(t!("side.shared"), cx))
-            .child(self.entry("side-catalogs", IconName::BookOpen, t!("catalogs.title"), String::new(), self.page == Page::Catalogs, session.has_bix_tables(), cx).on_click(cx.listener(
+            .child(self.entry("side-catalogs", IconName::BookOpen, t!("catalogs.title"), String::new(), self.page == Page::Catalogs, session.has_metra_tables(), cx).on_click(cx.listener(
                 |this, _, _, cx| {
-                    if !this.status.busy && this.session.as_ref().is_some_and(|session| session.has_bix_tables()) {
+                    if !this.status.busy && this.session.as_ref().is_some_and(|session| session.has_metra_tables()) {
                         this.navigate(Page::Catalogs, cx);
                     }
                 },
@@ -123,7 +123,7 @@ impl Home {
     }
 
     /// What is done to the connection, from its header: read the server again, its users, the
-    /// servers, stop the one this BIX started, disconnect.
+    /// servers, stop the one this Metra started, disconnect.
     fn server_menu(&self, cx: &mut Context<Self>) -> AnyElement {
         let home = cx.entity().downgrade();
         let users = self.session.as_ref().is_some_and(|session| session.can_manage_users && session.database.is_some());

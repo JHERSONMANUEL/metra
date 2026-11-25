@@ -34,14 +34,14 @@ pub struct ServerEntry {
     /// Whether its process ran when last looked at (`check`): the screen reads this, never
     /// the OS, so drawing a card costs no system call.
     running: bool,
-    /// It has a BIX key to connect with (read once, not on every frame).
+    /// It has a Metra key to connect with (read once, not on every frame).
     has_key: bool,
 }
 
 impl ServerProfile {
     pub fn new(name: String, options: &HostOptions, keep_running: bool) -> Self {
         Self {
-            id: bix_core::comun::Uuid::new_v4().to_string(),
+            id: metra_core::comun::Uuid::new_v4().to_string(),
             name,
             path: options.path.clone(),
             port: options.port,
@@ -139,7 +139,7 @@ impl ServerEntry {
         profile.process = Some(host.identity.clone());
         profile.network_endpoint = host.network_endpoint.clone();
         profile.create = false;
-        // From now, not only once the list is saved: closing BIX keeps it running.
+        // From now, not only once the list is saved: closing Metra keeps it running.
         host.keep_running_on_exit(profile.keep_running);
         Ok(Self::new(profile, Some(host)))
     }
@@ -177,7 +177,7 @@ pub fn load_reusing(existing: &[ServerEntry]) -> Result<Vec<ServerEntry>, Sessio
             path: path_value.into(),
             create: false,
             port: config.url.as_deref().and_then(|url| url.rsplit(':').next()?.parse().ok()).unwrap_or(8000),
-            username: config.username.unwrap_or_else(|| "bix_admin".into()),
+            username: config.username.unwrap_or_else(|| "metra_admin".into()),
             password: String::new(),
             network: config.host_network,
         };

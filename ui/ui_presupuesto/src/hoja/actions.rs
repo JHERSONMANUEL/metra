@@ -1,13 +1,13 @@
 //! What the sheet does with its rows: select, insert (at the end, before or after a row),
 //! edit, move (up, down, out of or into a title), fold and delete.
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetChange, BudgetItem, ItemKind};
 use gpui_kit::*;
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{BudgetChange, BudgetItem, ItemKind};
 use rust_i18n::t;
 
 use crate::{Budget, Edit};
-use bix_app::marks;
+use metra_app::marks;
 
 /// `01.03` → `01.04`; `None` past 99.
 pub(super) fn next_code(code: &str) -> Option<String> {
@@ -279,7 +279,7 @@ impl Budget {
 
 /// The sheet's rows in the editor (`editor.rs`).
 impl Budget {
-    /// A partida or title: its name and unit, and its code with `recode` (BIX numbers the rows:
+    /// A partida or title: its name and unit, and its code with `recode` (Metra numbers the rows:
     /// the cell shows the code it has or will take).
     pub(crate) fn item_fields(&self, id: Option<&RecordId>, parent: Option<&RecordId>, code: Option<&String>, recode: bool) -> crate::editor::Start {
         let item = id.and_then(|id| self.snapshot.item(id));
@@ -290,7 +290,7 @@ impl Budget {
                 Some(item) => Some(item.code.clone()),
                 None => code.cloned().or_else(|| self.free_code(container)),
             };
-            fields.push(("budget.code", code.map(|code| bix_core::presupuesto::format::display_code(&code)).unwrap_or_default()));
+            fields.push(("budget.code", code.map(|code| metra_core::presupuesto::format::display_code(&code)).unwrap_or_default()));
         }
         fields.push(("budget.description", item.map(|item| item.item.clone()).unwrap_or_default()));
         fields.push(("budget.item_unit", item.map(|item| item.unit.clone()).unwrap_or_default()));
@@ -316,7 +316,7 @@ impl Budget {
         let code = if recode {
             match typed.text("budget.code").as_str() {
                 "" => None,
-                text => Some(bix_core::presupuesto::normalize_code(text).ok_or_else(|| t!("sheet.bad_code", typed = text).to_string())?),
+                text => Some(metra_core::presupuesto::normalize_code(text).ok_or_else(|| t!("sheet.bad_code", typed = text).to_string())?),
             }
         } else {
             place.cloned()

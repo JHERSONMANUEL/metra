@@ -5,22 +5,22 @@
 
 use std::sync::Arc;
 
-use bix_core::comun::RecordId;
-use bix_core::comun::verificado::Verified;
-use bix_core::presupuesto::{
-    IndexedSnapshot,
-    format::display_code,
-    review::{Finding, Issue, fingerprint, review},
-};
 use gpui_kit::{
     base::StyledExt,
     component::{ActiveTheme, WindowExt},
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::comun::verificado::Verified;
+use metra_core::presupuesto::{
+    IndexedSnapshot,
+    format::display_code,
+    review::{Finding, Issue, fingerprint, review},
+};
 use rust_i18n::t;
 
-use bix_app::estilo::row_number::numbered;
+use metra_app::estilo::row_number::numbered;
 
 use super::{Budget, Module, detalle::Tab};
 
@@ -132,7 +132,7 @@ impl Render for Review {
                             .border_b_1()
                             .border_color(cx.theme().border)
                             .cursor_pointer()
-                            .map(|row| bix_app::estilo::row::hoverable(row, false, cx))
+                            .map(|row| metra_app::estilo::row::hoverable(row, false, cx))
                             .child(div().w(px(90.)).flex_none().text_xs().text_color(cx.theme().muted_foreground).child(code))
                             .child(div().flex_1().min_w_0().truncate().text_sm().child(name))
                             .children(input.map(|input| div().w(px(220.)).flex_none().truncate().text_xs().child(input.name.clone())))
@@ -165,7 +165,7 @@ impl Budget {
         let print = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
             this.open_print(what, window, cx);
         };
-        bix_app::verificar::print_verified(repository, runtime, Verified::Budget, move || fingerprint(&snapshot), print, Self::open_review, window, cx);
+        metra_app::verificar::print_verified(repository, runtime, Verified::Budget, move || fingerprint(&snapshot), print, Self::open_review, window, cx);
     }
 
     /// Opens «Verificar» on the budget as it is now; the pass over it runs off the window's
@@ -183,7 +183,7 @@ impl Budget {
             // The dialog keeps the budget it was asked on, as it always did.
             let _ = this.update_in(cx, |this, window, cx| {
                 let errors = found.iter().filter(|finding| finding.issue.blocks()).count();
-                bix_app::verificar::remember(this.ctx.repository.clone(), &this.ctx.runtime, Verified::Budget, (errors == 0).then_some(print), cx);
+                metra_app::verificar::remember(this.ctx.repository.clone(), &this.ctx.runtime, Verified::Budget, (errors == 0).then_some(print), cx);
                 let title = match (found.len(), errors) {
                     (0, _) => t!("review.title").to_string(),
                     (count, 0) => t!("review.title_warnings", count = count).to_string(),

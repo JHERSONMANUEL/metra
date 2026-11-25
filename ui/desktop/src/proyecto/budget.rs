@@ -1,8 +1,8 @@
 //! How Home opens the budget of the open project. The budget view itself is `crate::presupuesto`.
 
 use crate::comun::errores::explain;
-use bix_core::comun::DbError;
 use gpui_kit::*;
+use metra_core::comun::DbError;
 use rust_i18n::t;
 
 use crate::comun::on_tokio;
@@ -85,7 +85,7 @@ impl crate::inicio::Home {
     }
 
     /// The saved project currently open, if any.
-    pub(crate) fn current_project(&self) -> Option<&bix_core::proyecto::Project> {
+    pub(crate) fn current_project(&self) -> Option<&metra_core::proyecto::Project> {
         self.project_editor.as_ref()?.saved.as_ref()
     }
 

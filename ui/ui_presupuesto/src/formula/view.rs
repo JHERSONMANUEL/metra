@@ -19,7 +19,7 @@ impl Budget {
                     .gap_2()
                     .px_2()
                     .py_1()
-                    .bg(bix_app::estilo::theme::notice(cx))
+                    .bg(metra_app::estilo::theme::notice(cx))
                     .border_b_1()
                     .border_color(theme.border)
                     .child(text(notice).text_xs().flex_1())
@@ -206,7 +206,7 @@ impl Budget {
             };
             div().child(format!("• {line}"))
         });
-        Some(div().flex().flex_col().gap_0p5().m_2().p_2().rounded_md().bg(bix_app::estilo::theme::notice(cx)).text_xs().children(lines))
+        Some(div().flex().flex_col().gap_0p5().m_2().p_2().rounded_md().bg(metra_app::estilo::theme::notice(cx)).text_xs().children(lines))
     }
 
     fn monomial_table(&self, data: &FormulaData, formula: &Polynomial, cx: &mut Context<Self>) -> Div {
@@ -350,7 +350,7 @@ impl Budget {
             let id = input.id.clone();
             let share = if total > 0. { missing.amount / total * 100. } else { 0. };
             list = list.child(
-                bix_app::estilo::row::hoverable(grid_row(cx).id(record_id("formula-unassigned", &input.id)), false, cx)
+                metra_app::estilo::row::hoverable(grid_row(cx).id(record_id("formula-unassigned", &input.id)), false, cx)
                     .cursor_pointer()
                     .on_click(cx.listener(move |this, _, window, cx| this.edit_input_index(id.clone(), window, cx)))
                     .child(cell(None, cx).text_sm().child(input.name.clone()))

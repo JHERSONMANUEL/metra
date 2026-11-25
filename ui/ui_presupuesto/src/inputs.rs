@@ -3,9 +3,6 @@
 //! the same can be joined here. An input lives while an ACU uses it: the ones made here and
 //! never used are taken out with one button. A right click puts an input into other partidas.
 
-use bix_app::estilo::toolbar::{bar, tool};
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetChange, InputMerge, InputType, ProjectInput, search::fold};
 use gpui_kit::{
     component::{
         ActiveTheme, Disableable, Selectable, Sizable,
@@ -15,6 +12,9 @@ use gpui_kit::{
     },
     *,
 };
+use metra_app::estilo::toolbar::{bar, tool};
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{BudgetChange, InputMerge, InputType, ProjectInput, search::fold};
 use rust_i18n::t;
 
 use crate::{
@@ -23,8 +23,8 @@ use crate::{
     widgets::money,
     widgets::{ListActions, cell, entry, grid_row, header_cell, header_row, input_cell, keyed, keyed_delete_button, number_cell, pane, record_id, text},
 };
-use bix_app::estilo::row_number::{gutter, numbered};
-use bix_app::marks::{Marks, markable};
+use metra_app::estilo::row_number::{gutter, numbered};
+use metra_app::marks::{Marks, markable};
 
 /// What the inputs page keeps: its search and the inputs picked.
 #[derive(Default)]
@@ -139,7 +139,7 @@ impl Budget {
                     .p_2()
                     .border_b_1()
                     .border_color(cx.theme().border)
-                    .bg(bix_app::estilo::theme::notice(cx))
+                    .bg(metra_app::estilo::theme::notice(cx))
                     .child(text(notice).flex_1())
                     .child(Button::new("merge-inputs").outline().small().label(t!("budget.merge")).disabled(disabled).on_click(cx.listener(|this, _, _, cx| this.merge_duplicates(cx)))),
             );
@@ -195,7 +195,7 @@ impl Budget {
                 range
                     .map(|index| {
                         let row = match &rows[index] {
-                            InputRow::Group(name) => bix_app::estilo::table::group_row(name.clone(), cx).into_any_element(),
+                            InputRow::Group(name) => metra_app::estilo::table::group_row(name.clone(), cx).into_any_element(),
                             InputRow::Input(at) => this.input_row(&this.snapshot.inputs[*at], disabled, cx),
                         };
                         numbered(index + 1, rows.len(), row, cx)
@@ -203,7 +203,7 @@ impl Budget {
                     .collect::<Vec<_>>()
             }),
         );
-        let list = bix_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.inputs_page.scroll);
+        let list = metra_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.inputs_page.scroll);
         let list = keyed(
             self,
             list,
@@ -394,7 +394,7 @@ impl Budget {
             changes.push(BudgetChange::SetInputType { id: id.clone(), kind: kind.clone() });
         }
         if index != row.index {
-            changes.push(BudgetChange::SetInputIndices(vec![bix_core::presupuesto::formula::InputIndex { input: id.clone(), index }]));
+            changes.push(BudgetChange::SetInputIndices(vec![metra_core::presupuesto::formula::InputIndex { input: id.clone(), index }]));
         }
         Ok(changes)
     }

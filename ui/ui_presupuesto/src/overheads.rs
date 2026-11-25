@@ -4,9 +4,6 @@
 //! computed by `Overhead::sheet` from what is stored, once per budget
 //! (`IndexedSnapshot::overhead_sheet`). The arrows move a heading with everything it holds.
 
-use bix_app::estilo::toolbar::tool;
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetChange, OverheadKind, OverheadLine, OverheadSection};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -19,6 +16,9 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_app::estilo::toolbar::tool;
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{BudgetChange, OverheadKind, OverheadLine, OverheadSection};
 use rust_i18n::t;
 
 use crate::{
@@ -26,8 +26,8 @@ use crate::{
     widgets::money,
     widgets::{ListActions, cell, colors, grid_row, header_cell, header_row, indent, input_cell, keyed, keyed_delete_button, number_cell, pane, record_id, text},
 };
-use bix_app::estilo::row_number::{gutter, numbered};
-use bix_app::marks::{Marks, markable};
+use metra_app::estilo::row_number::{gutter, numbered};
+use metra_app::marks::{Marks, markable};
 
 const CODE: f32 = 72.;
 const UNIT: f32 = 56.;
@@ -56,7 +56,7 @@ pub(crate) struct OverheadsState {
     pub(crate) marks: Marks,
     /// Other projects whose gastos generales can be copied: read when the page opens (None:
     /// not yet; Some(None): on the way).
-    pub(crate) sources: Option<Option<Vec<bix_core::presupuesto::OverheadSource>>>,
+    pub(crate) sources: Option<Option<Vec<metra_core::presupuesto::OverheadSource>>>,
     /// Name input while saving or renaming an overhead template.
     template_name: Option<(Entity<InputState>, Subscription)>,
     /// Template being renamed (`None` when saving current overheads as a new/replaced template).
@@ -104,7 +104,7 @@ impl Budget {
                             .text_xs()
                             .text_color(theme.muted_foreground)
                             // No term: the variable costs cannot be priced, so it is said in a strip.
-                            .when(overhead.term_days.is_none(), |term| term.text_sm().px_2().py_0p5().rounded_md().bg(bix_app::estilo::theme::notice(cx)).text_color(theme.foreground)),
+                            .when(overhead.term_days.is_none(), |term| term.text_sm().px_2().py_0p5().rounded_md().bg(metra_app::estilo::theme::notice(cx)).text_color(theme.foreground)),
                     )
                     .child(text(t!("overhead.hint")).text_xs().text_color(theme.muted_foreground)),
             )
@@ -144,7 +144,7 @@ impl Budget {
                     .collect::<Vec<_>>()
             }),
         );
-        let body = bix_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), body, &self.overheads.scroll);
+        let body = metra_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), body, &self.overheads.scroll);
         let share = sheet.share_of(direct);
         let footer = div()
             .flex()
@@ -254,7 +254,7 @@ impl Budget {
         }
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(t!("overhead.template_name")));
         input.update(cx, |state, cx| state.focus(window, cx));
-        let enter = bix_app::on_enter(&input, cx, Self::save_overhead_template);
+        let enter = metra_app::on_enter(&input, cx, Self::save_overhead_template);
         self.overheads.template_name = Some((input, enter));
         self.overheads.template_renaming = None;
         cx.notify();
@@ -379,7 +379,7 @@ impl Budget {
                 .disabled(disabled)
                 .on_click(cx.listener(move |this, _, window, cx| this.add_overhead(section, kind, window, cx)))
         };
-        bix_app::estilo::row::summary(grid_row(cx), cx)
+        metra_app::estilo::row::summary(grid_row(cx), cx)
             .child(cell(Some(px(CODE)), cx).text_sm().child(match section {
                 OverheadSection::Fixed => "1",
                 OverheadSection::Variable => "2",

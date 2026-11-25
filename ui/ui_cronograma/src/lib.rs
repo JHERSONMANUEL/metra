@@ -2,7 +2,7 @@
 //! `Budget` makes it and hands it every snapshot it loads), with its own entity, so its rows,
 //! keys and drags stay apart. Its views (Gantt, valorizado, insumos, recursos, calendario) are its
 //! espina: the window's trail lists them, as it lists the budget's pages. Nothing is computed
-//! here: the plan, the valorizado and the purchases come from `bix_core::cronograma`.
+//! here: the plan, the valorizado and the purchases come from `metra_core::cronograma`.
 //!
 //! - `tabla`: the rows (titles as the budget has them) and the editable cells of each partida.
 //! - `gantt`: the bars beside the rows, their timeline, zoom, panning, dragging and what they show.
@@ -37,13 +37,10 @@ mod tabla;
 mod valorizado;
 mod verificar;
 
-use bix_core::cronograma::ScheduleStore;
-use bix_ui::status::Status;
+use metra_core::cronograma::ScheduleStore;
+use metra_ui::status::Status;
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
-use bix_core::comun::{DbError, RecordId};
-use bix_core::cronograma::{CandidatePath, Date, Period, Plan, Resources, ScheduleData, Supplies, TaskSettings, Valued, candidate_paths, resources, schedule, supplies, valorize};
-use bix_core::presupuesto::IndexedSnapshot;
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -55,11 +52,14 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::{DbError, RecordId};
+use metra_core::cronograma::{CandidatePath, Date, Period, Plan, Resources, ScheduleData, Supplies, TaskSettings, Valued, candidate_paths, resources, schedule, supplies, valorize};
+use metra_core::presupuesto::IndexedSnapshot;
 use rust_i18n::t;
 
-use bix_app::estilo::toolbar::{bar, rule, tool};
-use bix_app::on_tokio;
-use bix_app::{errores::explain, proyecto::ProjectContext};
+use metra_app::estilo::toolbar::{bar, rule, tool};
+use metra_app::on_tokio;
+use metra_app::{errores::explain, proyecto::ProjectContext};
 
 /// Events the cronograma emits to its owner (`Budget` -> `Home`).
 #[derive(Clone, Debug)]
@@ -139,7 +139,7 @@ pub struct Schedule {
     chat: ia::ChatState,
     /// The rows take the keys once clicked.
     focus: FocusHandle,
-    /// Busy, the last message and whether it is an error (`bix_ui::status`).
+    /// Busy, the last message and whether it is an error (`metra_ui::status`).
     status: Status,
 }
 
@@ -322,7 +322,7 @@ impl Schedule {
             return;
         }
         if let Err(rule) = settings.check() {
-            return self.say_error(bix_app::errores::rule_in_words(&rule), cx);
+            return self.say_error(metra_app::errores::rule_in_words(&rule), cx);
         }
         let ctx = self.ctx.clone();
         self.write(cx, async move {
@@ -331,7 +331,7 @@ impl Schedule {
         });
     }
 
-    fn save_calendar(&mut self, calendar: bix_core::cronograma::Calendar, cx: &mut Context<Self>) {
+    fn save_calendar(&mut self, calendar: metra_core::cronograma::Calendar, cx: &mut Context<Self>) {
         if self.locked() {
             return;
         }
@@ -397,7 +397,7 @@ impl Schedule {
             None => (foreground, t!("schedule.stat_project_none").to_string(), warning),
         };
         let stats = self.plan.as_ref().map(|plan| {
-            let schedule_days = self.data.as_ref().and_then(|d| d.start).map_or_else(|| plan.calendar_days(), |start| bix_core::cronograma::span(plan, start));
+            let schedule_days = self.data.as_ref().and_then(|d| d.start).map_or_else(|| plan.calendar_days(), |start| metra_core::cronograma::span(plan, start));
             div()
                 .flex()
                 .flex_1()
@@ -427,7 +427,7 @@ impl Schedule {
             .text_xs()
             .text_color(if self.status.error { cx.theme().danger } else { cx.theme().muted_foreground })
             .child(self.status.message.clone())
-            .when(!self.status.message.is_empty(), |status| status.tooltip(bix_app::tip(self.status.message.clone())));
+            .when(!self.status.message.is_empty(), |status| status.tooltip(metra_app::tip(self.status.message.clone())));
         bar(cx)
             .child(stats.unwrap_or_else(|| div().flex_1()))
             .child(div().flex().items_center().px_2().child(status))
@@ -448,7 +448,7 @@ impl Schedule {
             lines.push(t!("schedule.no_start", today = self.today.display()).to_string());
         }
         if let Some(code) = self.plan.as_ref().and_then(|plan| plan.cycle.as_deref()) {
-            lines.push(t!("schedule.cycle_left_out", code = bix_core::presupuesto::format::display_code(code)).to_string());
+            lines.push(t!("schedule.cycle_left_out", code = metra_core::presupuesto::format::display_code(code)).to_string());
         }
         match self.term_status() {
             Some(ajustes::TermStatus::Over { days, term, extra }) => {
@@ -460,11 +460,11 @@ impl Schedule {
             _ => {}
         }
         (!lines.is_empty())
-            .then(|| div().flex().flex_none().flex_col().gap_1().px_3().py_2().border_b_1().border_color(cx.theme().border).bg(bix_app::estilo::theme::notice(cx)).text_xs().children(lines))
+            .then(|| div().flex().flex_none().flex_col().gap_1().px_3().py_2().border_b_1().border_color(cx.theme().border).bg(metra_app::estilo::theme::notice(cx)).text_xs().children(lines))
     }
 }
 
-impl bix_app::marks::KeyedOwner for Schedule {
+impl metra_app::marks::KeyedOwner for Schedule {
     fn editing(&self) -> bool {
         self.table.editor.is_some()
     }
@@ -494,7 +494,7 @@ impl Render for Schedule {
             (Some(_), Tab::Resources) => self.resources_tab(cx),
             (Some(_), Tab::Calendar) => self.calendar_tab(cx),
         };
-        bix_app::estilo::table::pane(cx)
+        metra_app::estilo::table::pane(cx)
             .size_full()
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| this.drag_bar(event, cx)))
             .on_mouse_up(MouseButton::Left, cx.listener(|this, event: &MouseUpEvent, _, cx| this.drop_bar(event, cx)))

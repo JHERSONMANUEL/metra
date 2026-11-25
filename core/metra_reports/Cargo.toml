@@ -1,0 +1,46 @@
+[package]
+name = "metra_reports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Metra's reports: documents as data, given as PDF (Typst), Excel, or to a printer."
+
+[lints]
+workspace = true
+
+[features]
+# Without features the crate is data only (`Document`, `PageSetup`, `PrintPackage`, `Sheet`,
+# `to_csv`, `ExportTablePackage`): what `metra.exe` builds, with no Typst and no Excel writer.
+# Typst PDF & raster preview engine. Only the reports studio (and report tests) turn it on, so
+# `metra.exe` never compiles or links Typst.
+pdf = ["dep:typst", "dep:typst-layout", "dep:typst-pdf", "dep:typst-render"]
+# `.xlsx` writing (`to_xlsx`, `document_xlsx`…, with `rust_xlsxwriter` and its zip). Only the
+# reports studio (and tests that write Excel) turn it on.
+excel = ["dep:rust_xlsxwriter"]
+# Printers of this computer and print jobs (Windows: GDI). Only the reports studio turns it on.
+printer = ["pdf", "dep:windows"]
+# Every output: what the reports studio builds.
+full = ["pdf", "excel", "printer"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+typst = { workspace = true, optional = true }
+# `PagedDocument` lives here since 0.15 (typst no longer re-exports it); already built with typst.
+typst-layout = { workspace = true, optional = true }
+typst-pdf = { workspace = true, optional = true }
+typst-render = { workspace = true, optional = true }
+rust_xlsxwriter = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+# Its own version, apart from GPUI's 0.62: new features there would rebuild GPUI.
+windows = { workspace = true, optional = true, features = [
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Printing",
+    "Win32_Storage_Xps",
+] }

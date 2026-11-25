@@ -10,11 +10,6 @@
 //! The right side is the selected one's detail, the same ACU as a partida's. Any partida of the
 //! sheet can also be used as it is, from «Agregar subpartida» in an ACU.
 
-use bix_core::presupuesto::{
-    BudgetChange, ItemKind,
-    format::display_code,
-    search::{self, Query},
-};
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -26,14 +21,19 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::presupuesto::{
+    BudgetChange, ItemKind,
+    format::display_code,
+    search::{self, Query},
+};
 use rust_i18n::t;
 
 use crate::{
     Budget, Edit, Module,
     widgets::{MARK, PRICE, SUGGESTIONS, UNIT, cell, entry, grid_row, header_cell, header_row, marker, money, number_cell, pane, record_id, suggestion, suggestion_list, text, type_color},
 };
-use bix_app::estilo::toolbar::{bar, tool};
-use bix_core::comun::RecordId;
+use metra_app::estilo::toolbar::{bar, tool};
+use metra_core::comun::RecordId;
 
 /// The width of the code and «uses» columns.
 const CODE: f32 = 84.;
@@ -108,7 +108,7 @@ impl Budget {
                 range.map(|at| this.subitem_row(at, cx)).collect::<Vec<_>>()
             }),
         );
-        let list = list.child(bix_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), rows, &self.subitems.scroll));
+        let list = list.child(metra_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), rows, &self.subitems.scroll));
         // The detail shows a subpartida only: a partida picked on the sheet stays there.
         let detail = if self.current_item().is_some_and(|item| item.is_subitem()) {
             self.details(cx)
@@ -143,7 +143,7 @@ impl Budget {
         let muted = cx.theme().muted_foreground;
         let code: SharedString = if code.is_empty() { t!("budget.sub_no_code").into() } else { SharedString::from(code.to_owned()) };
         let selected = self.sheet.selected.as_ref() == Some(&sub.id);
-        bix_app::estilo::row::hoverable(grid_row(cx).id(record_id("subitem", &sub.id)), selected, cx)
+        metra_app::estilo::row::hoverable(grid_row(cx).id(record_id("subitem", &sub.id)), selected, cx)
             .cursor_pointer()
             .when(selected, |row| row.bg(cx.theme().accent))
             .on_click(cx.listener(move |this, _, _, cx| this.open_sub(open.clone(), cx)))

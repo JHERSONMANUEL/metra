@@ -1,14 +1,10 @@
-//! The schedule out of BIX and back: a Microsoft Project file (MSPDI XML, which Project,
+//! The schedule out of Metra and back: a Microsoft Project file (MSPDI XML, which Project,
 //! ProjectLibre and GanttProject open), the data with instructions for any AI chat (a `.txt` to
 //! upload to ChatGPT, Claude.ai, Gemini...) for the whole schedule within the plazo or only its
 //! predecesoras, and that chat's answer back (the `.json` it gives), read, checked and saved by
-//! BIX itself: the file says which of the two it is and only that is applied. No assistant and
+//! Metra itself: the file says which of the two it is and only that is applied. No assistant and
 //! no internet needed.
 
-use bix_core::cronograma::ScheduleStore;
-use bix_core::cronograma::msproject::project_xml;
-use bix_ia::cronograma::{self, Request};
-use bix_ia::profile::AssistantProfile;
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -18,11 +14,15 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::cronograma::ScheduleStore;
+use metra_core::cronograma::msproject::project_xml;
+use metra_ia::cronograma::{self, Request};
+use metra_ia::profile::AssistantProfile;
 use rust_i18n::t;
 
 use super::Schedule;
-use bix_app::estilo::toolbar::tool;
-use bix_app::ia::assistant_error::{ai_in_words, notes_in_words};
+use metra_app::estilo::toolbar::tool;
+use metra_app::ia::assistant_error::{ai_in_words, notes_in_words};
 
 impl Schedule {
     /// The `Exportar` button of the top bar, with its menu.
@@ -57,13 +57,13 @@ impl Schedule {
         let name = self.project_name.to_string();
         // Built now, from the plan on screen; only the writing waits for the dialog.
         let xml = project_xml(&name, &self.snapshot.items, &data, &plan);
-        let receiver = cx.prompt_for_new_path(&bix_app::documents_folder(), Some(&short_name(&name, "xml")));
+        let receiver = cx.prompt_for_new_path(&metra_app::documents_folder(), Some(&short_name(&name, "xml")));
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(mut path))) = receiver.await else { return };
             if path.extension().is_none() {
                 path.set_extension("xml");
             }
-            let written = cx.background_spawn(async move { bix_app::write_whole(&path, xml).map(|()| path) }).await;
+            let written = cx.background_spawn(async move { metra_app::write_whole(&path, xml).map(|()| path) }).await;
             let _ = this.update(cx, |this, cx| match written {
                 Ok(path) => {
                     this.status.say(t!("schedule.exported", path = path.display()));
@@ -79,20 +79,20 @@ impl Schedule {
     /// to any AI chat.
     fn save_for_ai(&mut self, request: Request, cx: &mut Context<Self>) {
         // The instructions are the cronograma assistant's (its `export`), as the user may have edited them.
-        let profile = match AssistantProfile::load(&bix_app::ia::profiles_folder(), "cronograma") {
+        let profile = match AssistantProfile::load(&metra_app::ia::profiles_folder(), "cronograma") {
             Ok(profile) => profile,
-            Err(error) => return self.say_error(bix_app::ia::assistant_error::profile_in_words(&error), cx),
+            Err(error) => return self.say_error(metra_app::ia::assistant_error::profile_in_words(&error), cx),
         };
         let (Some(plan), Some(data)) = (&self.plan, &self.data) else { return };
         let text = cronograma::export(&profile, &cronograma::data_text(&self.project_name, &self.snapshot, data, plan), request);
         let name = short_name(&self.project_name, "txt");
-        let receiver = cx.prompt_for_new_path(&bix_app::documents_folder(), Some(&name));
+        let receiver = cx.prompt_for_new_path(&metra_app::documents_folder(), Some(&name));
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(mut path))) = receiver.await else { return };
             if path.extension().is_none() {
                 path.set_extension("txt");
             }
-            let written = cx.background_spawn(async move { bix_app::write_whole(&path, text).map(|()| path) }).await;
+            let written = cx.background_spawn(async move { metra_app::write_whole(&path, text).map(|()| path) }).await;
             let _ = this.update(cx, |this, cx| match written {
                 Ok(path) => {
                     this.status.say(t!("schedule.saved_for_ai", path = path.display()));
@@ -121,7 +121,7 @@ impl Schedule {
         .detach();
     }
 
-    /// Checks an answer and saves what it changes in one transaction. BIX works out the dates
+    /// Checks an answer and saves what it changes in one transaction. Metra works out the dates
     /// again; where the other AI thought the works end is said beside the count.
     fn import_answer(&mut self, text: &str, cx: &mut Context<Self>) {
         if self.locked() {

@@ -1,7 +1,7 @@
-//! Ajustes → Actualizaciones: the channel, looking for a newer BIX, installing it and restarting.
-//! BIX also looks once when it starts, if a channel is set (`Home::new`).
+//! Ajustes → Actualizaciones: the channel, looking for a newer Metra, installing it and restarting.
+//! Metra also looks once when it starts, if a channel is set (`Home::new`).
 
-use bix_ui::form::{card, field, heading};
+use metra_ui::form::{card, field, heading};
 use rust_i18n::t;
 
 use super::{Home, Page};

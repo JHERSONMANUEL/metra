@@ -19,7 +19,7 @@ pub mod update;
 pub(crate) mod updates;
 mod welcome;
 
-use bix_ui::status::Status;
+use metra_ui::status::Status;
 use rust_i18n::t;
 use std::sync::Arc;
 
@@ -36,13 +36,13 @@ use crate::conexion::{
     server::ServerSession,
 };
 use crate::proyecto::projects;
-use bix_core::conexion::{AuthMode, Expiry, RemoteLogin};
+use metra_core::conexion::{AuthMode, Expiry, RemoteLogin};
 
 pub(crate) use commands::{Command, CreateForm};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Page {
-    /// «Inicio», the page BIX opens on and its logo opens: BIX in a few words and the way in.
+    /// «Inicio», the page Metra opens on and its logo opens: Metra in a few words and the way in.
     Welcome,
     /// «Configurar base de datos»: the three ways to work and, aside, the servers' administration.
     Database,
@@ -116,7 +116,7 @@ pub struct Home {
     pub(crate) form: Option<CreateForm>,
     pub(crate) auth: AuthMode,
     pub(crate) fields: Fields,
-    /// Busy, the last message and whether it is an error (`bix_ui::status`).
+    /// Busy, the last message and whether it is an error (`metra_ui::status`).
     pub(crate) status: Status,
     pub(crate) project_editor: Option<projects::ProjectEditor>,
     /// True when the project's dates/term were updated from the cronograma and the full form's
@@ -161,7 +161,7 @@ pub struct Home {
     pub(crate) side: Side,
     /// What the namespace and database lists of the side bar are filtered by.
     pub(crate) side_query: Entity<InputState>,
-    /// BIX Conversiones is open as a plugin (`proyecto::plugin`): one at a time.
+    /// Metra Conversiones is open as a plugin (`proyecto::plugin`): one at a time.
     pub(crate) plugin_open: bool,
 }
 

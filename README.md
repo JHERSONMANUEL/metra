@@ -1,10 +1,10 @@
 <div align="center">
 
-# BIX
+# Metra
 
 **Presupuestos y cronogramas de obra, rápidos, nativos y sin depender de la nube.**
 
-![Versión](https://img.shields.io/badge/versión-2026.0.13-2563eb)
+![Versión](https://img.shields.io/badge/versión-2026.0.14-2563eb)
 ![Rust](https://img.shields.io/badge/Rust-1.100%2B%20·%20edición%202024-b7410e)
 ![Plataforma](https://img.shields.io/badge/plataforma-Windows-0078d4)
 ![Base de datos](https://img.shields.io/badge/BD-SurrealDB%204-ff00a0)
@@ -14,7 +14,7 @@
 
 ---
 
-BIX es una aplicación de escritorio para elaborar **presupuestos de obra** (partidas, análisis de costos unitarios, metrados, gastos generales y fórmula polinómica) y sus **cronogramas** (Gantt, ruta crítica, valorizado, curva S, adquisiciones y recursos). Está escrita en Rust y su interfaz es nativa, con aceleración por GPU. Trabaja con una base de datos local embebida o contra un servidor compartido.
+Metra es una aplicación de escritorio para elaborar **presupuestos de obra** (partidas, análisis de costos unitarios, metrados, gastos generales y fórmula polinómica) y sus **cronogramas** (Gantt, ruta crítica, valorizado, curva S, adquisiciones y recursos). Está escrita en Rust y su interfaz es nativa, con aceleración por GPU. Trabaja con una base de datos local embebida o contra un servidor compartido.
 
 Sus prioridades son el **rendimiento** (poca CPU y poca RAM, también en presupuestos de miles de partidas), la **exactitud** (los montos redondean como se imprimen) y que **la lógica no dependa de la interfaz**.
 
@@ -27,7 +27,7 @@ Sus prioridades son el **rendimiento** (poca CPU y poca RAM, también en presupu
 - [Compilar y ejecutar](#compilar-y-ejecutar)
 - [Pruebas y calidad](#pruebas-y-calidad)
 - [Rendimiento](#rendimiento)
-- [Datos y formato `.bix`](#datos-y-formato-bix)
+- [Datos y formato `.metra`](#datos-y-formato-metra)
 - [Idiomas](#idiomas)
 - [Convenciones](#convenciones)
 - [Versionado](#versionado)
@@ -70,38 +70,38 @@ Sus prioridades son el **rendimiento** (poca CPU y poca RAM, también en presupu
 ### Herramientas incluidas
 | Ejecutable | Para qué sirve |
 |---|---|
-| `desktop` | La aplicación principal |
-| `bix_impresion` | Estudio de impresión independiente |
-| `bix_conversiones` | Plugin para convertir proyectos **Delphin ↔ BIX** |
+| `metra` | La aplicación principal (`ui/desktop`) |
+| `metra_impresion` | Estudio de impresión independiente |
+| `metra_conversiones` | Plugin para convertir proyectos **Delphin ↔ Metra** |
 
 ## Arquitectura
 
-BIX se divide en dos mitades estrictas:
+Metra se divide en dos mitades estrictas:
 
 | Mitad | Responsabilidad | Regla |
 |---|---|---|
-| **`core/`** | Reglas de costos, base de datos, cronograma, reportes, formato `.bix` y asistentes de IA | No conoce ninguna interfaz: no usa `gpui` ni `rust_i18n`, y los textos le llegan por parámetro |
+| **`core/`** | Reglas de costos, base de datos, cronograma, reportes, formato `.metra` y asistentes de IA | No conoce ninguna interfaz: no usa `gpui` ni `rust_i18n`, y los textos le llegan por parámetro |
 | **`ui/`** | Lo que el usuario ve: ventanas, tablas, diálogos | Dibuja y le pregunta al core. No tiene reglas de negocio propias |
 
 ```mermaid
 flowchart TD
     subgraph UI["ui/"]
-        desktop --> ui_presupuesto --> ui_cronograma --> bix_app
-        bix_app --> bix_ui
-        bix_impresion --> bix_ui
-        bix_conversiones --> bix_ui
+        desktop --> ui_presupuesto --> ui_cronograma --> metra_app
+        metra_app --> metra_ui
+        metra_impresion --> metra_ui
+        metra_conversiones --> metra_ui
     end
     subgraph CORE["core/"]
-        bix_ia --> bix_core
-        bix_core --> bix_cronograma --> bix_presupuesto --> bix_comun --> bix_calc
-        bix_core --> bix_backup
-        bix_presupuesto --> bix_reports
+        metra_ia --> metra_core
+        metra_core --> metra_cronograma --> metra_presupuesto --> metra_comun --> metra_calc
+        metra_core --> metra_backup
+        metra_presupuesto --> metra_reports
     end
-    bix_app --> bix_ia
-    bix_app --> bix_reports
-    bix_impresion --> bix_reports
-    bix_conversiones --> bix_backup
-    bix_conversiones --> bix_calc
+    metra_app --> metra_ia
+    metra_app --> metra_reports
+    metra_impresion --> metra_reports
+    metra_conversiones --> metra_backup
+    metra_conversiones --> metra_calc
 ```
 
 Las dependencias van siempre de arriba hacia abajo. Ninguna crate del core apunta a `ui/` y no hay ciclos. El release se compila con LTO y `codegen-units = 1`, así que dividir el código en crates no cuesta nada en tiempo de ejecución. A cambio, las compilaciones incrementales son más cortas y las dependencias quedan a la vista.
@@ -109,24 +109,24 @@ Las dependencias van siempre de arriba hacia abajo. Ninguna crate del core apunt
 ## Estructura del repositorio
 
 ```
-bix/
+metra/
 ├── core/                    motor, sin UI
-│   ├── bix_calc             reglas puras: redondeo, fechas, calendario, costos
-│   ├── bix_backup           formato .bix y tubería de plugins
-│   ├── bix_reports          Document → PDF (Typst) / Excel / impresora
-│   ├── bix_comun            ids, errores, reglas de dominio, esquema de la BD, texto
-│   ├── bix_presupuesto      partidas, ACUs, metrados, gastos generales, fórmula, reportes
-│   ├── bix_cronograma       CPM, plazo, valorizado, insumos, recursos, MS Project
-│   ├── bix_core             conexión, proyectos, transferencia; fachada de las tres anteriores
-│   └── bix_ia               asistentes de IA
+│   ├── metra_calc             reglas puras: redondeo, fechas, calendario, costos
+│   ├── metra_backup           formato .metra y tubería de plugins
+│   ├── metra_reports          Document → PDF (Typst) / Excel / impresora
+│   ├── metra_comun            ids, errores, reglas de dominio, esquema de la BD, texto
+│   ├── metra_presupuesto      partidas, ACUs, metrados, gastos generales, fórmula, reportes
+│   ├── metra_cronograma       CPM, plazo, valorizado, insumos, recursos, MS Project
+│   ├── metra_core             conexión, proyectos, transferencia; fachada de las tres anteriores
+│   └── metra_ia               asistentes de IA
 ├── ui/                      interfaz (GPUI Kit)
-│   ├── bix_ui               componentes visuales compartidos
-│   ├── bix_app              base de pantallas: contexto, impresión, verificar, IA, config, i18n
+│   ├── metra_ui               componentes visuales compartidos
+│   ├── metra_app              base de pantallas: contexto, impresión, verificar, IA, config, i18n
 │   ├── ui_presupuesto       pantalla de presupuesto
 │   ├── ui_cronograma        pantalla de cronograma
-│   ├── desktop              binario principal: inicio, conexión, proyectos, locales/
-│   ├── bix_impresion        estudio de impresión
-│   └── bix_conversiones     plugin Delphin ↔ BIX
+│   ├── desktop              binario `metra.exe`: inicio, conexión, proyectos, locales/
+│   ├── metra_impresion        estudio de impresión
+│   └── metra_conversiones     plugin Delphin ↔ Metra
 ├── ejemplos/                datos de ejemplo usados por los tests
 ├── ARQUITECTURA.md          arquitectura detallada
 └── Cargo.toml               workspace, dependencias, lints y perfiles
@@ -140,7 +140,7 @@ bix/
 
 ## Compilar y ejecutar
 
-Ejecutar en modo desarrollo. `desktop` es el miembro por defecto, y las dependencias se optimizan incluso en debug:
+Ejecutar en modo desarrollo. `ui/desktop` (binario `metra`) es el miembro por defecto, y las dependencias se optimizan incluso en debug:
 
 ```powershell
 cargo run
@@ -161,14 +161,14 @@ cargo build --release --features fast --target-dir target/fast
 Para compilar o probar una sola crate, por ejemplo el cronograma:
 
 ```powershell
-cargo test -p bix_cronograma
+cargo test -p metra_cronograma
 ```
 
 ### Perfiles
 
 | Perfil | Configuración | Motivo |
 |---|---|---|
-| `dev` | Dependencias con `opt-level = 2` y sin debuginfo | SurrealDB y GPUI corren casi a velocidad de release, mientras las crates de BIX compilan rápido y conservan su debuginfo |
+| `dev` | Dependencias con `opt-level = 2` y sin debuginfo | SurrealDB y GPUI corren casi a velocidad de release, mientras las crates de Metra compilan rápido y conservan su debuginfo |
 | `release` | `lto = true`, `codegen-units = 1`, `opt-level = 3`, `panic = "abort"`, `strip = true` | El binario más rápido y más pequeño posible |
 
 ## Pruebas y calidad
@@ -184,7 +184,7 @@ cargo test --workspace
 ```
 
 - **Tests de reglas sin BD**: costos, redondeo, fechas, CPM, plazo y valorizado.
-- **Tests contra SurrealDB embebida**: carga, guardado, transferencia `.bix` y cronograma.
+- **Tests contra SurrealDB embebida**: carga, guardado, transferencia `.metra` y cronograma.
 - **Tests de UI headless** (`#[gpui_kit::test]`).
 - **Lint de consultas**: cada `.surql` y cada regla lanzada se comprueban contra el esquema (`query_lint`).
 - **Clippy estricto contra copias innecesarias**: `redundant_clone`, `implicit_clone`, `needless_pass_by_value`, `needless_collect`, `large_types_passed_by_value` y `unused_dependencies`.
@@ -201,12 +201,12 @@ El rendimiento es un requisito, no un extra. Algunas decisiones del core:
 - **Nunca en el hilo de la UI**: las consultas y los cálculos pesados se ejecutan en Tokio.
 - `FxHash` para claves internas y el allocator de SurrealDB activado.
 
-## Datos y formato `.bix`
+## Datos y formato `.metra`
 
-- Cada proyecto vive en SurrealDB, ya sea embebida en el equipo o en un servidor. El esquema está en [`core/bix_comun/src/schema/`](core/bix_comun/src/schema/).
+- Cada proyecto vive en SurrealDB, ya sea embebida en el equipo o en un servidor. El esquema está en [`core/metra_comun/src/schema/`](core/metra_comun/src/schema/).
 - **Sin migraciones**: el esquema solo agrega definiciones compatibles (`DEFINE … IF NOT EXISTS`), así que un proyecto antiguo abre sin convertirse.
-- **`.bix`** es el archivo de intercambio y respaldo del proyecto completo (presupuesto y cronograma). Se lee también el formato anterior.
-- Los **plugins** como `bix_conversiones` se comunican con BIX por stdin/stdout mediante `bix_backup::plugin`.
+- **`.metra`** es el archivo de intercambio y respaldo del proyecto completo (presupuesto y cronograma). Se lee también el formato anterior.
+- Los **plugins** como `metra_conversiones` se comunican con Metra por stdin/stdout mediante `metra_backup::plugin`.
 
 ## Idiomas
 
@@ -216,14 +216,14 @@ La interfaz está en **español** e **inglés**, con [`rust-i18n`](https://crate
 
 1. **Core o UI**: si calcula, guarda, valida o genera un archivo, va en el core. Si dibuja o reacciona a un clic, va en la UI.
 2. **Módulo antes que crate**: una crate nueva solo se justifica si otro programa la necesita por separado o si es un bloque grande con dependencias propias.
-3. **Nombres**: los módulos de dominio van en español (`presupuesto`, `cronograma`, `proyecto`) y el código y los comentarios en inglés. Las crates usan el prefijo `bix_`.
-4. **Sin ciclos ni duplicados**: antes de escribir un helper, busca en `bix_calc`, `bix_comun`, `bix_ui` y `bix_app`.
-5. **Una regla, un lugar**: el redondeo, las fechas y las reglas de costo existen solo en `bix_calc`.
+3. **Nombres**: los módulos de dominio van en español (`presupuesto`, `cronograma`, `proyecto`) y el código y los comentarios en inglés. Las crates usan el prefijo `metra_`.
+4. **Sin ciclos ni duplicados**: antes de escribir un helper, busca en `metra_calc`, `metra_comun`, `metra_ui` y `metra_app`.
+5. **Una regla, un lugar**: el redondeo, las fechas y las reglas de costo existen solo en `metra_calc`.
 6. **Nada que gaste CPU o RAM sin una razón clara.**
 
 ## Versionado
 
-El esquema de versión es `AAAA.0.N` y la versión vive en `workspace.package.version` de [`Cargo.toml`](Cargo.toml). Sube con cada cambio. La actual es **2026.0.13**.
+El esquema de versión es `AAAA.0.N` y la versión vive en `workspace.package.version` de [`Cargo.toml`](Cargo.toml). Sube con cada cambio. La actual es **2026.0.14**.
 
 ## Documentación
 

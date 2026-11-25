@@ -2,13 +2,13 @@
 //! version is the latest and where its program is:
 //!
 //! ```json
-//! { "version": "0.2.0", "url": "https://…/bix-0.2.0.exe", "sha256": "…", "notes": "…" }
+//! { "version": "0.2.0", "url": "https://…/metra-0.2.0.exe", "sha256": "…", "notes": "…" }
 //! ```
 //!
 //! `check` reads it; `install` downloads the program, verifies its SHA-256 and puts it in place
 //! of the running one (Windows lets a running program be renamed, not overwritten): the new
 //! version starts with the next run, and `clean_previous` removes the old file then. The channel
-//! is saved in `update.json` next to `config.json`, or comes built in from `BIX_UPDATE_URL`.
+//! is saved in `update.json` next to `config.json`, or comes built in from `METRA_UPDATE_URL`.
 
 use std::{
     path::{Path, PathBuf},
@@ -41,13 +41,13 @@ fn settings_path() -> PathBuf {
     crate::comun::config::config_path().with_file_name("update.json")
 }
 
-/// The saved channel, else the one built in (`BIX_UPDATE_URL` when compiling), else none.
+/// The saved channel, else the one built in (`METRA_UPDATE_URL` when compiling), else none.
 pub fn channel() -> Option<String> {
     std::fs::read_to_string(settings_path())
         .ok()
         .and_then(|raw| serde_json::from_str::<Settings>(raw.trim_start_matches('\u{feff}')).ok())
         .and_then(|settings| settings.channel)
-        .or_else(|| option_env!("BIX_UPDATE_URL").map(str::to_owned))
+        .or_else(|| option_env!("METRA_UPDATE_URL").map(str::to_owned))
         .filter(|channel| !channel.trim().is_empty())
 }
 
@@ -98,7 +98,7 @@ pub async fn install(release: &Release) -> Result<(), String> {
 }
 
 /// The manifest is a few lines; the program, some tens of MB. A server sending more is not a
-/// BIX channel, and is cut before it fills the memory.
+/// Metra channel, and is cut before it fills the memory.
 const MANIFEST_LIMIT: usize = 1024 * 1024;
 const PROGRAM_LIMIT: usize = 512 * 1024 * 1024;
 
@@ -124,11 +124,11 @@ pub fn restart() -> Result<(), String> {
     std::process::Command::new(program).spawn().map(drop).map_err(|error| t!("update.restart_failed", error = error).to_string())
 }
 
-/// Removes the program an update left behind. Called when BIX starts.
+/// Removes the program an update left behind. Called when Metra starts.
 pub fn clean_previous() {
     if let Ok(program) = running_program() {
         let _ = std::fs::remove_file(sibling(&program, "old"));
-        // A `.new` another BIX open now may be writing is left alone: only a stale one goes.
+        // A `.new` another Metra open now may be writing is left alone: only a stale one goes.
         let fresh = sibling(&program, "new");
         let stale = std::fs::metadata(&fresh).and_then(|meta| meta.modified()).is_ok_and(|at| at.elapsed().is_ok_and(|age| age > Duration::from_secs(60 * 60)));
         if stale {
@@ -141,7 +141,7 @@ fn client(timeout: Duration) -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .timeout(timeout)
-        .user_agent(concat!("BIX/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Metra/", env!("CARGO_PKG_VERSION")))
         // Every hop is held to what the first URL is: a redirect to plain http would hand both the
         // program and its hash to anyone on the way.
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
@@ -217,7 +217,7 @@ fn running_program() -> Result<PathBuf, String> {
     std::env::current_exe().map_err(|error| t!("update.no_program", error = error).to_string())
 }
 
-/// `bix.exe` → `bix.exe.new` / `bix.exe.old`: next to it, so a rename never crosses drives.
+/// `metra.exe` → `metra.exe.new` / `metra.exe.old`: next to it, so a rename never crosses drives.
 fn sibling(program: &Path, extension: &str) -> PathBuf {
     let mut name = program.as_os_str().to_owned();
     name.push(".");
@@ -261,21 +261,21 @@ mod tests {
 
     #[test]
     fn only_https_or_this_machine() {
-        assert!(secure("https://bix.example/latest.json").is_ok());
+        assert!(secure("https://metra.example/latest.json").is_ok());
         assert!(secure("http://127.0.0.1:8080/latest.json").is_ok());
         assert!(secure("http://localhost/latest.json").is_ok());
-        assert!(secure("http://bix.example/latest.json").is_err());
+        assert!(secure("http://metra.example/latest.json").is_err());
         assert!(secure("http://localhost.attacker.example/x").is_err());
         assert!(secure("http://localhost:80@attacker.example/x").is_err());
-        assert!(secure("ftp://bix.example/x").is_err());
+        assert!(secure("ftp://metra.example/x").is_err());
     }
 
     #[test]
     fn a_manifest_needs_a_real_hash() {
-        let good = format!(r#"{{"version":"0.2.0","url":"https://x/bix.exe","sha256":"{HELLO_SHA}"}}"#);
+        let good = format!(r#"{{"version":"0.2.0","url":"https://x/metra.exe","sha256":"{HELLO_SHA}"}}"#);
         let release = manifest(good.as_bytes()).unwrap();
         assert_eq!((release.version.as_str(), release.notes.as_str()), ("0.2.0", ""));
-        assert!(manifest(br#"{"version":"0.2.0","url":"https://x/bix.exe","sha256":"abc"}"#).is_err());
+        assert!(manifest(br#"{"version":"0.2.0","url":"https://x/metra.exe","sha256":"abc"}"#).is_err());
         assert!(manifest(b"<html>not found</html>").is_err());
     }
 
@@ -290,7 +290,7 @@ mod tests {
     fn replacing_keeps_the_old_program_aside() {
         let folder = crate::comun::test_path("update_replace");
         std::fs::create_dir_all(&folder).unwrap();
-        let program = folder.join("bix.exe");
+        let program = folder.join("metra.exe");
         let fresh = sibling(&program, "new");
         std::fs::write(&program, "v1").unwrap();
         std::fs::write(&fresh, "v2").unwrap();
@@ -319,10 +319,10 @@ mod tests {
 
     #[tokio::test]
     async fn the_channel_says_when_there_is_something_newer() {
-        let release = |version: &str| format!(r#"{{"version":"{version}","url":"https://x/bix.exe","sha256":"{HELLO_SHA}","notes":"Más rápido"}}"#);
+        let release = |version: &str| format!(r#"{{"version":"{version}","url":"https://x/metra.exe","sha256":"{HELLO_SHA}","notes":"Más rápido"}}"#);
         let found = check(&serve_once(release("9999.0.0")).await).await.unwrap().unwrap();
         assert_eq!((found.version.as_str(), found.notes.as_str()), ("9999.0.0", "Más rápido"));
         assert_eq!(check(&serve_once(release(CURRENT)).await).await.unwrap(), None);
-        assert!(check("http://bix.example/latest.json").await.is_err());
+        assert!(check("http://metra.example/latest.json").await.is_err());
     }
 }

@@ -2,8 +2,6 @@
 //! answer's proposal, composer), dragged by its title bar. Its state and requests live in
 //! `assistant.rs`.
 
-use bix_ia::profile::Mode;
-use bix_ia::{Proposal, Tone};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -15,10 +13,12 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_ia::profile::Mode;
+use metra_ia::{Proposal, Tone};
 use rust_i18n::t;
 
-use bix_app::ia::chat::{self, selectable};
-use bix_app::ia::{assistant_badge, assistant_error::notes_in_words, profiles_folder};
+use metra_app::ia::chat::{self, selectable};
+use metra_app::ia::{assistant_badge, assistant_error::notes_in_words, profiles_folder};
 
 use crate::{
     Budget,
@@ -82,7 +82,7 @@ impl Budget {
     fn assistant_header(&self, scope: Scope, cx: &mut Context<Self>) -> Stateful<Div> {
         let theme = cx.theme();
         let about = self.about(scope).unwrap_or_else(|reason| reason);
-        let provider = bix_app::ia::provider().map_or(t!("budget.ai_off"), std::borrow::Cow::Borrowed);
+        let provider = metra_app::ia::provider().map_or(t!("budget.ai_off"), std::borrow::Cow::Borrowed);
         div()
             .id("ai-title")
             .flex()
@@ -181,7 +181,7 @@ impl Budget {
     fn assistant_history(&self, scope: Scope, cx: &mut Context<Self>) -> Stateful<Div> {
         let theme = cx.theme();
         let mut list = div().id("ai-history").flex_1().min_h_0().flex().flex_col().gap_3().p_3().overflow_y_scroll().track_scroll(&self.assistant.scroll);
-        if bix_app::ia::provider().is_none() {
+        if metra_app::ia::provider().is_none() {
             return list.child(div().text_sm().text_color(theme.muted_foreground).child(t!("ai.disabled")));
         }
         if !self.assistant.history.iter().any(|turn| turn.scope == scope) {

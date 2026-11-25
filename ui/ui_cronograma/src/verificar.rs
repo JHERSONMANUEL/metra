@@ -6,20 +6,20 @@
 
 use std::sync::Arc;
 
-use bix_core::comun::verificado::Verified;
-use bix_core::cronograma::verificacion::{Check, Finding, fingerprint, verify};
-use bix_core::presupuesto::IndexedSnapshot;
-use bix_core::presupuesto::format::{display_code, money};
 use gpui_kit::{
     base::StyledExt,
     component::{ActiveTheme, WindowExt},
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::verificado::Verified;
+use metra_core::cronograma::verificacion::{Check, Finding, fingerprint, verify};
+use metra_core::presupuesto::IndexedSnapshot;
+use metra_core::presupuesto::format::{display_code, money};
 use rust_i18n::t;
 
 use super::{Schedule, Tab};
-use bix_app::estilo::row_number::numbered;
+use metra_app::estilo::row_number::numbered;
 
 /// What the dialog keeps: what was found, precomputed per-check index ranges, the dates of the
 /// working days, and the check on screen.
@@ -143,7 +143,7 @@ impl Render for Verify {
                             .px_2()
                             .border_b_1()
                             .border_color(cx.theme().border)
-                            .when(goes, |row| row.cursor_pointer().map(|row| bix_app::estilo::row::hoverable(row, false, cx)))
+                            .when(goes, |row| row.cursor_pointer().map(|row| metra_app::estilo::row::hoverable(row, false, cx)))
                             .child(div().w(px(90.)).flex_none().text_xs().text_color(cx.theme().muted_foreground).child(lead))
                             .child(div().flex_1().min_w_0().truncate().text_sm().child(name))
                             .when(!counts.is_empty(), |row| row.child(div().w(px(160.)).flex_none().flex().justify_end().text_xs().child(counts)))
@@ -184,7 +184,7 @@ impl Schedule {
             let print = print.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 let errors = found.iter().filter(|finding| finding.check.blocks()).count();
-                bix_app::verificar::remember(this.ctx.repository.clone(), &this.ctx.runtime, Verified::Schedule, (errors == 0).then_some(print), cx);
+                metra_app::verificar::remember(this.ctx.repository.clone(), &this.ctx.runtime, Verified::Schedule, (errors == 0).then_some(print), cx);
                 let title = match (found.len(), errors) {
                     (0, _) => t!("schedule.verify_title").to_string(),
                     (count, 0) => t!("schedule.verify_title_warnings", count = count).to_string(),
@@ -206,6 +206,6 @@ impl Schedule {
         let Some(data) = self.data.clone() else { return };
         let snapshot = self.snapshot.clone();
         let (repository, runtime) = (self.ctx.repository.clone(), self.ctx.runtime.clone());
-        bix_app::verificar::print_verified(repository, runtime, Verified::Schedule, move || fingerprint(&snapshot, &data), Self::open_print, Self::open_verify, window, cx);
+        metra_app::verificar::print_verified(repository, runtime, Verified::Schedule, move || fingerprint(&snapshot, &data), Self::open_print, Self::open_verify, window, cx);
     }
 }

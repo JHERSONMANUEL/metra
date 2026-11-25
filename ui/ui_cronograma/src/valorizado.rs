@@ -5,22 +5,22 @@
 
 use std::rc::Rc;
 
-use bix_core::cronograma::Valued;
-use bix_core::presupuesto::format::{display_code, money};
 use gpui_kit::{
     base::StyledExt,
     component::{ActiveTheme, Sizable, chart::LineChart, tab::TabBar},
     *,
 };
+use metra_core::cronograma::Valued;
+use metra_core::presupuesto::format::{display_code, money};
 use rust_i18n::t;
 
 use super::Schedule;
 use super::tabla::{CODE, NAME};
-use bix_app::estilo::row::summary;
-use bix_app::estilo::row_number::{gutter, numbered};
-use bix_app::estilo::sheet_style::tree_row;
-use bix_app::estilo::table::{cell, colors, grid_row, header_cell, header_row};
-use bix_app::estilo::toolbar::{bar, rule};
+use metra_app::estilo::row::summary;
+use metra_app::estilo::row_number::{gutter, numbered};
+use metra_app::estilo::sheet_style::tree_row;
+use metra_app::estilo::table::{cell, colors, grid_row, header_cell, header_row};
+use metra_app::estilo::toolbar::{bar, rule};
 
 /// A period's column, and the total's.
 pub(super) const AMOUNT: f32 = 110.;
@@ -121,7 +121,7 @@ impl Schedule {
                     .collect::<Vec<_>>()
             }),
         );
-        let list = bix_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.valued_page.scroll);
+        let list = metra_app::estilo::scroll::scrolled(div().w_full().flex_1().min_h_0(), list, &self.valued_page.scroll);
         let foot = self.valued_foot(&valued, cx);
         div().size_full().flex().flex_col().child(tools).child(curve).child(heading).child(list).child(foot).on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
             if let Some(across) = across(event) {

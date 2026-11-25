@@ -2,8 +2,6 @@
 
 pub(crate) mod steel;
 
-use bix_core::presupuesto::format::money;
-use bix_core::presupuesto::{Amount, BudgetChange, BudgetItem, Measurement, formula_value};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -14,14 +12,16 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::presupuesto::format::money;
+use metra_core::presupuesto::{Amount, BudgetChange, BudgetItem, Measurement, formula_value};
 use rust_i18n::t;
 
 use super::{
     Budget, Edit,
     widgets::{cell, grid_row, header_cell, header_row, input_cell, number_cell, scroll_body},
 };
-use bix_app::marks::{Marks, markable};
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
+use metra_app::marks::{Marks, markable};
 
 use super::widgets::*;
 
@@ -116,7 +116,7 @@ impl Budget {
                                 .text_color(tone)
                                 .child(div().truncate().child(formula.clone()))
                                 .id(("measure-formula", index))
-                                .when(wrong, |cell| cell.tooltip(bix_app::tip(t!("budget.formula_wrong")))),
+                                .when(wrong, |cell| cell.tooltip(metra_app::tip(t!("budget.formula_wrong")))),
                         )
                     }
                     None => line.child(number_cell(px(CREW), dimension_text(row.length), cx)).child(number_cell(px(CREW), dimension_text(row.width), cx)).child(number_cell(
@@ -270,7 +270,7 @@ impl Budget {
 
 /// A dimension as the row shows it: money-style, or a dash when the row has none.
 fn dimension_text(value: Option<Amount>) -> String {
-    value.map_or_else(|| "—".to_string(), |number| bix_core::presupuesto::format::dimension(number.get()))
+    value.map_or_else(|| "—".to_string(), |number| metra_core::presupuesto::format::dimension(number.get()))
 }
 
 /// A dimension as the cell takes it: the plain number, or empty when there is none.

@@ -12,7 +12,7 @@ use std::{
 };
 
 use super::server::ServerSession;
-use bix_core::conexion::{AuthMode, RemoteLogin};
+use metra_core::conexion::{AuthMode, RemoteLogin};
 
 pub mod process;
 pub mod registry;
@@ -50,10 +50,10 @@ pub struct HostedServer {
 impl HostedServer {
     pub async fn start(mut options: HostOptions) -> Result<Arc<Self>, SessionError> {
         if options.create && options.password.is_empty() {
-            options.password = bix_core::comun::Uuid::new_v4().to_string();
+            options.password = metra_core::comun::Uuid::new_v4().to_string();
         }
-        let saved_key = if options.password.starts_with("bix-connect:") && !options.create {
-            let mut key = bix_core::conexion::access_key::ConnectionKey::decode(&options.password)?;
+        let saved_key = if (options.password.starts_with("metra-connect:") || options.password.starts_with("bix-connect:")) && !options.create {
+            let mut key = metra_core::conexion::access_key::ConnectionKey::decode(&options.password)?;
             key.url = format!("ws://127.0.0.1:{}", options.port);
             Some(key.encode()?)
         } else {
@@ -66,7 +66,7 @@ impl HostedServer {
             return Err(t!("host.path_exists").into());
         }
         if !options.create {
-            bix_core::conexion::selection::validate_existing_path(&options.path)?;
+            metra_core::conexion::selection::validate_existing_path(&options.path)?;
         }
         let network_endpoint = if options.network {
             let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).map_err(SessionError::from)?;
@@ -89,7 +89,7 @@ impl HostedServer {
             .arg(format!("{bind}:{}", options.port))
             .arg(format!("surrealkv://{}", options.path.to_string_lossy().replace('\\', "/")))
             .env("SURREAL_USER", &options.username)
-            .env("SURREAL_PASS", if saved_key.is_some() { bix_core::comun::Uuid::new_v4().to_string() } else { options.password.clone() })
+            .env("SURREAL_PASS", if saved_key.is_some() { metra_core::comun::Uuid::new_v4().to_string() } else { options.password.clone() })
             .env_remove("SURREAL_UNAUTHENTICATED")
             .env_remove("SURREAL_IMPORT_FILE")
             .stdin(Stdio::null())
@@ -133,7 +133,7 @@ impl HostedServer {
             }
             match tokio::time::timeout(Duration::from_secs(2), server.connect()).await {
                 Ok(Ok(session)) => {
-                    let mut key = bix_core::conexion::access_key::ConnectionKey::decode(&session.create_connection_key(&server.username).await?)?;
+                    let mut key = metra_core::conexion::access_key::ConnectionKey::decode(&session.create_connection_key(&server.username).await?)?;
                     if let Some(endpoint) = &server.network_endpoint {
                         key.url = endpoint.clone();
                     }
@@ -144,7 +144,7 @@ impl HostedServer {
                     // The app connection is an explicit user action after startup.
                     drop(session);
                     // Recorded as the process that listens, not the launcher: it is the one
-                    // to watch and to stop, also after BIX is closed and opened again.
+                    // to watch and to stop, also after Metra is closed and opened again.
                     let Some(serving) = process::ProcessIdentity::listening_on(server.port) else {
                         return Ok(server);
                     };
@@ -165,7 +165,7 @@ impl HostedServer {
     }
 
     pub async fn connect(&self) -> Result<ServerSession, SessionError> {
-        let key = self.connection_key().map(|key| bix_core::conexion::access_key::ConnectionKey::decode(&key)).transpose()?;
+        let key = self.connection_key().map(|key| metra_core::conexion::access_key::ConnectionKey::decode(&key)).transpose()?;
         let mut session = ServerSession::remote(RemoteLogin {
             url: self.endpoint.clone(),
             mode: if key.is_some() { AuthMode::Key } else { AuthMode::Root },

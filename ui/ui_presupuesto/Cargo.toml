@@ -3,17 +3,23 @@ name = "ui_presupuesto"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Metra budget screen: sheet, unit cost analyses, metrados, overheads, formula, reports and AI."
 
 [lints]
 workspace = true
 
 [dependencies]
-bix_app = { path = "../bix_app" }
+metra_app = { path = "../metra_app" }
 ui_cronograma = { path = "../ui_cronograma" }
-bix_core = { path = "../../core/bix_core" }
-bix_ia = { path = "../../core/bix_ia" }
-bix_reports = { path = "../../core/bix_reports" }
-bix_ui = { path = "../bix_ui" }
+metra_core = { path = "../../core/metra_core" }
+metra_ia = { path = "../../core/metra_ia" }
+metra_reports = { path = "../../core/metra_reports" }
+metra_ui = { path = "../metra_ui" }
 gpui-kit.workspace = true
 rust-i18n.workspace = true
 rustc-hash.workspace = true
@@ -21,6 +27,6 @@ tokio = { workspace = true, features = ["rt-multi-thread"] }
 tracing.workspace = true
 
 [dev-dependencies]
-bix_app = { path = "../bix_app", features = ["test-support"] }
-bix_core = { path = "../../core/bix_core", features = ["test-support"] }
+metra_app = { path = "../metra_app", features = ["test-support"] }
+metra_core = { path = "../../core/metra_core", features = ["test-support"] }
 gpui-kit = { workspace = true, features = ["test-support"] }

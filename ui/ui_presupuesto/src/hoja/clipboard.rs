@@ -2,9 +2,9 @@
 //! it holds) waits in the sheet's state; pasting makes a new row with it, or puts a partida's
 //! parts over another one's.
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetChange, ItemKind, Parts, Paste};
 use gpui_kit::*;
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{BudgetChange, ItemKind, Parts, Paste};
 use rust_i18n::t;
 
 use crate::{

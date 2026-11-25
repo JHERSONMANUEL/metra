@@ -5,9 +5,6 @@
 //! «Verificar» mark the days over or under them; nothing is moved or refused. Each field is
 //! saved with the project as it is left (Enter or leaving it).
 
-use bix_core::comun::RecordId;
-use bix_core::cronograma::{Limits, MAX_CREWS, MAX_LIMIT, ResourceLimit};
-use bix_core::presupuesto::InputType;
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -21,6 +18,9 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::cronograma::{Limits, MAX_CREWS, MAX_LIMIT, ResourceLimit};
+use metra_core::presupuesto::InputType;
 use rust_i18n::t;
 
 use super::Schedule;
@@ -267,7 +267,7 @@ impl Schedule {
     /// Opens the limits' side panel with what is stored.
     pub(super) fn open_limits(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(data) = &self.data else { return };
-        let choice = |input: &bix_core::presupuesto::ProjectInput| Choice {
+        let choice = |input: &metra_core::presupuesto::ProjectInput| Choice {
             input: input.id.clone(),
             name: input.name.clone().into(),
             unit: input.unit_name.clone().into(),

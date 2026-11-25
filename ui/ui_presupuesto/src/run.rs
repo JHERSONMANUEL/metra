@@ -1,13 +1,13 @@
 //! Talking to the database: every change goes through `run_all`, which saves it and patches
 //! the budget on screen with what it read back; `confirm` asks first.
 
-use bix_app::errores::explain;
-use bix_core::presupuesto::{BudgetChange, IndexedSnapshot};
 use gpui_kit::{component::WindowExt, *};
+use metra_app::errores::explain;
+use metra_core::presupuesto::{BudgetChange, IndexedSnapshot};
 use rust_i18n::t;
 
 use super::Budget;
-use bix_app::{on_tokio, proyecto::renewing};
+use metra_app::{on_tokio, proyecto::renewing};
 
 impl Budget {
     pub(super) fn delete(&mut self, change: BudgetChange, window: &mut Window, cx: &mut Context<Self>) {
@@ -85,7 +85,7 @@ impl Budget {
             return;
         }
         if self.read_only() && !changes.is_empty() {
-            self.status.say_error(bix_app::errores::explain(&bix_core::comun::Rule::ReadOnly.into()));
+            self.status.say_error(metra_app::errores::explain(&metra_core::comun::Rule::ReadOnly.into()));
             cx.notify();
             return;
         }

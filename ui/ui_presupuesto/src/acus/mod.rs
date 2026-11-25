@@ -4,12 +4,6 @@
 mod actions;
 mod add;
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{
-    BudgetChange, BudgetItem, SubRow,
-    format::{display_code, money},
-    is_percent_of_labor,
-};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -22,10 +16,16 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{
+    BudgetChange, BudgetItem, SubRow,
+    format::{display_code, money},
+    is_percent_of_labor,
+};
 use rust_i18n::t;
 
 use super::{Budget, Edit, editor::is_type, lookups::CopySources, pick_items::Pick, widgets::*};
-use bix_app::marks;
+use metra_app::marks;
 
 /// The "add resource" row at the bottom of the ACU: input (suggested from this project),
 /// unit, crew (labor and equipment) or quantity, waste (materials) and price.

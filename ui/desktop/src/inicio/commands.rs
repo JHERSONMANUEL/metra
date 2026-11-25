@@ -24,9 +24,9 @@ pub(crate) enum Command {
     SearchProjects(String),
     NextProjects,
     PreviousProjects,
-    SaveProject(Option<String>, Box<bix_core::proyecto::Project>),
+    SaveProject(Option<String>, Box<metra_core::proyecto::Project>),
     DeleteProject(String),
-    /// BIX Conversiones brought projects in (each imported as it came, `proyecto::plugin`):
+    /// Metra Conversiones brought projects in (each imported as it came, `proyecto::plugin`):
     /// how many, and why it stopped early, if it did. Only the list is read again.
     Imported(usize, Option<String>),
 }

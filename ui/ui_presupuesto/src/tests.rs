@@ -1,18 +1,18 @@
 //! The budget view in a headless window (GPUI's test platform: nothing reaches the screen),
 //! on a temporary database: what the gastos generales and the pie let edit, and that what is
-//! typed is saved. The sheets' rules are tested in `bix_core`; this checks the view's wiring.
+//! typed is saved. The sheets' rules are tested in `metra_core`; this checks the view's wiring.
 
 use std::{sync::Arc, time::Duration};
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::reportes::sheet;
-use bix_core::presupuesto::{BudgetChange, FooterMethod, ImportMode, ItemKind, OverheadKind, OverheadSection};
-use bix_core::proyecto::Project;
 use gpui_kit::{AnyWindowHandle, App, AppContext, Context, Entity, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Window, WindowOptions, base::Root};
 use gpui_kit::{TestAppContext, VisualTestContext, WindowHandle};
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::reportes::sheet;
+use metra_core::presupuesto::{BudgetChange, FooterMethod, ImportMode, ItemKind, OverheadKind, OverheadSection};
+use metra_core::proyecto::Project;
 
 use super::{Budget, Edit, Module, Tab, hoja::actions::Move, overheads::SheetRow};
-use bix_core::conexion::Session;
+use metra_core::conexion::Session;
 
 /// A budget of a new project, open in a test window.
 fn open(cx: &mut TestAppContext, name: &str) -> View {
@@ -25,7 +25,7 @@ fn open_with(cx: &mut TestAppContext, name: &str, csv: &str) -> View {
     cx.executor().allow_parking();
     let runtime = Arc::new(tokio::runtime::Runtime::new().unwrap());
     let (repository, snapshot) = runtime.block_on(async {
-        let path = bix_core::comun::test_path("view.server");
+        let path = metra_core::comun::test_path("view.server");
         let mut session = Session::local(path, true).await.unwrap();
         session.create_namespace("test".into()).await.unwrap();
         session.create_database("test".into()).await.unwrap();
@@ -254,7 +254,7 @@ fn a_partida_goes_through_the_sheet_and_its_acu(cx: &mut TestAppContext) {
     // New partida inside the title, at the next free code.
     select_code(cx, window, "01");
     update(cx, window, |budget, window, cx| budget.add(ItemKind::Item, window, cx));
-    assert_eq!(fields(cx, window), ["budget.description", "budget.item_unit"], "BIX gives the code");
+    assert_eq!(fields(cx, window), ["budget.description", "budget.item_unit"], "Metra gives the code");
     draw(cx, window);
     type_in(cx, window, "budget.description", "Viga");
     type_in(cx, window, "budget.item_unit", "m3");
@@ -733,7 +733,7 @@ fn the_detail_panel_measures_costs_and_describes_a_partida(cx: &mut TestAppConte
 }
 
 /// Frames with about ten thousand rows: the sheet is virtual, so a frame must not grow with
-/// the budget. `cargo test -p desktop ten_thousand_rows_draw -- --ignored --nocapture`.
+/// the budget. `cargo test -p metra ten_thousand_rows_draw -- --ignored --nocapture`.
 #[gpui_kit::test]
 #[ignore]
 fn ten_thousand_rows_draw(cx: &mut TestAppContext) {
@@ -870,7 +870,7 @@ fn formula_ready(cx: &mut TestAppContext, window: View) {
 /// it is read before its page opens, and leaving the page drops it.
 #[gpui_kit::test]
 fn the_formula_page_follows_the_inputs_indices(cx: &mut TestAppContext) {
-    use bix_core::presupuesto::formula::indices::parse_indices;
+    use metra_core::presupuesto::formula::indices::parse_indices;
 
     let window = open_with(cx, "Vista FP", "Item,Partida,Unidad,Metrado\n1,Obra,,\n1.1,Muro,m3,10\n");
     let muro = select_code(cx, window, "01.01");
@@ -960,22 +960,8 @@ fn the_formula_page_follows_the_inputs_indices(cx: &mut TestAppContext) {
     draw(cx, window);
 }
 
-/// The print dialog's preview as it is once nothing is on the way: page shown (from 0) and pages.
-fn previewed(cx: &mut TestAppContext, dialog: &Entity<bix_app::impresion::PrintDialog>) -> (usize, usize) {
-    for _ in 0..6000 {
-        // The preview waits a moment after the last change: the test clock moves past it.
-        cx.executor().advance_clock(Duration::from_millis(250));
-        cx.run_until_parked();
-        if let Some((page, pages, true)) = dialog.read_with(cx, |dialog, _| dialog.previewed()) {
-            return (page, pages);
-        }
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    panic!("the preview never came");
-}
-
 #[gpui_kit::test]
-fn the_print_dialog_previews_each_page_on_the_paper_chosen(cx: &mut TestAppContext) {
+fn budget_report_packages_cleanly_for_print_studio(cx: &mut TestAppContext) {
     let mut csv = String::new();
     for title in 1..=2 {
         csv += &format!("{title},Título {title},,\n");
@@ -984,59 +970,16 @@ fn the_print_dialog_previews_each_page_on_the_paper_chosen(cx: &mut TestAppConte
         }
     }
     let window = open_with(cx, "Impresión", &csv);
-    let dialog = update(cx, window, |budget, window, cx| budget.open_print(super::reportes::exchange::Report::Budget, window, cx)).unwrap();
-    // Whatever was printed last on this computer, start from the usual sheet.
-    dialog.update(cx, |dialog, cx| dialog.choose(|settings| settings.page = Default::default(), cx));
-    draw(cx, window);
-    let (page, pages) = previewed(cx, &dialog);
-    assert_eq!(page, 0);
-    assert!(pages >= 2, "122 rows on A4: {pages} pages");
-    draw(cx, window);
-
-    // The next page, and no further than the last one.
-    dialog.update(cx, |dialog, cx| dialog.turn_to(1, cx));
-    assert_eq!(previewed(cx, &dialog), (1, pages));
-    dialog.update(cx, |dialog, cx| dialog.turn_to(pages + 5, cx));
-    assert_eq!(previewed(cx, &dialog).0, pages - 1);
-    draw(cx, window);
-
-    // A schedule's sheet: everything fits on one, shown from its first page again.
-    dialog.update(cx, |dialog, cx| {
-        dialog.choose(
-            |settings| {
-                settings.page.paper = bix_reports::Paper::A0;
-                settings.page.landscape = true;
-            },
-            cx,
-        )
-    });
-    draw(cx, window);
-    assert_eq!(previewed(cx, &dialog), (0, 1));
-    draw(cx, window);
-
-    // The usual sheet again, at half scale: more on each page. A scale out of range is brought in.
-    dialog.update(cx, |dialog, cx| {
-        dialog.choose(
-            |settings| {
-                settings.page = Default::default();
-                settings.page.scale = 50;
-            },
-            cx,
-        )
-    });
-    let (_, scaled) = previewed(cx, &dialog);
-    assert!(scaled < pages, "50 %: {scaled} pages, 100 %: {pages}");
-    dialog.update(cx, |dialog, cx| dialog.choose(|settings| settings.page.text_pt = 200, cx));
-    assert_eq!(dialog.read_with(cx, |dialog, _| dialog.page().text_pt), 24);
-    previewed(cx, &dialog);
-    draw(cx, window);
-
-    // Margins of any measure show their four fields; one too wide for the sheet is narrowed.
-    dialog.update(cx, |dialog, cx| dialog.choose(|settings| settings.page.margins = bix_reports::Margins::Custom([200, 200, 10, 5]), cx));
-    assert_eq!(dialog.read_with(cx, |dialog, _| dialog.page().margins.mm()), [89, 63, 10, 5]);
-    draw(cx, window);
-    previewed(cx, &dialog);
-    draw(cx, window);
+    let snapshot = update(cx, window, |budget, _, _| budget.snapshot.clone());
+    let settings = metra_reports::PrintSettings::default();
+    let header = metra_core::presupuesto::reportes::ReportHeader { name: "Impresión".into(), ..Default::default() };
+    let doc = super::reportes::exchange::Report::Budget.document(&header, &settings, &snapshot, None, metra_reports::Levels::default());
+    let package = metra_reports::PrintPackage { name: "Presupuesto".into(), file: "Presupuesto".into(), wide: false, settings, document: doc, excel_tabs: Vec::new() };
+    let path = metra_core::comun::test_path("print_package.metraprint");
+    package.write_to(&path).unwrap();
+    let loaded = metra_reports::PrintPackage::read_from(&path).unwrap();
+    assert_eq!(loaded.name, "Presupuesto");
+    assert!(!loaded.document.blocks.is_empty());
 }
 
 /// Each page's own tests, in its file.

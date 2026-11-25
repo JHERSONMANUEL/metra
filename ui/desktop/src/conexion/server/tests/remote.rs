@@ -10,7 +10,7 @@ use super::*;
 #[ignore = "requires the SurrealDB CLI installed locally"]
 async fn remote_roles_databases_and_reconnection_on_a_real_server() {
     use crate::conexion::hosting::{HostOptions, HostedServer};
-    use bix_core::presupuesto::{BudgetChange, ItemKind};
+    use metra_core::presupuesto::{BudgetChange, ItemKind};
     use std::net::{Ipv4Addr, TcpListener};
     use std::time::Duration;
 
@@ -66,14 +66,14 @@ async fn remote_roles_databases_and_reconnection_on_a_real_server() {
     let budget = viewer.budget("Casa").await.unwrap();
     assert!(budget.load().await.unwrap().items.is_empty());
     assert!(viewer.read_only && viewer.notice.is_some(), "the session knows it can only read");
-    // SurrealDB skips a viewer's writes without an error: BIX refuses them first, clearly.
+    // SurrealDB skips a viewer's writes without an error: Metra refuses them first, clearly.
     let refused = budget.apply(partida("Muro")).await.err().unwrap();
-    assert!(matches!(refused, bix_core::comun::DbError::Rule(bix_core::comun::Rule::ReadOnly)), "{refused:?}");
+    assert!(matches!(refused, metra_core::comun::DbError::Rule(metra_core::comun::Rule::ReadOnly)), "{refused:?}");
     let read_only = t!("session.read_only");
     assert_eq!(viewer.save_project(None, Project::new("Nuevo").unwrap()).await.err().unwrap(), read_only);
     assert_eq!(viewer.remove_project("Casa").await.err().unwrap(), read_only);
     assert_eq!(viewer.initialize().await.err().unwrap(), read_only);
-    // And what SurrealDB itself does with a viewer's write, sent around BIX: nothing.
+    // And what SurrealDB itself does with a viewer's write, sent around Metra: nothing.
     viewer.connection().query("CREATE projects SET name = 'Colado';").await.unwrap().check().unwrap();
     let mut response = root.connection().query("SELECT VALUE name FROM projects WHERE name = 'Colado';").await.unwrap();
     assert!(response.take::<Vec<String>>(0).unwrap().is_empty(), "skipped, without an error");
@@ -102,7 +102,7 @@ async fn remote_roles_databases_and_reconnection_on_a_real_server() {
     server.stop().unwrap();
     let after = tokio::time::timeout(Duration::from_secs(20), budget.load()).await.expect("fails, does not hang");
     let lost = after.err().unwrap();
-    assert!(lost.said() == Some(bix_core::comun::error::Said::ConnectionLost), "{lost:?}");
+    assert!(lost.said() == Some(metra_core::comun::error::Said::ConnectionLost), "{lost:?}");
 
     // Restarted on the same storage: a new session finds everything.
     let mut restart = options(false);
@@ -116,14 +116,14 @@ async fn remote_roles_databases_and_reconnection_on_a_real_server() {
     restarted.stop().unwrap();
 }
 
-/// RECORD users (an application's own users, `DEFINE ACCESS … TYPE RECORD`) have no roles BIX
+/// RECORD users (an application's own users, `DEFINE ACCESS … TYPE RECORD`) have no roles Metra
 /// can read: they may do what the tables' `PERMISSIONS` allow, and SurrealDB skips a refused
-/// write without an error. BIX tries a write it never keeps and opens read-only when refused.
+/// write without an error. Metra tries a write it never keeps and opens read-only when refused.
 #[tokio::test]
 #[ignore = "requires the SurrealDB CLI installed locally"]
 async fn record_users_get_what_the_table_permissions_allow() {
     use crate::conexion::hosting::{HostOptions, HostedServer};
-    use bix_core::presupuesto::{BudgetChange, ItemKind};
+    use metra_core::presupuesto::{BudgetChange, ItemKind};
     use std::net::{Ipv4Addr, TcpListener};
 
     let port = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
@@ -194,7 +194,7 @@ async fn record_users_get_what_the_table_permissions_allow() {
     let unknown = ServerSession::remote(unknown).await.err().unwrap();
     assert_eq!(unknown, t!("db.no_such_access"));
 
-    // BIX's tables grant nothing: an empty list and a read-only session, not saves that do nothing.
+    // Metra's tables grant nothing: an empty list and a read-only session, not saves that do nothing.
     let mut session = ServerSession::remote(ana("ana-pass-123")).await.unwrap();
     assert!(session.read_only && session.notice.is_some() && !session.can_initialize);
     assert!(session.projects.is_empty());
@@ -209,7 +209,7 @@ async fn record_users_get_what_the_table_permissions_allow() {
     assert!(budget.is_read_only());
     assert_eq!(budget.load().await.unwrap().items.len(), 1);
     let refused = budget.apply(partida("Viga")).await.err().unwrap();
-    assert!(matches!(refused, bix_core::comun::DbError::Rule(bix_core::comun::Rule::ReadOnly)), "{refused:?}");
+    assert!(matches!(refused, metra_core::comun::DbError::Rule(metra_core::comun::Rule::ReadOnly)), "{refused:?}");
 
     // Reading and writing: everything works and is really saved.
     grant("FOR select, create, update, delete WHERE $auth.id != NONE").await;
@@ -233,14 +233,14 @@ async fn record_users_get_what_the_table_permissions_allow() {
 }
 
 /// A server may end sessions after a while (`DURATION FOR SESSION`): every call then fails.
-/// BIX keeps what the user typed in memory and signs in again, so the same call goes through,
+/// Metra keeps what the user typed in memory and signs in again, so the same call goes through,
 /// in the session and in an open budget (each has its own session on the server).
 #[tokio::test]
 #[ignore = "requires the SurrealDB CLI installed locally"]
 async fn an_expired_session_signs_in_again() {
     use super::super::renewing;
     use crate::conexion::hosting::{HostOptions, HostedServer};
-    use bix_core::conexion::Expiry;
+    use metra_core::conexion::Expiry;
     use std::net::{Ipv4Addr, TcpListener};
     use std::time::Duration;
 
@@ -296,16 +296,16 @@ async fn an_expired_session_signs_in_again() {
     server.stop().unwrap();
 }
 
-/// An Owner manages users from BIX: database users with a role (they see every project) and
+/// An Owner manages users from Metra: database users with a role (they see every project) and
 /// project users, who see or edit only the projects listed for them, enforced by the server's
-/// table permissions (`members.surql`), not by BIX hiding things.
+/// table permissions (`members.surql`), not by Metra hiding things.
 #[tokio::test]
 #[ignore = "requires the SurrealDB CLI installed locally"]
 async fn owners_manage_users_and_project_users_reach_only_their_projects() {
     use super::super::Role;
     use crate::conexion::hosting::{HostOptions, HostedServer};
-    use bix_core::comun::RecordId;
-    use bix_core::presupuesto::{BudgetChange, ItemKind};
+    use metra_core::comun::RecordId;
+    use metra_core::presupuesto::{BudgetChange, ItemKind};
     use std::net::{Ipv4Addr, TcpListener};
 
     let port = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
@@ -402,13 +402,13 @@ async fn owners_manage_users_and_project_users_reach_only_their_projects() {
         .unwrap();
     assert_eq!(snapshot.acus.len(), 1, "a new input, its price and its ACU row");
     // The fórmula polinómica: the shared indices, the input's IU, Casa's settings and grouping.
-    let indices = bix_core::presupuesto::formula::indices::parse_indices("Mes,Código,Descripción,1\n2025-03,47,Mano de obra,500\n").unwrap();
+    let indices = metra_core::presupuesto::formula::indices::parse_indices("Mes,Código,Descripción,1\n2025-03,47,Mano de obra,500\n").unwrap();
     casa.import_indices(indices.import).await.unwrap();
     let operario = snapshot.inputs[0].id.clone();
-    let indexed = casa.apply(BudgetChange::SetInputIndices(vec![bix_core::presupuesto::formula::InputIndex { input: operario, index: Some("47".into()) }])).await.unwrap();
+    let indexed = casa.apply(BudgetChange::SetInputIndices(vec![metra_core::presupuesto::formula::InputIndex { input: operario, index: Some("47".into()) }])).await.unwrap();
     assert_eq!(indexed.inputs[0].index.as_deref(), Some("47"));
     casa.save_formula_settings(Some(1), Some("2025-03".into())).await.unwrap();
-    let grouping = vec![bix_core::presupuesto::formula::MonomialRow { symbol: "J".into(), codes: vec!["47".into()] }];
+    let grouping = vec![metra_core::presupuesto::formula::MonomialRow { symbol: "J".into(), codes: vec!["47".into()] }];
     let formula = casa.save_formula(grouping.clone()).await.unwrap();
     assert_eq!((formula.base_value("47"), formula.monomials), (Some(500.), grouping));
     casa.apply(BudgetChange::DeleteItem(viga)).await.unwrap();
@@ -420,14 +420,14 @@ async fn owners_manage_users_and_project_users_reach_only_their_projects() {
     // Colegio: seen, not changed. Oficina: not there. Projects: neither created nor deleted.
     let colegio = luis.budget("Colegio").await.unwrap();
     assert!(colegio.is_read_only());
-    assert!(matches!(colegio.apply(partida("Muro")).await.err(), Some(bix_core::comun::DbError::Rule(bix_core::comun::Rule::ReadOnly))));
+    assert!(matches!(colegio.apply(partida("Muro")).await.err(), Some(metra_core::comun::DbError::Rule(metra_core::comun::Rule::ReadOnly))));
     assert_eq!(colegio.formula().await.unwrap().indices.len(), 1, "the indices are read from any project");
     assert!(colegio.save_formula(Vec::new()).await.is_err());
     assert!(luis.budget("Oficina").await.is_err(), "another project is out of reach");
     assert_eq!(luis.save_project(None, Project::new("Nuevo").unwrap()).await.err().unwrap(), t!("session.member_cannot_create"));
     assert_eq!(luis.remove_project("Casa").await.err().unwrap(), t!("session.member_cannot_delete"));
     assert_eq!(luis.save_project(Some("Colegio".into()), Project::new("Colegio 2").unwrap()).await.err().unwrap(), t!("session.read_only_project"));
-    // Around BIX, straight to the server: nothing beyond his projects.
+    // Around Metra, straight to the server: nothing beyond his projects.
     let mut response = luis.connection().query("SELECT VALUE name FROM project_item; SELECT VALUE name FROM projects WHERE name = 'Oficina';").await.unwrap();
     assert!(response.take::<Vec<String>>(0).unwrap().is_empty() && response.take::<Vec<String>>(1).unwrap().is_empty());
     luis.connection().query("DELETE projects; DELETE project_item;").await.unwrap();
@@ -454,7 +454,7 @@ async fn owners_manage_users_and_project_users_reach_only_their_projects() {
 async fn project_users_load_a_thousand_rows() {
     use super::super::Role;
     use crate::conexion::hosting::{HostOptions, HostedServer};
-    use bix_core::presupuesto::{BudgetChange, ImportMode, reportes::sheet};
+    use metra_core::presupuesto::{BudgetChange, ImportMode, reportes::sheet};
     use std::net::{Ipv4Addr, TcpListener};
     use std::time::{Duration, Instant};
 
@@ -522,7 +522,7 @@ async fn project_users_load_a_thousand_rows() {
                 BudgetChange::SaveItem {
                     id: Some(row.id.clone()),
                     parent: row.parent.clone(),
-                    kind: bix_core::presupuesto::ItemKind::Item,
+                    kind: metra_core::presupuesto::ItemKind::Item,
                     code: None,
                     name: format!("Partida cambiada {round}"),
                     unit: "m2".into(),

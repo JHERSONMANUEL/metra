@@ -1,6 +1,6 @@
 use super::registry::{self, ServerEntry, ServerProfile};
 use super::*;
-use bix_core::proyecto::Project;
+use metra_core::proyecto::Project;
 
 fn options() -> HostOptions {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
@@ -55,7 +55,7 @@ async fn managed_server_preserves_data_across_stop_and_restart() {
     session.create_namespace("workspace".into()).await.unwrap();
     session.create_database("projects".into()).await.unwrap();
     assert!(server.owns_session(&session));
-    let key = bix_core::conexion::access_key::ConnectionKey::decode(&server.connection_key().unwrap()).unwrap();
+    let key = metra_core::conexion::access_key::ConnectionKey::decode(&server.connection_key().unwrap()).unwrap();
     restart.password = server.connection_key().unwrap();
     assert!(server.is_running().unwrap());
     assert_eq!(session.database.as_deref(), Some("projects"));
@@ -124,7 +124,7 @@ async fn two_managed_servers_survive_app_state_reload_and_stop_independently() {
     drop(first);
     drop(second);
 
-    // This models closing BIX: fresh entries must recover their process identities and keys.
+    // This models closing Metra: fresh entries must recover their process identities and keys.
     let mut recovered = registry::load_from(&registry_path).unwrap();
     assert_eq!(recovered.len(), 2);
     assert!(recovered.iter().all(ServerEntry::is_running));

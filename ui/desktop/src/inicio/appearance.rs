@@ -2,7 +2,6 @@
 //! bold or not per level, and the partidas, one look for all (`comun::estilo::sheet_style`). A change is
 //! saved at once; the next budget opened and every report show it.
 
-use bix_ui::form::{card, heading};
 use gpui_kit::{
     base::StyledExt,
     component::{
@@ -11,6 +10,7 @@ use gpui_kit::{
     },
     *,
 };
+use metra_ui::form::{card, heading};
 use rust_i18n::t;
 
 use super::Home;

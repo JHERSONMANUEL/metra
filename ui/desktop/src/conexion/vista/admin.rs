@@ -1,7 +1,6 @@
 //! Ajustes › Servidores: running a server, kept out of the way in. Who may use the server
 //! connected (its users, for an Owner), the servers of this PC, and the saved sign-in.
 
-use bix_ui::form::{card, heading};
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -11,6 +10,7 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_ui::form::{card, heading};
 use rust_i18n::t;
 
 use crate::inicio::{Home, Page};

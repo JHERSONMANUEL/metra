@@ -1,11 +1,11 @@
 //! The files the import guide hands out when the budget has nothing yet, in the user's language:
 //! a sheet of titles and partidas and a price list, both as the core's import reads them back.
 
-use bix_core::presupuesto::reportes::sheet::{inputs_header, sheet_header};
-use bix_reports::excel::{Sheet, Value};
+use metra_core::presupuesto::reportes::sheet::{inputs_header, sheet_header};
+use metra_reports::excel::{Sheet, Value};
 use rust_i18n::t;
 
-use bix_app::i18n::words;
+use metra_app::i18n::words;
 
 fn text(key: &'static str) -> Value {
     Value::Text(t!(key).into_owned())
@@ -49,23 +49,23 @@ pub(super) fn inputs_example() -> Sheet {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bix_core::presupuesto::reportes::sheet::{parse_csv, parse_inputs_csv};
+    use metra_core::presupuesto::reportes::sheet::{parse_csv, parse_inputs_csv};
 
-    /// The templates the import guide hands out are files BIX reads, in every language.
+    /// The templates the import guide hands out are files Metra reads, in every language.
     #[test]
     fn the_examples_import_as_they_are() {
-        let rows = parse_csv(&bix_reports::excel::to_csv(&sheet_example())).unwrap();
+        let rows = parse_csv(&metra_reports::excel::to_csv(&sheet_example())).unwrap();
         assert_eq!(rows.len(), 10);
         assert_eq!(rows.iter().filter(|row| row.title).count(), 5);
         assert_eq!(rows.last().map(|row| (row.code.as_str(), row.quantity)), Some(("02.01", Some(385.6))));
-        let inputs = parse_inputs_csv(&bix_reports::excel::to_csv(&inputs_example())).unwrap();
+        let inputs = parse_inputs_csv(&metra_reports::excel::to_csv(&inputs_example())).unwrap();
         assert_eq!(inputs.len(), 6);
         assert!(inputs.iter().all(|input| !input.kind.is_empty() && !input.unit.is_empty() && input.index.is_some()));
         // The types read back in every language (the locale is not switched: tests run at once).
-        for language in bix_app::i18n::Language::ALL {
+        for language in metra_app::i18n::Language::ALL {
             for kind in ["example.labor", "example.materials", "example.equipment"] {
                 let written = t!(kind, locale = language.code());
-                assert!(bix_core::presupuesto::reportes::sheet::input_type_key(&written).is_some(), "{language:?}: {written}");
+                assert!(metra_core::presupuesto::reportes::sheet::input_type_key(&written).is_some(), "{language:?}: {written}");
             }
         }
     }

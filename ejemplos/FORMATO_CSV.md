@@ -1,4 +1,4 @@
-# Formato CSV para importar partidas en BIX
+# Formato CSV para importar partidas en Metra
 
 ## Columnas
 
@@ -22,7 +22,7 @@ Las columnas `CU` y `Parcial` que trae un CSV exportado se ignoran al importar.
 3. **Cada fila necesita a su título**: `2.3.1` exige que exista `2.3`, y `2.3` exige `2`.
 4. **Códigos únicos**: no repitas un código en el archivo.
 5. **Números**: `1250.50` o `"1,250.50"`; no uses símbolos de moneda ni de unidad dentro del metrado.
-6. **Separador**: coma o punto y coma (Excel en español guarda con `;`); BIX detecta cuál es.
+6. **Separador**: coma o punto y coma (Excel en español guarda con `;`); Metra detecta cuál es.
 7. **Codificación**: UTF-8 (en Excel: *CSV UTF-8 (delimitado por comas)*), para conservar tildes y la ñ.
 
 ## Al importar en un presupuesto que ya tiene filas

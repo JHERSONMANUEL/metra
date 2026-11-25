@@ -3,7 +3,6 @@
 
 use super::projects::location;
 use crate::inicio::Home;
-use bix_ui::form::{badge, card, pill, titled};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -11,6 +10,7 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_ui::form::{badge, card, pill, titled};
 use rust_i18n::t;
 
 impl Home {

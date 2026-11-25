@@ -3,10 +3,6 @@
 
 use std::rc::Rc;
 
-use bix_app::marks::KeyedOwner;
-pub(super) use bix_app::marks::{ListActions, keyed};
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::BudgetItem;
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -16,9 +12,13 @@ use gpui_kit::{
     },
     *,
 };
+use metra_app::marks::KeyedOwner;
+pub(super) use metra_app::marks::{ListActions, keyed};
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::BudgetItem;
 use rust_i18n::t;
 
-pub(super) use bix_core::presupuesto::format::{display_code, money};
+pub(super) use metra_core::presupuesto::format::{display_code, money};
 
 use super::Budget;
 
@@ -106,8 +106,8 @@ pub(super) fn new_name_hint(typed: &str, cx: &App) -> Div {
         .child(div().truncate().child(t!("budget.new_catalog_name", name = typed)))
 }
 
-/// Menu entries that act on the budget: `bix_ui`'s, for any view.
-pub(super) use bix_app::estilo::menu::{entry, entry_keys};
+/// Menu entries that act on the budget: `metra_ui`'s, for any view.
+pub(super) use metra_app::estilo::menu::{entry, entry_keys};
 
 /// The budget's lists take the keys as the catalogs' do (`marks::keyed`).
 impl KeyedOwner for Budget {
@@ -129,7 +129,7 @@ pub(super) fn tip_keys(tip: &str, keys: &str) -> String {
     format!("{} · {}", t!(tip), t!(keys))
 }
 
-pub(super) use bix_app::estilo::{
+pub(super) use metra_app::estilo::{
     row::hoverable,
     table::{cell, colors, grid_row, header_cell, header_row, input_cell, number_cell, pane, record_id, scroll_body, text},
 };

@@ -2,7 +2,7 @@
 //! and project users (only the projects ticked for them, seen or edited). The rules live in
 //! the server (`connection/server/users.rs`, `members.surql`); this page lists and edits them.
 
-use bix_ui::form::{card, field, heading};
+use metra_ui::form::{card, field, heading};
 use std::collections::BTreeSet;
 
 use gpui_kit::{
@@ -25,7 +25,7 @@ use crate::{
     comun::{estilo::table::record_id, on_tokio},
     conexion::server::role_label,
 };
-use bix_core::conexion::{DatabaseUser, ProjectMember, Role};
+use metra_core::conexion::{DatabaseUser, ProjectMember, Role};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Kind {
@@ -384,8 +384,8 @@ impl Home {
 mod tests {
     use std::sync::Arc;
 
-    use bix_core::proyecto::Project;
     use gpui_kit::TestAppContext;
+    use metra_core::proyecto::Project;
 
     use super::{Kind, Role};
     use crate::conexion::server::ServerSession;

@@ -1,16 +1,16 @@
-//! The app's icons. GPUI Kit's `Assets` embeds only its components' icons; the others BIX shows
+//! The app's icons. GPUI Kit's `Assets` embeds only its components' icons; the others Metra shows
 //! are embedded here, each one by name (a few KB), and everything else falls back to `Assets`.
 //! An icon missing from this list draws as an empty square: `every_icon_used_is_embedded`
 //! catches it.
 
-use bix_ui::assets::WithKit;
+use metra_ui::assets::WithKit;
 
 gpui_kit::assets::icon_assets!(
     ExtraIcons,
     [BookOpen, Building, CalendarDays, Calculator, ChartGantt, ChartLine, Database, DatabaseZap, House, Languages, Laptop, Layers, Pencil, Printer, Search, Server, ShoppingCart, Unplug, Users]
 );
 
-/// BIX's icons, then GPUI Kit's.
+/// Metra's icons, then GPUI Kit's.
 pub(crate) fn app_assets() -> impl gpui_kit::AssetSource {
     APP_ASSETS
 }
@@ -48,7 +48,7 @@ mod tests {
     fn every_icon_used_is_embedded() {
         let mut used = BTreeSet::new();
         let ui_root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-        for crate_dir in ["bix_app", "ui_cronograma", "ui_presupuesto", "desktop"] {
+        for crate_dir in ["metra_app", "ui_cronograma", "ui_presupuesto", "desktop"] {
             icons_used(&ui_root.join(crate_dir).join("src"), &mut used);
         }
         assert!(used.len() > 10, "the scan finds the icons: {used:?}");

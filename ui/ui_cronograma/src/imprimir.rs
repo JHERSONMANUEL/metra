@@ -3,13 +3,8 @@
 //! the calendar, the cronograma valorizado (or de desembolsos) and the de adquisición de
 //! insumos, with the period, basis and anticipación on screen. It opens on a landscape sheet.
 
-use std::rc::Rc;
 use std::sync::Arc;
 
-use bix_core::cronograma::reportes::{programming, supplies, valued};
-use bix_core::cronograma::{Plan, Supplies, Valued};
-use bix_core::presupuesto::reportes::{Document, PageSetup, ReportHeader};
-use bix_reports::PrintSettings;
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -18,14 +13,18 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::cronograma::reportes::{programming, supplies, valued};
+use metra_core::cronograma::{Plan, Supplies, Valued};
+use metra_core::presupuesto::reportes::{Document, PageSetup, ReportHeader};
+use metra_reports::PrintSettings;
 use rust_i18n::t;
 
 use super::{Schedule, Tab};
-use bix_app::errores::explain;
-use bix_app::estilo::toolbar::tool;
-use bix_app::i18n::words;
-use bix_app::impresion::{Builder, BuiltReport, Output, PrintJob, deliver, deliver_in_background, open_print};
-use bix_app::on_tokio;
+use metra_app::errores::explain;
+use metra_app::estilo::toolbar::tool;
+use metra_app::i18n::words;
+use metra_app::impresion::{Builder, BuiltReport, PrintJob, open_print};
+use metra_app::on_tokio;
 
 /// Makes the open tab's report for a header and a sheet. Owns a copy of what it shows (the
 /// plan, the amounts), so it lays out off the UI thread.
@@ -86,7 +85,7 @@ impl Schedule {
         cx.background_spawn(async move { read.await.map_err(|error| explain(&error)) })
     }
 
-    /// Opens the print dialog on the open tab's report.
+    /// Opens the open tab's report in the standalone `metra_impresion.exe` Print Studio.
     pub(super) fn open_print(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(maker) = self.maker() else { return };
         let read = self.read_header(cx);
@@ -95,30 +94,8 @@ impl Schedule {
             let doc: Builder = Arc::new(move |settings: &PrintSettings| maker(&header, &settings.page));
             Ok(BuiltReport { doc, excel_tabs: None })
         });
-        let schedule = cx.entity().downgrade();
-        let deliver = Rc::new(move |settings: PrintSettings, output: Output, cx: &mut App| {
-            let _ = schedule.update(cx, |schedule, cx| schedule.print_report(settings, output, cx));
-        });
         let name = self.report_name();
-        let file = bix_app::file_safe(&name);
-        open_print(PrintJob { name, file, wide: true, build, deliver }, window, cx);
-    }
-
-    /// Makes the open tab's report into `output`: reuses the preview's layout when ready, else
-    /// reads the header, builds and lays it out off the UI thread.
-    fn print_report(&mut self, settings: PrintSettings, output: Output, cx: &mut Context<Self>) {
-        let name = self.report_name();
-        self.status.say(t!("print.working", report = name));
-        cx.notify();
-        if matches!(&output, Output::Printer(Some(_)) | Output::Pdf(_, Some(_))) {
-            deliver_in_background(cx, |this| &mut this.status, async move { output.deliver_ready(&settings, &name).unwrap() });
-            return;
-        }
-        let Some(maker) = self.maker() else { return };
-        let read = self.read_header(cx);
-        deliver_in_background(cx, |this| &mut this.status, async move {
-            let header = read.await?;
-            deliver(&maker(&header, &settings.page), &output, &settings, &name)
-        });
+        let file = metra_app::file_safe(&name);
+        open_print(PrintJob { name, file, wide: true, build }, window, cx);
     }
 }

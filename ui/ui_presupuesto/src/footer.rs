@@ -4,10 +4,6 @@
 //! it. A new project has only CD; templates (shared by every project) are applied as copies.
 //! Amounts are computed by `budget::footer`, never stored.
 
-use bix_app::errores::rule_in_words;
-use bix_app::estilo::toolbar::tool;
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetChange, FooterLine, FooterMethod, in_words, references};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::{
     assets::IconName,
@@ -21,6 +17,10 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_app::errores::rule_in_words;
+use metra_app::estilo::toolbar::tool;
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::{BudgetChange, FooterLine, FooterMethod, in_words, references};
 use rust_i18n::t;
 
 use crate::{
@@ -28,7 +28,7 @@ use crate::{
     widgets::money,
     widgets::{ListActions, cell, colors, grid_row, header_cell, header_row, input_cell, keyed, keyed_delete_button, number_cell, pane, record_id, scroll_body, text},
 };
-use bix_app::marks::{Marks, markable};
+use metra_app::marks::{Marks, markable};
 
 const VARIABLE: f32 = 76.;
 const KIND: f32 = 132.;
@@ -222,7 +222,7 @@ impl Budget {
                     .justify_center()
                     .py_1p5()
                     // How the pie works is read on hover: the line it took is a row of the pie.
-                    .child(div().id("footer-title").font_semibold().text_sm().child(t!("footer.title")).tooltip(bix_app::tip(t!("footer.hint")))),
+                    .child(div().id("footer-title").font_semibold().text_sm().child(t!("footer.title")).tooltip(metra_app::tip(t!("footer.hint")))),
             )
             .child(
                 actions.child(
@@ -265,7 +265,7 @@ impl Budget {
         }
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(t!("footer.template_name")));
         input.update(cx, |state, cx| state.focus(window, cx));
-        let enter = bix_app::on_enter(&input, cx, Self::save_template);
+        let enter = metra_app::on_enter(&input, cx, Self::save_template);
         self.footer.template_name = Some((input, enter));
         self.footer.template_renaming = None;
         cx.notify();
@@ -341,11 +341,11 @@ impl Budget {
             cx,
         )
         .when(row.highlight, |view| view.font_semibold())
-        .when(row.highlight && !selected, |view| view.bg(bix_app::estilo::row::title_band(cx)))
+        .when(row.highlight && !selected, |view| view.bg(metra_app::estilo::row::title_band(cx)))
         .child(cell(None, cx).text_sm().child(row.name.clone()))
         .child(cell(Some(px(VARIABLE)), cx).text_sm().child(row.alias.clone()))
         .child(match line.error.as_ref().map(rule_in_words) {
-            Some(error) => cell(Some(px(FORMULA)), cx).id(record_id("footer-error", &row.id)).text_xs().text_color(theme.danger).child(error.clone()).tooltip(bix_app::tip(error)).into_any_element(),
+            Some(error) => cell(Some(px(FORMULA)), cx).id(record_id("footer-error", &row.id)).text_xs().text_color(theme.danger).child(error.clone()).tooltip(metra_app::tip(error)).into_any_element(),
             None => cell(Some(px(FORMULA)), cx).text_sm().child(formula).into_any_element(),
         })
         .child(number_cell(px(AMOUNT), money(line.amount, 2), cx))
@@ -405,7 +405,7 @@ impl Budget {
             .child(calc)
             .child(cell(Some(px(AMOUNT)), cx))
             .child(cell(Some(px(SHARE)), cx))
-            .child(cell(Some(px(BOLD)), cx).id("footer-highlight-cell").tooltip(bix_app::tip(t!("footer.highlight"))).justify_center().child(
+            .child(cell(Some(px(BOLD)), cx).id("footer-highlight-cell").tooltip(metra_app::tip(t!("footer.highlight"))).justify_center().child(
                 Checkbox::new("footer-highlight").checked(editor.footer_highlight).on_click(cx.listener(|this, checked: &bool, _, cx| {
                     if let Some(editor) = &mut this.editor {
                         editor.footer_highlight = *checked;

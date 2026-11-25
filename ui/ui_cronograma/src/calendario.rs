@@ -2,7 +2,6 @@
 //! project; the start of the works is the project's (edited in «Editar datos»). Peru's national
 //! holidays of the years the works span can be added with one button.
 
-use bix_core::cronograma::{Calendar, Date, peru_holidays};
 use gpui_kit::{
     base::StyledExt,
     component::{
@@ -13,11 +12,12 @@ use gpui_kit::{
     },
     *,
 };
+use metra_core::cronograma::{Calendar, Date, peru_holidays};
 use rust_i18n::t;
 
 use super::Schedule;
-use bix_app::errores::rule_in_words;
-use bix_app::estilo::table::record_id;
+use metra_app::errores::rule_in_words;
+use metra_app::estilo::table::record_id;
 
 #[derive(Default)]
 pub(super) struct CalendarState {
@@ -109,17 +109,17 @@ impl Schedule {
     }
 
     /// The holidays typed: dates parted by commas, semicolons or spaces.
-    fn typed_holidays(&self, cx: &App) -> Result<Vec<Date>, bix_core::comun::Rule> {
+    fn typed_holidays(&self, cx: &App) -> Result<Vec<Date>, metra_core::comun::Rule> {
         let Some(input) = &self.calendar.holidays else { return Ok(Vec::new()) };
         let text = input.read(cx).value().to_string();
         text.split([',', ';', ' ', '\n'])
             .filter(|part| !part.trim().is_empty())
-            .map(|part| Date::parse(part.trim()).ok_or_else(|| bix_core::comun::Rule::ScheduleDate(part.trim().to_owned())))
+            .map(|part| Date::parse(part.trim()).ok_or_else(|| metra_core::comun::Rule::ScheduleDate(part.trim().to_owned())))
             .collect()
     }
 
     fn save_calendar_typed(&mut self, cx: &mut Context<Self>) {
-        match self.typed_holidays(cx).and_then(|holidays| Calendar::new(self.calendar.week, holidays).map_err(bix_core::comun::Rule::from)) {
+        match self.typed_holidays(cx).and_then(|holidays| Calendar::new(self.calendar.week, holidays).map_err(metra_core::comun::Rule::from)) {
             Ok(calendar) => self.save_calendar(calendar, cx),
             Err(rule) => self.say_error(rule_in_words(&rule), cx),
         }

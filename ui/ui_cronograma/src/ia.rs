@@ -5,12 +5,6 @@
 //! nothing is saved until "Aplicar". An answer pasted from another AI lands here too, to be
 //! reviewed the same way. The conversation is remembered with the project (scope `schedule`).
 
-use bix_core::comun::RecordId;
-use bix_core::cronograma::Plan;
-use bix_core::cronograma::ScheduleStore;
-use bix_ia::cronograma::{self, Request, ScheduleProposal};
-use bix_ia::memory::{self, ChatMessage, Outcome};
-use bix_ia::profile::Mode;
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -22,13 +16,19 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::cronograma::Plan;
+use metra_core::cronograma::ScheduleStore;
+use metra_ia::cronograma::{self, Request, ScheduleProposal};
+use metra_ia::memory::{self, ChatMessage, Outcome};
+use metra_ia::profile::Mode;
 use rust_i18n::t;
 
 use super::Schedule;
-use bix_app::ia::assistant_error::{ai_in_words, notes_in_words};
-use bix_app::ia::chat::{self, selectable};
-use bix_app::ia::{assistant_badge, profiles_folder};
-use bix_app::on_tokio;
+use metra_app::ia::assistant_error::{ai_in_words, notes_in_words};
+use metra_app::ia::chat::{self, selectable};
+use metra_app::ia::{assistant_badge, profiles_folder};
+use metra_app::on_tokio;
 
 /// Where the conversation is kept (`ai_message.scope`).
 const SCOPE: &str = "schedule";
@@ -74,7 +74,7 @@ impl Schedule {
             .cursor_pointer()
             .when(self.chat.open || busy, |chip| chip.border_2().border_color(ring))
             .hover(|chip| chip.opacity(0.85))
-            .tooltip(bix_app::tip(t!("schedule.ai_tip")))
+            .tooltip(metra_app::tip(t!("schedule.ai_tip")))
             .on_click(cx.listener(|this, _, window, cx| this.toggle_chat(window, cx)))
     }
 
@@ -91,7 +91,7 @@ impl Schedule {
     }
 
     pub(super) fn ensure_chat(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.chat.input.is_some() || bix_app::ia::provider().is_none() || !self.chat.open {
+        if self.chat.input.is_some() || metra_app::ia::provider().is_none() || !self.chat.open {
             return;
         }
         let input = cx.new(|cx| TextareaState::new(window, cx).rows(3).submit_on_enter(true).placeholder(t!("schedule.ai_placeholder")));
@@ -142,7 +142,7 @@ impl Schedule {
     }
 
     fn ask(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let (Some(client), Some(input)) = (bix_app::ia::client(), self.chat.input.as_ref().map(|(input, _)| input.clone())) else { return };
+        let (Some(client), Some(input)) = (metra_app::ia::client(), self.chat.input.as_ref().map(|(input, _)| input.clone())) else { return };
         let question = input.read(cx).value().trim().to_string();
         let (Some(plan), Some(data)) = (self.plan.clone(), self.data.clone()) else { return };
         if self.chat.working() || question.is_empty() {
@@ -265,17 +265,17 @@ impl Schedule {
             )
             .child(Button::new("schedule-ai-close").ghost().xsmall().icon(IconName::Close).tooltip(t!("budget.close")).on_click(cx.listener(|this, _, window, cx| this.toggle_chat(window, cx))));
         let mut history = div().id("schedule-ai-history").flex_1().min_h_0().flex().flex_col().gap_3().p_3().overflow_y_scroll().track_scroll(&self.chat.scroll);
-        if bix_app::ia::provider().is_none() {
+        if metra_app::ia::provider().is_none() {
             history = history.child(div().text_sm().text_color(theme.muted_foreground).child(t!("ai.disabled")));
         }
         if self.chat.turns.is_empty() {
             history = history.child(div().text_sm().text_color(theme.muted_foreground).child(t!("schedule.ai_hint")));
             // The usual requests, one click each.
-            if bix_app::ia::provider().is_some() && self.chat.input.is_some() {
+            if metra_app::ia::provider().is_some() && self.chat.input.is_some() {
                 let quick = Request::ALL.into_iter().enumerate().map(|(at, request)| {
                     Button::new(("schedule-ai-quick", at)).outline().xsmall().label(super::exportar::request_label(request)).disabled(self.data.is_none()).on_click(cx.listener(
                         move |this, _, window, cx| {
-                            let profile = bix_ia::profile::AssistantProfile::load(&profiles_folder(), "cronograma");
+                            let profile = metra_ia::profile::AssistantProfile::load(&profiles_folder(), "cronograma");
                             if let (Some((input, _)), Ok(profile)) = (this.chat.input.as_ref(), &profile) {
                                 let text = request.instruction(profile).to_owned();
                                 input.update(cx, |state, cx| state.set_value(text, window, cx));

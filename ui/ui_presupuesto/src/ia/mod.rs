@@ -6,19 +6,13 @@
 
 pub(crate) mod view;
 
-use bix_app::{
+use metra_app::{
     errores::explain,
     ia::assistant_error::{ai_in_words, notes_in_words, profile_in_words},
     ia::{assistant_badge, profiles_folder},
     on_tokio,
 };
 
-use bix_core::comun::RecordId;
-use bix_core::presupuesto::format::display_code as shown;
-use bix_ia::memory;
-use bix_ia::memory::{ChatMessage, Outcome};
-use bix_ia::profile::{AssistantProfile, Mode};
-use bix_ia::{AiClient, Proposal, acu, budget, inputs, measurements, specs};
 use gpui_kit::{
     component::{
         ActiveTheme,
@@ -27,6 +21,12 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_core::comun::RecordId;
+use metra_core::presupuesto::format::display_code as shown;
+use metra_ia::memory;
+use metra_ia::memory::{ChatMessage, Outcome};
+use metra_ia::profile::{AssistantProfile, Mode};
+use metra_ia::{AiClient, Proposal, acu, budget, inputs, measurements, specs};
 use rust_i18n::t;
 
 use super::{Budget, Tab, ia::view::mode_label};
@@ -84,7 +84,7 @@ impl Scope {
 }
 
 /// Where an answer stands (`ia::chat`), for the budget's proposals.
-pub(super) type Reply = bix_app::ia::chat::Reply<Proposal>;
+pub(super) type Reply = metra_app::ia::chat::Reply<Proposal>;
 
 /// One question and its answer in the chat.
 pub(super) struct Turn {
@@ -143,7 +143,7 @@ impl Assistant {
 impl Budget {
     /// Builds the chat field once a window is at hand.
     pub(super) fn ensure_assistant(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.assistant.input.is_some() || bix_app::ia::provider().is_none() {
+        if self.assistant.input.is_some() || metra_app::ia::provider().is_none() {
             return;
         }
         let input = cx.new(|cx| TextareaState::new(window, cx).rows(3).submit_on_enter(true).placeholder(t!("budget.ai_placeholder")));
@@ -172,7 +172,7 @@ impl Budget {
     pub(super) fn assistant_button(&self, scope: Scope, cx: &mut Context<Self>) -> Stateful<Div> {
         let open = self.assistant.open == Some(scope);
         let busy = self.assistant.history.iter().any(|turn| turn.scope == scope && matches!(turn.reply, Reply::Waiting));
-        let provider = bix_app::ia::provider().map_or(t!("budget.ai_off"), std::borrow::Cow::Borrowed);
+        let provider = metra_app::ia::provider().map_or(t!("budget.ai_off"), std::borrow::Cow::Borrowed);
         let tip = format!("{} · {provider}", scope.text("title"));
         let ring = if busy { cx.theme().warning } else { cx.theme().foreground };
         assistant_badge()
@@ -180,7 +180,7 @@ impl Budget {
             .cursor_pointer()
             .when(open || busy, |chip| chip.border_2().border_color(ring))
             .hover(|chip| chip.opacity(0.85))
-            .tooltip(bix_app::tip(tip))
+            .tooltip(metra_app::tip(tip))
             .on_click(cx.listener(move |this, _, window, cx| this.open_assistant(scope, window, cx)))
     }
 
@@ -251,7 +251,7 @@ impl Budget {
         cx.notify();
     }
     pub(super) fn ask(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let (Some(client), Some(input)) = (bix_app::ia::client(), self.assistant.input.clone()) else {
+        let (Some(client), Some(input)) = (metra_app::ia::client(), self.assistant.input.clone()) else {
             return;
         };
         let question = input.read(cx).value().trim().to_string();
@@ -286,7 +286,7 @@ impl Budget {
         cx.spawn(async move |this, cx| {
             let (result, memory) = on_tokio(&runtime, async move {
                 let result = ask_part(&repository, &client, scope, item, &snapshot, &request).await;
-                let (answer, outcome) = bix_app::ia::chat::arrived(&result);
+                let (answer, outcome) = metra_app::ia::chat::arrived(&result);
                 let memory = memory::remember(&repository, scope.key(), &about, &question, &answer, outcome).await.ok();
                 (result, memory)
             })
@@ -365,23 +365,23 @@ impl Budget {
 
 /// Asks the assistant of `scope`, with the context SurrealDB gives for it.
 async fn ask_part(
-    repository: &bix_core::presupuesto::BudgetRepository,
+    repository: &metra_core::presupuesto::BudgetRepository,
     client: &AiClient,
     scope: Scope,
     item: Option<RecordId>,
-    snapshot: &bix_core::presupuesto::BudgetSnapshot,
+    snapshot: &metra_core::presupuesto::BudgetSnapshot,
     request: &str,
 ) -> Result<Proposal, String> {
     let folder = profiles_folder();
     if scope == Scope::Inputs {
-        let context = bix_ia::context::inputs_context(repository, snapshot).await.map_err(|e| explain(&e))?;
+        let context = metra_ia::context::inputs_context(repository, snapshot).await.map_err(|e| explain(&e))?;
         return inputs::propose(client, &folder, &context, request).await.map_err(|e| ai_in_words(&e));
     }
     let Some(id) = item else {
-        let context = bix_ia::context::budget_context(repository, snapshot).await.map_err(|e| explain(&e))?;
+        let context = metra_ia::context::budget_context(repository, snapshot).await.map_err(|e| explain(&e))?;
         return budget::propose(client, &folder, &context, snapshot, request).await.map_err(|e| ai_in_words(&e));
     };
-    let context = bix_ia::context::item_context(repository, snapshot, &id).await.map_err(|e| explain(&e))?;
+    let context = metra_ia::context::item_context(repository, snapshot, &id).await.map_err(|e| explain(&e))?;
     match scope {
         Scope::Acu => acu::propose(client, &folder, &context, snapshot, request).await,
         Scope::Measurements => measurements::propose(client, &folder, &context, request).await,

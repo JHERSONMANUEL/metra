@@ -13,15 +13,15 @@ use crate::conexion::hosting::{
 use gpui_kit::{Context, Window};
 
 impl Home {
-    /// Opens the form for a new server (`create`, in a folder BIX makes) or for one whose folder
-    /// already exists (its data and users come back; it asks for its Root password or BIX key).
+    /// Opens the form for a new server (`create`, in a folder Metra makes) or for one whose folder
+    /// already exists (its data and users come back; it asks for its Root password or Metra key).
     pub(crate) fn new_host(&mut self, create: bool, window: &mut Window, cx: &mut Context<Self>) {
         if self.status.busy || !self.servers_ready {
             return;
         }
         // The first port no saved server uses: several servers can run side by side.
         let port = (8000..u16::MAX).find(|port| self.servers.iter().all(|entry| entry.profile.port != *port)).unwrap_or(8000);
-        let profile = crate::comun::config::Config { url: Some(format!("ws://127.0.0.1:{port}")), username: Some("bix_admin".into()), ..Default::default() };
+        let profile = crate::comun::config::Config { url: Some(format!("ws://127.0.0.1:{port}")), username: Some("metra_admin".into()), ..Default::default() };
         self.new_host_fields(&profile, window, cx);
         // A ready password, so a new server for this PC takes no typing; the form says to change
         // it before sharing on the network. An existing folder has its own.

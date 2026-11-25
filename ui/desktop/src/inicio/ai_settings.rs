@@ -1,9 +1,9 @@
-//! Ajustes → IA: how BIX reaches Claude. The way (automatic, the user's API key, or Claude Code
+//! Ajustes → IA: how Metra reaches Claude. The way (automatic, the user's API key, or Claude Code
 //! with the user's own plan), the model, where `claude` is, and «Probar». The key is saved
 //! encrypted for this Windows user (`ia::save_key`), never in `config.json`. The core only
 //! receives the choice: finding the program and keeping the key are this app's.
 
-use bix_ui::form::{card, field, heading};
+use metra_ui::form::{card, field, heading};
 use rust_i18n::t;
 
 use super::Home;
@@ -11,7 +11,6 @@ use crate::{
     comun::config::{self, AiSettings},
     comun::on_tokio,
 };
-use bix_ia::{MODELS, Provider};
 use gpui_kit::{
     assets::IconName,
     component::{
@@ -22,6 +21,7 @@ use gpui_kit::{
     prelude::FluentBuilder,
     *,
 };
+use metra_ia::{MODELS, Provider};
 
 pub(crate) enum Check {
     Idle,
