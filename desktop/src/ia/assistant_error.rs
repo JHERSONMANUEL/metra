@@ -1,7 +1,7 @@
 //! Errors of the assistants, put in words only when shown: the core says which problem happened
 //! and with what data (`AiError`, `ProfileError`); this file says it in the user's language.
 
-use bix_core::ia::{AiError, profile::ProfileError};
+use bix_ia::{AiError, profile::ProfileError};
 
 use crate::conexion::error::rule_in_words;
 

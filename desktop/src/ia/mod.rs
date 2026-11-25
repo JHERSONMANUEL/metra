@@ -5,7 +5,7 @@
 pub mod assistant_error;
 mod claude_code;
 
-use bix_core::ia::{AiClient, Provider};
+use bix_ia::{AiClient, Provider};
 use claude_code::claude_code;
 
 use crate::conexion::{

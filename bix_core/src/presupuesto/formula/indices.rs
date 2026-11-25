@@ -17,8 +17,7 @@ use crate::comun::rule::{Field, Rule};
 use surrealdb::types::SurrealValue;
 
 use crate::presupuesto::formula::{AREAS, UnifiedIndex, index_code};
-use crate::presupuesto::reportes::sheet::{parse_number, split_line};
-use crate::presupuesto::search::fold;
+use crate::comun::texto::{fold, parse_number, split_line};
 
 /// One value read: an index in a month and area.
 #[derive(Clone, Debug, PartialEq, SurrealValue)]

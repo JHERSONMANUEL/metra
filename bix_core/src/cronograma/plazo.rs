@@ -13,6 +13,14 @@ use super::ruta_critica::{CpmGraph, Plan};
 use super::tareas::{MAX_DAYS, TaskSettings};
 use crate::presupuesto::BudgetItem;
 
+/// The longest term accepted: a hundred years of calendar days.
+pub const MAX_TERM_DAYS: u32 = 36_500;
+
+/// The calendar days from `start` to `end`, both included; none when `end` comes first.
+pub fn term_days(start: Date, end: Date) -> Option<u32> {
+    u32::try_from(end.days() - start.days() + 1).ok().filter(|days| *days > 0)
+}
+
 /// Safety cap on solver passes (in practice proportional + batch fine-tuning finishes in 1–5 passes).
 const MAX_PASSES: usize = 2_000;
 
@@ -75,27 +83,19 @@ pub fn fit_to_term(items: &[BudgetItem], settings: &FxHashMap<RecordId, TaskSett
     let mut scratch = graph.scratch();
     let mut end = graph.solve_inplace(&durations, &mut scratch);
 
-    let finish_days = |scratch_es: &[i64], scratch_ef: &[i64]| -> i32 {
-        let max_day = graph
-            .order
-            .iter()
-            .map(|&u| {
-                let u = u as usize;
-                (scratch_ef[u] - 1).max(scratch_es[u])
-            })
-            .max()
-            .unwrap_or(0)
-            .max(0) as u32;
-        let finish = calendar.nth_workday(start, max_day);
+    let finish_days = |end_days: i64, scratch_es: &[i64]| -> i32 {
+        let first = graph.order.iter().map(|&u| scratch_es[u as usize]).min().unwrap_or(0).max(0);
+        let last_day = (end_days - 1).max(first).max(0) as u32;
+        let finish = calendar.nth_workday(start, last_day);
         finish.days() - start.days() + 1
     };
 
     let Some((_, _, target_w)) = term_target(calendar, start, term) else {
-        return Fit { tasks: Vec::new(), days: finish_days(&scratch.es, &scratch.ef), reached: false };
+        return Fit { tasks: Vec::new(), days: finish_days(end, &scratch.es), reached: false };
     };
     let target = i64::from(target_w);
     if end == target {
-        return Fit { tasks: Vec::new(), days: finish_days(&scratch.es, &scratch.ef), reached: true };
+        return Fit { tasks: Vec::new(), days: finish_days(end, &scratch.es), reached: true };
     }
 
     let mut adjustable: Vec<usize> = Vec::with_capacity(graph.order.len());
@@ -115,15 +115,28 @@ pub fn fit_to_term(items: &[BudgetItem], settings: &FxHashMap<RecordId, TaskSett
         if adjustable.is_empty() {
             break;
         }
-        // Stage 1: proportional shrink with ceil (never overshoots a duration chain).
+        // Stage 1: proportional shrink with ceil (never overshoots a non-negative-lag chain).
         let ratio = (target as f64) / (end as f64);
         let mut changed = false;
+        backup.clear();
+        backup.extend_from_slice(&durations);
         for &u in &adjustable {
             let d = durations[u];
             let next = ((f64::from(d) * ratio).ceil() as u32).clamp(1, d);
             if next < d {
                 durations[u] = next;
                 changed = true;
+            }
+        }
+        if changed {
+            let next_end = graph.solve_inplace(&durations, &mut scratch);
+            if next_end < target {
+                // Negative lags caused an overshoot; revert and fall through to Stage 2.
+                durations.copy_from_slice(&backup);
+                end = graph.solve_inplace(&durations, &mut scratch);
+                changed = false;
+            } else {
+                end = next_end;
             }
         }
         if !changed {
@@ -135,8 +148,8 @@ pub fn fit_to_term(items: &[BudgetItem], settings: &FxHashMap<RecordId, TaskSett
             for &u in &adjustable[..m] {
                 durations[u] -= 1;
             }
+            end = graph.solve_inplace(&durations, &mut scratch);
         }
-        end = graph.solve_inplace(&durations, &mut scratch);
     }
 
     // 2. Extend when under target (or if negative lags caused a slight undershoot above).
@@ -200,7 +213,7 @@ pub fn fit_to_term(items: &[BudgetItem], settings: &FxHashMap<RecordId, TaskSett
             tasks.push((item.id.clone(), next));
         }
     }
-    Fit { tasks, days: finish_days(&scratch.es, &scratch.ef), reached: end == target }
+    Fit { tasks, days: finish_days(end, &scratch.es), reached: end == target }
 }
 
 #[cfg(test)]
@@ -359,5 +372,23 @@ mod tests {
         let single = [item("01", 100., 10.)];
         let fit = fit_to_term(&single, &FxHashMap::default(), &holiday_cal, d("2026-01-05"), 5);
         assert!(fit.reached && fit.days == 4, "Friday holiday -> ends Thursday (4 calendar days): {fit:?}");
+
+        // Negative lag compression: A (20) -FC-10-> B (20) = 30 days -> 25 exact without overshooting.
+        let (n1, n2) = (item("01", 200., 10.), item("02", 200., 10.));
+        let mut neg = FxHashMap::default();
+        neg.insert(n2.id.clone(), TaskSettings { links: vec![Link { from: n1.id.clone(), kind: LinkKind::FinishStart, lag: -10 }], ..Default::default() });
+        let fit = fit_to_term(&[n1.clone(), n2.clone()], &neg, &calendar, d("2026-01-01"), 25);
+        assert!(fit.reached && fit.days == 25, "negative lag compression should hit 25 exact: {fit:?}");
+        let neg_plan = schedule(&[n1, n2], &apply(&neg, &fit), &calendar, d("2026-01-01"));
+        assert!(matches_term(&calendar, d("2026-01-01"), 25, &neg_plan));
+
+        // Trailing 0-day milestone stays consistent between fit_to_term and matches_term.
+        let (work, milestone) = (item("01", 200., 10.), item("02", 0., 0.));
+        let mut ms = FxHashMap::default();
+        ms.insert(milestone.id.clone(), TaskSettings { days: Some(0), links: vec![Link { from: work.id.clone(), kind: LinkKind::FinishStart, lag: 0 }], ..Default::default() });
+        let fit = fit_to_term(&[work.clone(), milestone.clone()], &ms, &calendar, d("2026-01-01"), 10);
+        assert!(fit.reached && fit.days == 10, "trailing milestone must match 10-day term: {fit:?}");
+        let ms_plan = schedule(&[work, milestone], &apply(&ms, &fit), &calendar, d("2026-01-01"));
+        assert!(matches_term(&calendar, d("2026-01-01"), 10, &ms_plan));
     }
 }

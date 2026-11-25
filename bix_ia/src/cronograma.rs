@@ -11,14 +11,14 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use crate::comun::RecordId;
+use bix_core::comun::RecordId;
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::{Value, json};
 
-use super::{AiClient, AiError, PreviewLine, Tone, profile::AssistantProfile, text};
-use crate::cronograma::{Date, MAX_CREWS, MAX_DAYS, MIN_RATE, Plan, ScheduleData, TaskSettings, check_cycle, crews_at_work, needed_crews, parse_links, span, write_links};
-use crate::presupuesto::format::display_code;
-use crate::presupuesto::{IndexedSnapshot, InputType};
+use crate::{AiClient, AiError, PreviewLine, Tone, profile::AssistantProfile, text};
+use bix_core::cronograma::{Date, MAX_CREWS, MAX_DAYS, MIN_RATE, Plan, ScheduleData, TaskSettings, check_cycle, crews_at_work, needed_crews, parse_links, span, write_links};
+use bix_core::presupuesto::format::display_code;
+use bix_core::presupuesto::{IndexedSnapshot, InputType};
 
 /// The profile id of this assistant (`cronograma.yaml`).
 pub const PROFILE: &str = "cronograma";
@@ -291,7 +291,7 @@ pub fn parse(answer: &Value, snapshot: &IndexedSnapshot, data: &ScheduleData, pl
     let first = data.start.map_or(plan.start.days(), |start| start.days().min(plan.start.days()));
     let reach = |date: Date| (first..=plan.finish.days() + span.max(30)).contains(&date.days());
     for action in actions {
-        let Some(id) = action["code"].as_str().and_then(crate::presupuesto::normalize_code).and_then(|code| resolve(&code)) else {
+        let Some(id) = action["code"].as_str().and_then(bix_core::presupuesto::normalize_code).and_then(|code| resolve(&code)) else {
             proposal.dropped += 1;
             continue;
         };
@@ -394,8 +394,8 @@ Instrucción del usuario:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::cronograma::{Calendar, Date, schedule};
-    use crate::presupuesto::{Amount, BudgetItem, BudgetSnapshot, Sheet};
+    use bix_core::cronograma::{Calendar, Date, schedule};
+    use bix_core::presupuesto::{Amount, BudgetItem, BudgetSnapshot, Sheet};
     use std::sync::Arc;
 
     fn item(code: &str, kind: &str) -> BudgetItem {
@@ -433,7 +433,7 @@ mod tests {
         let text = data_text("Casa", &snapshot, &data, &plan);
         assert!(text.contains("1.1 [P] Fila 01.01 | m3 | 100 | 10 | sin cuadrilla | 10 | por rendimiento | 1 | -"), "{text}");
         assert!(text.contains("Plazo del proyecto: sin plazo") && text.contains("obreros sin límite"), "{text}");
-        let limited = ScheduleData { term: Some(10), limits: crate::cronograma::Limits { workers: Some(12.), ..Default::default() }, ..data.clone() };
+        let limited = ScheduleData { term: Some(10), limits: bix_core::cronograma::Limits { workers: Some(12.), ..Default::default() }, ..data.clone() };
         let text_limited = data_text("Casa", &snapshot, &limited, &plan);
         assert!(text_limited.contains("10 días calendario, hasta el 14/01/2026") && text_limited.contains("se pasa por") && text_limited.contains("obreros 12"), "{text_limited}");
         let profile = AssistantProfile::parse(AssistantProfile::builtin_text("cronograma").unwrap()).unwrap();

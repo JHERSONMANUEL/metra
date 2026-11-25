@@ -8,7 +8,7 @@
 use crate::comun::RecordId;
 use rustc_hash::FxHashMap;
 use surrealdb::{Surreal, engine::any::Any};
-use surrealdb_types::SurrealValue;
+use surrealdb::types::SurrealValue;
 
 use super::CatalogList;
 use crate::comun::{

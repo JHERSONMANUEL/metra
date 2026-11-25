@@ -1,17 +1,17 @@
 //! The context of one partida as the assistants read it, in the parts and order their
 //! profile lists. Shared by the measurements, ACU and specifications assistants.
 
-use crate::presupuesto::Amount;
+use bix_core::presupuesto::Amount;
 use std::fmt::Write as _;
 
-use super::profile::{AssistantProfile, ContextPart};
-use crate::presupuesto::{
-    Measurement,
-    context::{AcuLine, ItemContext, record_text},
+use crate::profile::{AssistantProfile, ContextPart};
+use bix_core::presupuesto::{
+    Measurement
 };
+use crate::context::{AcuLine, ItemContext, record_text};
 
 /// Measurement rows numbered from 1: the number an assistant uses to fix or remove one.
-pub(super) fn measurement_rows(rows: &[Measurement]) -> String {
+pub(crate) fn measurement_rows(rows: &[Measurement]) -> String {
     let dim = |value: Option<&Amount>| value.map(|v| v.get()).map_or("-".to_string(), |v| v.to_string());
     rows.iter()
         .enumerate()
@@ -33,7 +33,7 @@ pub(super) fn measurement_rows(rows: &[Measurement]) -> String {
 }
 
 /// ACU lines numbered from 1, with cuadrilla or quantity as the row uses.
-pub(super) fn acu_rows(lines: &[AcuLine]) -> String {
+pub(crate) fn acu_rows(lines: &[AcuLine]) -> String {
     lines
         .iter()
         .enumerate()
@@ -47,7 +47,7 @@ pub(super) fn acu_rows(lines: &[AcuLine]) -> String {
 }
 
 /// The parts of `context` the profile reads, then the user's instruction.
-pub(super) fn prompt(profile: &AssistantProfile, context: &ItemContext, instruction: &str) -> String {
+pub(crate) fn prompt(profile: &AssistantProfile, context: &ItemContext, instruction: &str) -> String {
     let mut parts = Vec::new();
     for part in &profile.context {
         let text = match part {

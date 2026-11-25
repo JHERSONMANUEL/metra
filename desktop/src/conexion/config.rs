@@ -56,7 +56,7 @@ pub struct LastProject {
 #[derive(Clone, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct AiSettings {
-    pub provider: bix_core::ia::Provider,
+    pub provider: bix_ia::Provider,
     /// None: BIX's own (`DEFAULT_MODEL`).
     pub model: Option<String>,
     /// Where `claude` is, when BIX does not find it on its own.

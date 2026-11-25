@@ -2,13 +2,11 @@
 //! the `ai_message` table, read through its `(project, scope, created)` index. A request takes
 //! the last turns as context, and the chat is still there after closing BIX.
 
-use crate::comun::RecordId;
-use crate::comun::Rule;
 use std::fmt::Write as _;
-use surrealdb::types::SurrealValue;
 
-use crate::comun::DbError;
-use crate::presupuesto::BudgetRepository;
+use bix_core::comun::{DbError, RecordId, Rule};
+use bix_core::presupuesto::BudgetRepository;
+use surrealdb::types::SurrealValue;
 
 /// How many earlier turns a request remembers, and how many the chat window shows.
 pub const REMEMBERED: usize = 6;
@@ -89,61 +87,61 @@ pub fn with_history(history: &[ChatMessage], question: &str) -> String {
     text
 }
 
-impl BudgetRepository {
-    /// The last turns of one conversation, oldest first.
-    pub async fn ai_history(&self, scope: &str) -> Result<Vec<ChatMessage>, DbError> {
-        let mut stored: Vec<StoredMessage> = self
-            .connection
-            .query(
-                "SELECT id, about, question, answer, outcome, created FROM ai_message
-                 WHERE project = $project AND scope = $scope
-                 ORDER BY created DESC LIMIT $limit;",
-            )
-            .bind(("project", self.project.clone()))
-            .bind(("scope", scope.to_owned()))
-            .bind(("limit", SHOWN as i64))
-            .await?
-            .check()?
-            .take(0)?;
-        stored.reverse();
-        Ok(stored.into_iter().map(|m| ChatMessage { id: m.id, about: m.about, question: m.question, answer: m.answer, outcome: Outcome::parse(&m.outcome) }).collect())
-    }
+/// The last turns of one conversation, oldest first.
+pub async fn history(repo: &BudgetRepository, scope: &str) -> Result<Vec<ChatMessage>, DbError> {
+    let mut stored: Vec<StoredMessage> = repo
+        .connection()
+        .query(
+            "SELECT id, about, question, answer, outcome, created FROM ai_message
+             WHERE project = $project AND scope = $scope
+             ORDER BY created DESC LIMIT $limit;",
+        )
+        .bind(("project", repo.project_id().clone()))
+        .bind(("scope", scope.to_owned()))
+        .bind(("limit", SHOWN as i64))
+        .await?
+        .check()?
+        .take(0)?;
+    stored.reverse();
+    Ok(stored.into_iter().map(|m| ChatMessage { id: m.id, about: m.about, question: m.question, answer: m.answer, outcome: Outcome::parse(&m.outcome) }).collect())
+}
 
-    pub async fn remember(&self, scope: &str, about: &str, question: &str, answer: &str, outcome: Outcome) -> Result<RecordId, DbError> {
-        let id: Option<RecordId> = self
-            .connection
-            .query(
-                "RETURN (CREATE ONLY ai_message SET project = $project, scope = $scope, about = $about,
-                 question = $question, answer = $answer, outcome = $outcome).id;",
-            )
-            .bind(("project", self.project.clone()))
-            .bind(("scope", scope.to_owned()))
-            .bind(("about", about.to_owned()))
-            .bind(("question", question.to_owned()))
-            .bind(("answer", answer.to_owned()))
-            .bind(("outcome", outcome.as_str()))
-            .await?
-            .check()?
-            .take(0)?;
-        id.ok_or(Rule::MessageNotSaved.into())
-    }
+/// Stores a turn; its id marks how it ends later (`set_outcome`).
+pub async fn remember(repo: &BudgetRepository, scope: &str, about: &str, question: &str, answer: &str, outcome: Outcome) -> Result<RecordId, DbError> {
+    let id: Option<RecordId> = repo
+        .connection()
+        .query(
+            "RETURN (CREATE ONLY ai_message SET project = $project, scope = $scope, about = $about,
+             question = $question, answer = $answer, outcome = $outcome).id;",
+        )
+        .bind(("project", repo.project_id().clone()))
+        .bind(("scope", scope.to_owned()))
+        .bind(("about", about.to_owned()))
+        .bind(("question", question.to_owned()))
+        .bind(("answer", answer.to_owned()))
+        .bind(("outcome", outcome.as_str()))
+        .await?
+        .check()?
+        .take(0)?;
+    id.ok_or(Rule::MessageNotSaved.into())
+}
 
-    pub async fn set_outcome(&self, id: RecordId, outcome: Outcome) -> Result<(), DbError> {
-        self.connection
-            .query("UPDATE $id SET outcome = $outcome WHERE project = $project;")
-            .bind(("id", id))
-            .bind(("outcome", outcome.as_str()))
-            .bind(("project", self.project.clone()))
-            .await?
-            .check()?;
-        Ok(())
-    }
+/// How a stored turn ended.
+pub async fn set_outcome(repo: &BudgetRepository, id: RecordId, outcome: Outcome) -> Result<(), DbError> {
+    repo.connection()
+        .query("UPDATE $id SET outcome = $outcome WHERE project = $project;")
+        .bind(("id", id))
+        .bind(("outcome", outcome.as_str()))
+        .bind(("project", repo.project_id().clone()))
+        .await?
+        .check()?;
+    Ok(())
+}
 
-    /// Empties one conversation.
-    pub async fn forget(&self, scope: &str) -> Result<(), DbError> {
-        self.connection.query("DELETE ai_message WHERE project = $project AND scope = $scope;").bind(("project", self.project.clone())).bind(("scope", scope.to_owned())).await?.check()?;
-        Ok(())
-    }
+/// Empties one conversation.
+pub async fn forget(repo: &BudgetRepository, scope: &str) -> Result<(), DbError> {
+    repo.connection().query("DELETE ai_message WHERE project = $project AND scope = $scope;").bind(("project", repo.project_id().clone())).bind(("scope", scope.to_owned())).await?.check()?;
+    Ok(())
 }
 
 #[cfg(test)]

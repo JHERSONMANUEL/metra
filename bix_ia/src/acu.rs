@@ -1,21 +1,21 @@
 //! The ACU of one partida: the assistant proposes inputs to add (reusing this project's
 //! inputs and prices by name), quantities or crews to fix, rows to remove, and the yield.
 
-use crate::comun::rule::Rule;
+use bix_core::comun::rule::Rule;
 use std::path::Path;
 
-use crate::comun::RecordId;
+use bix_core::comun::RecordId;
 use serde_json::{Value, json};
 
-use super::{
+use crate::{
     AiClient, AiError, PreviewLine, Proposal, Tone, item,
     profile::{AssistantProfile, Operation},
     text,
 };
-use crate::presupuesto::{
-    AcuRow, BudgetChange, BudgetSnapshot, ProjectInput,
-    context::{ItemContext, type_key, uses_crew},
+use bix_core::presupuesto::{
+    AcuRow, BudgetChange, BudgetSnapshot, ProjectInput
 };
+use crate::context::{ItemContext, type_key, uses_crew};
 
 /// The profile id of this assistant (`acu.yaml`).
 pub const PROFILE: &str = "acu";

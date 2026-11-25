@@ -1,9 +1,9 @@
 //! A project as a `.bix` file: the session's export (any reader) and import (a writer, as a new
-//! project). The file's format is the `bix_backup` crate; writing it, `presupuesto::reportes::transfer`.
+//! project). The file's format is the `bix_backup` crate; writing it, `transferencia`.
 
 use super::Session;
 use crate::conexion::{ConnectionError, Refusal};
-use crate::presupuesto::reportes::transfer::{decode, encode, import_project};
+use crate::transferencia::{decode, encode, import_project};
 
 impl Session {
     /// The project `name` as the bytes of a `.bix` file: its data, budget, gastos generales, pie

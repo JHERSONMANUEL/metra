@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use bix_core::ia::{ClaudeCode, ClaudeCodeCall, ClaudeCodeOutput, claude_code_drops};
+use bix_ia::{ClaudeCode, ClaudeCodeCall, ClaudeCodeOutput, claude_code_drops};
 
 /// Claude Code at `path` (Settings → IA) or, without one, where it is installed.
 pub(crate) fn claude_code(path: Option<PathBuf>) -> Option<ClaudeCode> {

@@ -7,15 +7,15 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::{
+use crate::{
     AiClient, AiError, PreviewLine, Proposal, Tone,
     profile::{AssistantProfile, ContextPart, Operation},
     text,
 };
-use crate::presupuesto::{
-    BudgetChange,
-    context::{InputsContext, record_text},
+use bix_core::presupuesto::{
+    BudgetChange
 };
+use crate::context::{InputsContext, record_text};
 
 /// The profile id of this assistant (`insumos.yaml`).
 pub const PROFILE: &str = "insumos";

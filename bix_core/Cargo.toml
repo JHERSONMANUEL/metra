@@ -19,9 +19,7 @@ surrealdb-types.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "net", "sync", "time", "macros"] }
 thiserror.workspace = true
 serde.workspace = true
-reqwest = { workspace = true, features = ["json", "rustls"] }
 serde_json.workspace = true
-serde_norway.workspace = true
 calamine.workspace = true
 rustc-hash.workspace = true
 # Indexes of the snapshot that keep row positions and compare with the row's own id, so
@@ -30,7 +28,7 @@ hashbrown = { workspace = true, features = ["inline-more"] }
 # Reports (`presupuesto/reportes/`) are `bix_reports` documents, and data tables its sheets; the core
 # never prints.
 bix_reports = { path = "../bix_reports" }
-# The `.bix` project file's format; export and import (`presupuesto/reportes/transfer/`) stay here.
+# The `.bix` project file's format; export and import (`transferencia/`) stay here.
 bix_backup = { path = "../bix_backup" }
 # Rounding, dates and the cost of a row (`presupuesto/format.rs`, `costs.rs`, `cronograma/calendario.rs`):
 # the same rules BIX Conversiones uses.

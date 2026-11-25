@@ -3,15 +3,16 @@
 
 use std::path::Path;
 
-use crate::presupuesto::Amount;
+use bix_core::presupuesto::Amount;
 use serde_json::{Value, json};
 
-use super::{
+use crate::{
     AiClient, AiError, PreviewLine, Proposal, Tone, item,
     profile::{AssistantProfile, Operation},
     text,
 };
-use crate::presupuesto::{BudgetChange, Measurement, context::ItemContext, rows_total};
+use bix_core::presupuesto::{BudgetChange, Measurement, rows_total};
+use crate::context::ItemContext;
 
 /// The profile id of this assistant (`metrados.yaml`).
 pub const PROFILE: &str = "metrados";
@@ -110,7 +111,7 @@ pub fn parse(profile: &AssistantProfile, answer: &Value, current: &[Measurement]
 }
 
 fn dims(row: &Measurement) -> String {
-    let dim = |v: Option<&Amount>| v.map_or("—".to_string(), |v| crate::presupuesto::format::dimension(v.get()));
+    let dim = |v: Option<&Amount>| v.map_or("—".to_string(), |v| bix_core::presupuesto::format::dimension(v.get()));
     format!("{:.2} × {:.2} × {} × {} × {}", row.times.get(), row.count.get(), dim(row.length.as_ref()), dim(row.width.as_ref()), dim(row.height.as_ref()))
 }
 
@@ -146,7 +147,7 @@ pub async fn propose(client: &AiClient, folder: &Path, context: &ItemContext, in
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ia::tests::item_context;
+    use crate::tests::item_context;
 
     fn profile() -> AssistantProfile {
         AssistantProfile::parse(AssistantProfile::builtin_text(PROFILE).unwrap()).unwrap()
@@ -198,7 +199,7 @@ mod tests {
         ] {
             assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
         }
-        profile.context = vec![crate::ia::profile::ContextPart::Item];
+        profile.context = vec![crate::profile::ContextPart::Item];
         let text = item::prompt(&profile, &context, "medir");
         assert!(!text.contains("Colegio") && !text.contains("Mortero") && text.contains("Partida 2.1.1"));
     }

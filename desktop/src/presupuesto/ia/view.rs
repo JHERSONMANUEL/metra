@@ -2,9 +2,9 @@
 //! answer's proposal, composer), dragged by its title bar. Its state and requests live in
 //! `assistant.rs`.
 
-use bix_core::ia::profile::Mode;
-use bix_core::ia::{Proposal, Tone};
-use bix_core::presupuesto::memory::Outcome;
+use bix_ia::profile::Mode;
+use bix_ia::{Proposal, Tone};
+use bix_ia::memory::Outcome;
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,

@@ -6,5 +6,6 @@ mod project;
 mod store;
 
 pub use catalogs::{CATALOG_PAGE, CatalogChange, CatalogEntry, CatalogList, SIMILAR_GROUPS, Usage, change_catalog, clean_catalogs, list_catalog, similar_catalog};
-pub use project::{MAX_PROJECT_NAME_CHARS, MAX_TERM_DAYS, Project, TermUnit, term_days};
+pub use crate::cronograma::{MAX_TERM_DAYS, term_days};
+pub use project::{MAX_PROJECT_NAME_CHARS, Project, TermUnit};
 pub use store::{create_project, delete_project, get_project, list_projects_page, update_project_named};

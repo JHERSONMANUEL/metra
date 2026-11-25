@@ -13,6 +13,8 @@ path = "src/main.rs"
 
 [dependencies]
 bix_core = { path = "../bix_core" }
+# The assistants (`ia/`, the AI panels of the budget and the schedule).
+bix_ia = { path = "../bix_ia" }
 # The pipe to BIX Conversiones (`menu_proyecto/plugin.rs`): its frames only, no file format work.
 bix_plugin = { path = "../bix_plugin" }
 bix_reports = { path = "../bix_reports", features = ["printer"] }
@@ -27,7 +29,7 @@ rust-i18n.workspace = true
 # with `log`; both land in the same file.
 tracing.workspace = true
 log.workspace = true
-# Updates (`inicio/update.rs`): the same reqwest as bix_core's assistants, and the hash
+# Updates (`inicio/update.rs`): the same reqwest as bix_ia's assistants, and the hash
 # that proves a download is the program the channel announced.
 reqwest = { workspace = true, features = ["rustls"] }
 sha2.workspace = true

@@ -13,7 +13,7 @@ use crate::{
     comun::on_tokio,
     conexion::config::{self, AiSettings},
 };
-use bix_core::ia::{MODELS, Provider};
+use bix_ia::{MODELS, Provider};
 use gpui_kit::{
     assets::IconName,
     component::{

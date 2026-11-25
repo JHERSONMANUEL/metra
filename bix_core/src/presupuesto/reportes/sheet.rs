@@ -9,6 +9,7 @@ use crate::comun::{
     Words,
     rule::{Field, Rule},
 };
+use crate::comun::texto::{parse_number, split_line};
 use bix_reports::excel::{Sheet, Value};
 use rustc_hash::FxHashSet;
 
@@ -281,54 +282,6 @@ pub fn plan_input_import(rows: Vec<InputSheetRow>, snapshot: &BudgetSnapshot) ->
     }
     Ok(plan)
 }
-/// Splits one line, honoring quotes; `"` inside a quoted field is written `""`.
-pub(in crate::presupuesto) fn split_line(line: &str, delimiter: char) -> Vec<String> {
-    let mut fields = Vec::new();
-    let mut field = String::new();
-    let mut quoted = false;
-    let mut chars = line.chars().peekable();
-    while let Some(c) = chars.next() {
-        match c {
-            '"' if quoted && chars.peek() == Some(&'"') => {
-                field.push('"');
-                chars.next();
-            }
-            '"' => quoted = !quoted,
-            c if c == delimiter && !quoted => fields.push(std::mem::take(&mut field)),
-            c => field.push(c),
-        }
-    }
-    fields.push(field);
-    // The apostrophe `to_csv` puts before a text Excel would run as a formula is not data.
-    fields
-        .into_iter()
-        .map(|f| {
-            let f = f.trim();
-            match f.strip_prefix('\'') {
-                Some(rest) if rest.starts_with(['=', '@', '+', '-', '\t', '\r']) => rest.to_owned(),
-                _ => f.to_owned(),
-            }
-        })
-        .collect()
-}
-
-/// `1,234.50`, `1234,5` or `64`. The last separator is the decimal one, unless a comma
-/// is the only one in a file separated by commas (then it groups thousands).
-pub(in crate::presupuesto) fn parse_number(text: &str, delimiter: char) -> Option<f64> {
-    let text: String = text.chars().filter(|c| !c.is_whitespace()).collect();
-    if text.is_empty() {
-        return None;
-    }
-    let normalized = match (text.rfind(','), text.rfind('.')) {
-        (Some(comma), Some(dot)) if comma > dot => text.replace('.', "").replace(',', "."),
-        (Some(_), Some(_)) => text.replace(',', ""),
-        (Some(_), None) if delimiter == ',' => text.replace(',', ""),
-        (Some(_), None) => text.replace(',', "."),
-        _ => text,
-    };
-    normalized.parse::<f64>().ok().filter(|n| n.is_finite() && *n >= 0.)
-}
-
 /// Moves a sheet after `last`, the highest first-level number in use: with `last` = 3 the
 /// file's 1 becomes 4 and 1.2 becomes 4.2.
 pub fn shift_first_level(rows: Vec<SheetRow>, last: usize) -> Result<Vec<SheetRow>, Rule> {

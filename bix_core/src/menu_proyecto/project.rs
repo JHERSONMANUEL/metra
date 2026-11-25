@@ -1,5 +1,5 @@
 use crate::comun::DomainError;
-use crate::cronograma::{Calendar, DEFAULT_WEEK, Date, peru_holidays};
+use crate::cronograma::{Calendar, DEFAULT_WEEK, Date, MAX_TERM_DAYS, peru_holidays, term_days};
 
 pub const MAX_PROJECT_NAME_CHARS: usize = 500;
 
@@ -17,9 +17,6 @@ pub struct Project {
     /// Plazo de ejecución in calendar days.
     pub term_days: Option<u32>,
 }
-
-/// The longest term accepted: a hundred years of calendar days.
-pub const MAX_TERM_DAYS: u32 = 36_500;
 
 /// How a plazo de ejecución is counted in the project's form. Only the calendar days and the
 /// end date are saved: the unit just says how to reach them.
@@ -64,11 +61,6 @@ impl TermUnit {
         };
         (term_days(start, end)? <= MAX_TERM_DAYS).then_some(end)
     }
-}
-
-/// The calendar days from `start` to `end`, both included; none when `end` comes first.
-pub fn term_days(start: Date, end: Date) -> Option<u32> {
-    u32::try_from(end.days() - start.days() + 1).ok().filter(|days| *days > 0)
 }
 
 impl Project {

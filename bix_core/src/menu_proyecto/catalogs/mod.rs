@@ -7,10 +7,10 @@
 use crate::comun::RecordId;
 use rustc_hash::{FxHashMap, FxHashSet};
 use surrealdb::{Surreal, engine::any::Any};
-use surrealdb_types::SurrealValue;
+use surrealdb::types::SurrealValue;
 
 use crate::comun::{DbError, error::checked};
-use crate::presupuesto::search::fold;
+use crate::comun::texto::fold;
 
 mod change;
 mod replace;

@@ -2,6 +2,7 @@
 members = [
   "bix_calc",
   "bix_core",
+  "bix_ia",
   "bix_backup",
   "bix_plugin",
   "bix_reports",

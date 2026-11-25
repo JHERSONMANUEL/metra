@@ -357,7 +357,7 @@ mod tests {
 
     #[test]
     fn the_builtin_assistant_reads_and_a_user_copy_overrides_it() {
-        let folder = crate::comun::test_path("ai_profiles");
+        let folder = bix_core::comun::test_path("ai_profiles");
         let profile = AssistantProfile::load(&folder, "metrados").unwrap();
         assert!(profile.allows(Operation::Delete) && profile.reads(ContextPart::Similar));
         assert!(profile.system_prompt().contains("- delete: Quitar"));

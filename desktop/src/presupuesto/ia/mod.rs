@@ -14,11 +14,11 @@ use crate::{
 };
 
 use bix_core::comun::RecordId;
-use bix_core::ia::profile::{AssistantProfile, Mode};
-use bix_core::ia::{AiClient, Proposal, acu, budget, inputs, measurements, specs};
-use bix_core::presupuesto::context::shown;
-use bix_core::presupuesto::memory;
-use bix_core::presupuesto::memory::{ChatMessage, Outcome};
+use bix_ia::profile::{AssistantProfile, Mode};
+use bix_ia::{AiClient, Proposal, acu, budget, inputs, measurements, specs};
+use bix_core::presupuesto::format::display_code as shown;
+use bix_ia::memory;
+use bix_ia::memory::{ChatMessage, Outcome};
 use gpui_kit::{
     component::{
         ActiveTheme,
@@ -230,7 +230,7 @@ impl Budget {
         let repository = self.repository.clone();
         let runtime = self.runtime.clone();
         runtime.spawn(async move {
-            let _ = repository.set_outcome(id, outcome).await;
+            let _ = memory::set_outcome(&repository, id, outcome).await;
         });
     }
 
@@ -243,7 +243,7 @@ impl Budget {
         let repository = self.repository.clone();
         let runtime = self.runtime.clone();
         cx.spawn(async move |this, cx| {
-            let stored = on_tokio(&runtime, async move { repository.ai_history(scope.key()).await }).await;
+            let stored = on_tokio(&runtime, async move { memory::history(&repository, scope.key()).await }).await;
             let Ok(stored) = stored else {
                 // Not marked as read: the next time the section is opened it is tried again.
                 let _ = this.update(cx, |state, _| state.assistant.loaded.retain(|known| *known != scope));
@@ -271,7 +271,7 @@ impl Budget {
         let repository = self.repository.clone();
         let runtime = self.runtime.clone();
         runtime.spawn(async move {
-            let _ = repository.forget(scope.key()).await;
+            let _ = memory::forget(&repository, scope.key()).await;
         });
         cx.notify();
     }
@@ -316,7 +316,7 @@ impl Budget {
                     Ok(proposal) => (proposal.summary(), Outcome::Proposed),
                     Err(error) => (error.clone(), Outcome::Failed),
                 };
-                let memory = repository.remember(scope.key(), &about, &question, &answer, outcome).await.ok();
+                let memory = memory::remember(&repository, scope.key(), &about, &question, &answer, outcome).await.ok();
                 (result, memory)
             })
             .await;
@@ -403,14 +403,14 @@ async fn ask_part(
 ) -> Result<Proposal, String> {
     let folder = profiles_folder();
     if scope == Scope::Inputs {
-        let context = repository.inputs_context(snapshot).await.map_err(|e| explain(&e))?;
+        let context = bix_ia::context::inputs_context(repository, snapshot).await.map_err(|e| explain(&e))?;
         return inputs::propose(client, &folder, &context, request).await.map_err(|e| ai_in_words(&e));
     }
     let Some(id) = item else {
-        let context = repository.budget_context(snapshot).await.map_err(|e| explain(&e))?;
+        let context = bix_ia::context::budget_context(repository, snapshot).await.map_err(|e| explain(&e))?;
         return budget::propose(client, &folder, &context, snapshot, request).await.map_err(|e| ai_in_words(&e));
     };
-    let context = repository.item_context(snapshot, &id).await.map_err(|e| explain(&e))?;
+    let context = bix_ia::context::item_context(repository, snapshot, &id).await.map_err(|e| explain(&e))?;
     match scope {
         Scope::Acu => acu::propose(client, &folder, &context, snapshot, request).await,
         Scope::Measurements => measurements::propose(client, &folder, &context, request).await,

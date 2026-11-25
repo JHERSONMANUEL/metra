@@ -4,7 +4,6 @@
 //! row per partida with something set. Each write reads the data back in the same request.
 
 use crate::comun::RecordId;
-use rustc_hash::FxHashMap;
 use surrealdb::types::SurrealValue;
 
 use super::calendario::{Calendar, DEFAULT_WEEK, Date};
@@ -13,7 +12,8 @@ use super::recursos::{Limits, ResourceLimit};
 use super::tareas::TaskSettings;
 use crate::comun::rule::{Rule, Thing};
 use crate::comun::{DbError, DomainError, error::checked};
-use crate::menu_proyecto::{MAX_TERM_DAYS, term_days};
+use super::modelo::ScheduleData;
+use super::plazo::{MAX_TERM_DAYS, term_days};
 use crate::presupuesto::{Amount, BudgetRepository};
 
 /// The schedule's data of `$project`: 2 statements.
@@ -21,25 +21,6 @@ const READ: &str =
     "SELECT start_date, end_date, term_days, schedule_week, schedule_holidays, schedule_workers, schedule_machines, schedule_crews, schedule_least, schedule_resources FROM ONLY $project;
 SELECT item, days, crews, links, start, progress FROM project_task WHERE project = $project;";
 const READ_STATEMENTS: usize = 2;
-
-/// What the schedule stores for a project.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct ScheduleData {
-    /// The start of the works, from the project's data; none: not set yet.
-    pub start: Option<Date>,
-    /// The end of the works, from the project's data; none: not set yet.
-    pub end: Option<Date>,
-    /// The project's plazo de ejecución in calendar days (its `term_days`, or from its start to
-    /// its end); none: not set.
-    pub term: Option<u32>,
-    pub calendar: Calendar,
-    /// The daily limits of the works.
-    pub limits: Limits,
-    /// The limits of single labor or equipment inputs.
-    pub resource_limits: Vec<ResourceLimit>,
-    /// What was set for each partida, by its id.
-    pub tasks: FxHashMap<RecordId, TaskSettings>,
-}
 
 #[derive(SurrealValue)]
 struct StoredProject {

@@ -3,22 +3,27 @@
 //! its request from what SurrealDB knows, checks the answer and turns it into a `Proposal`:
 //! a preview and the `BudgetChange`s that apply it. Nothing is written until the user applies it.
 //!
+//! What they read of the project (`context`) and their conversations (`memory`) come from
+//! SurrealDB through `bix_core`'s `BudgetRepository`; the core knows nothing of assistants.
+//!
 //! The model is reached over the Claude Messages API with raw HTTP (Rust has no official
 //! SDK). The key comes from `ANTHROPIC_API_KEY` in the environment and is never stored.
 
 pub mod acu;
 pub mod budget;
+pub mod context;
 pub mod cronograma;
 pub mod inputs;
 mod item;
 pub mod measurements;
+pub mod memory;
 pub mod profile;
 pub mod specs;
 
 use serde_json::{Value, json};
 use thiserror::Error;
 
-use crate::{comun::rule::Rule, presupuesto::BudgetChange};
+use bix_core::{comun::rule::Rule, presupuesto::BudgetChange};
 use profile::{AssistantProfile, ProfileError};
 
 /// How a preview line reads: something added, changed or removed.
@@ -233,7 +238,7 @@ impl AiClient {
                 if let Some(model) = &self.model {
                     args.extend(["--model".to_owned(), model.clone()]);
                 }
-                let call = ClaudeCodeCall { args, system: "Responde solo: ok".to_owned(), prompt: "ok".to_owned(), name: format!("check-{}", crate::comun::Uuid::new_v4()), limit: CHECK_LIMIT };
+                let call = ClaudeCodeCall { args, system: "Responde solo: ok".to_owned(), prompt: "ok".to_owned(), name: format!("check-{}", bix_core::comun::Uuid::new_v4()), limit: CHECK_LIMIT };
                 let result = claude_run(local, call).await?;
                 if result["is_error"] == true {
                     let reason = result["result"].as_str().or(result["subtype"].as_str()).unwrap_or("sin respuesta");
@@ -324,7 +329,7 @@ async fn claude_code_request(local: &ClaudeCode, model: Option<&str>, system: St
     } else {
         args.extend(["--tools".to_owned(), String::new()]);
     }
-    let call = ClaudeCodeCall { args, system, prompt: prompt.to_owned(), name: format!("{}-{}", profile.id, crate::comun::Uuid::new_v4()), limit: ANSWER_LIMIT };
+    let call = ClaudeCodeCall { args, system, prompt: prompt.to_owned(), name: format!("{}-{}", profile.id, bix_core::comun::Uuid::new_v4()), limit: ANSWER_LIMIT };
     read_claude_code(&claude_run(local, call).await?)
 }
 
@@ -361,14 +366,17 @@ fn read_structured(answer: &Value) -> Result<Value, AiError> {
 }
 
 #[cfg(test)]
+mod store_tests;
+
+#[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::comun::RecordId;
-    use crate::presupuesto::Amount;
-    use crate::presupuesto::{
-        AcuRow, BudgetItem, BudgetSnapshot, InputType, Measurement, ProjectInput,
-        context::{AcuLine, InputLine, ItemContext, SimilarItem},
-    };
+    use bix_core::comun::RecordId;
+    use bix_core::presupuesto::Amount;
+    use bix_core::presupuesto::{
+        AcuRow, BudgetItem, BudgetSnapshot, InputType, Measurement, ProjectInput
+};
+use crate::context::{AcuLine, InputLine, ItemContext, SimilarItem};
 
     fn number(value: f64) -> Amount {
         Amount::new(value)
@@ -440,7 +448,7 @@ pub(crate) mod tests {
         };
         BudgetSnapshot {
             project: RecordId::new("projects", "casa"),
-            sheet: std::sync::Arc::new(crate::presupuesto::Sheet {
+            sheet: std::sync::Arc::new(bix_core::presupuesto::Sheet {
                 items: vec![row("02", "arquitectura", true), row("02.01", "muros", true), row("02.01.01", "muro", false), row("03", "pintura", false)],
                 inputs: vec![input("peon", "Peón", "labor", "hh", 20.), input("cemento", "Cemento", "material", "bls", 30.)],
                 input_types: Vec::<InputType>::new(),
@@ -574,7 +582,7 @@ pub(crate) mod tests {
 
     #[test]
     fn input_answers_change_prices_and_never_remove_what_is_used() {
-        use crate::presupuesto::context::{InputRow, InputsContext};
+        use crate::context::{InputRow, InputsContext};
         let row = |id: &str, name: &str, price: f64, uses: usize| InputRow {
             id: RecordId::new("project_input", id),
             name: name.into(),
@@ -615,7 +623,7 @@ pub(crate) mod tests {
     #[ignore]
     async fn live_measurements_round_trip() {
         let client = AiClient::from_env(|| None).expect("no ANTHROPIC_API_KEY");
-        let folder = crate::comun::test_path("live_profiles");
+        let folder = bix_core::comun::test_path("live_profiles");
         let context = item_context();
         let proposal = measurements::propose(&client, &folder, &context, "Agrega 2 muros de 4.00 m de largo por 2.50 m de alto.").await.unwrap_or_else(|e| panic!("{} failed: {e}", client.provider()));
         println!("via {}: {} · {:?}", client.provider(), proposal.answer, proposal.lines.iter().map(|l| (&l.label, &l.text, l.amount)).collect::<Vec<_>>());
@@ -630,7 +638,7 @@ pub(crate) mod tests {
     #[ignore]
     async fn live_measurements_estimate_on_request() {
         let client = AiClient::from_env(|| None).expect("no ANTHROPIC_API_KEY");
-        let folder = crate::comun::test_path("live_estimate");
+        let folder = bix_core::comun::test_path("live_estimate");
         let proposal = measurements::propose(&client, &folder, &item_context(), "crea metrados random").await.unwrap_or_else(|e| panic!("{} failed: {e}", client.provider()));
         println!("via {}: {:?} · {}", client.provider(), proposal.lines.iter().map(|l| &l.text).collect::<Vec<_>>(), proposal.notes);
         assert!(!proposal.changes.is_empty(), "no rows; notes: {}", proposal.notes);
@@ -644,7 +652,7 @@ pub(crate) mod tests {
     async fn live_acu_from_the_web() {
         use profile::Mode;
         let client = AiClient::from_env(|| None).expect("no ANTHROPIC_API_KEY");
-        let folder = crate::comun::test_path("live_acu_web");
+        let folder = bix_core::comun::test_path("live_acu_web");
         let request = format!("{}\n\narma el ACU de esta partida", Mode::Web.instruction());
         let started = std::time::Instant::now();
         let proposal = acu::propose(&client, &folder, &item_context(), &snapshot(), &request).await.unwrap_or_else(|e| panic!("{} failed: {e}", client.provider()));

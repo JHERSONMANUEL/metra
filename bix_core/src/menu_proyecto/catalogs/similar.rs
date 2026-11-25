@@ -10,7 +10,7 @@ use surrealdb::{Surreal, engine::any::Any};
 
 use super::{CatalogEntry, CatalogList, Row, Use, count_uses};
 use crate::comun::{DbError, error::checked, rule::Rule};
-use crate::presupuesto::search::fold;
+use crate::comun::texto::fold;
 
 /// The most groups shown at once: more than anyone reviews in a sitting.
 pub const SIMILAR_GROUPS: usize = 300;

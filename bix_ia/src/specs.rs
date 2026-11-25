@@ -5,12 +5,13 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::{
+use crate::{
     AiClient, AiError, PreviewLine, Proposal, Tone, item,
     profile::{AssistantProfile, Operation},
     text,
 };
-use crate::presupuesto::{BudgetChange, context::ItemContext};
+use bix_core::presupuesto::{BudgetChange};
+use crate::context::ItemContext;
 
 /// The profile id of this assistant (`especificaciones.yaml`).
 pub const PROFILE: &str = "especificaciones";

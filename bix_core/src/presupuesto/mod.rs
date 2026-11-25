@@ -10,10 +10,10 @@
 //! - `overhead` (gastos generales), `footer` (pie de presupuesto).
 //! - `metrados`: measurement rows and `steel` (metrado de acero: kilos from bars, hooks and
 //!   splices, and the bars catalog).
-//! - `reportes`: printable reports, CSV/Excel import and export, the `.bix` transfer.
+//! - `reportes`: printable reports, CSV/Excel import and export.
+//! - `verificado`: the stored fingerprint of the last clean verification.
 //! - `formula`: fórmula polinómica (computed; its data read on demand, never with the budget;
 //!   unified indices from a file).
-//! - `context`/`memory`: what the assistants read and remember.
 
 use surrealdb::{Surreal, engine::any::Any};
 
@@ -22,9 +22,7 @@ use crate::comun::RecordId;
 use crate::comun::{DbError, error::checked, rule::Rule};
 
 mod amount;
-pub mod context;
 pub mod format;
-pub mod memory;
 pub mod search;
 
 pub(crate) mod change;
@@ -33,6 +31,7 @@ mod indexed;
 mod model;
 mod reload;
 pub mod review;
+mod verificado;
 
 mod footer;
 pub mod formula;
@@ -80,7 +79,7 @@ impl BudgetRepository {
     }
 
     /// The project it reads and writes: what the schedule (`cronograma`) stores beside it.
-    pub(crate) fn project_id(&self) -> &RecordId {
+    pub fn project_id(&self) -> &RecordId {
         &self.project
     }
 

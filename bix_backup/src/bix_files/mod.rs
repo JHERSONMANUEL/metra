@@ -8,7 +8,7 @@
 //! database. Costs are not stored: whoever reads the file computes them.
 //!
 //! This module is only the format. BIX's export and import live
-//! in `bix_core::presupuesto::reportes::transfer`.
+//! in `bix_core::transferencia`.
 
 mod check;
 mod error;

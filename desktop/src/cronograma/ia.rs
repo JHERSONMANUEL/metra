@@ -7,9 +7,9 @@
 
 use bix_core::comun::RecordId;
 use bix_core::cronograma::Plan;
-use bix_core::ia::cronograma::{self, Request, ScheduleProposal};
-use bix_core::ia::profile::Mode;
-use bix_core::presupuesto::memory::{self, ChatMessage, Outcome};
+use bix_ia::cronograma::{self, Request, ScheduleProposal};
+use bix_ia::profile::Mode;
+use bix_ia::memory::{self, ChatMessage, Outcome};
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -135,7 +135,7 @@ impl Schedule {
         let repository = self.repository.clone();
         let runtime = self.runtime.clone();
         cx.spawn(async move |this, cx| {
-            let stored = on_tokio(&runtime, async move { repository.ai_history(SCOPE).await }).await;
+            let stored = on_tokio(&runtime, async move { memory::history(&repository, SCOPE).await }).await;
             let _ = this.update(cx, |this, cx| {
                 let Ok(stored) = stored else {
                     this.chat.loaded = false;
@@ -189,7 +189,7 @@ impl Schedule {
                     Ok(proposal) => (proposal.summary(), Outcome::Proposed),
                     Err(error) => (error.clone(), Outcome::Failed),
                 };
-                let memory = repository.remember(SCOPE, &about, &question, &answer, outcome).await.ok();
+                let memory = memory::remember(&repository, SCOPE, &about, &question, &answer, outcome).await.ok();
                 (result, memory)
             })
             .await;
@@ -248,7 +248,7 @@ impl Schedule {
         let Some(id) = id else { return };
         let repository = self.repository.clone();
         self.runtime.spawn(async move {
-            let _ = repository.set_outcome(id, outcome).await;
+            let _ = memory::set_outcome(&repository, id, outcome).await;
         });
     }
 
@@ -260,7 +260,7 @@ impl Schedule {
         self.chat.turns.clear();
         let repository = self.repository.clone();
         self.runtime.spawn(async move {
-            let _ = repository.forget(SCOPE).await;
+            let _ = memory::forget(&repository, SCOPE).await;
         });
         cx.notify();
     }
@@ -303,7 +303,7 @@ impl Schedule {
                 let quick = Request::ALL.into_iter().enumerate().map(|(at, request)| {
                     Button::new(("schedule-ai-quick", at)).outline().xsmall().label(super::exportar::request_label(request)).disabled(self.data.is_none()).on_click(cx.listener(
                         move |this, _, window, cx| {
-                            let profile = bix_core::ia::profile::AssistantProfile::load(&profiles_folder(), "cronograma");
+                            let profile = bix_ia::profile::AssistantProfile::load(&profiles_folder(), "cronograma");
                             if let (Some((input, _)), Ok(profile)) = (this.chat.input.as_ref(), &profile) {
                                 let text = request.instruction(profile).to_owned();
                                 input.update(cx, |state, cx| state.set_value(text, window, cx));

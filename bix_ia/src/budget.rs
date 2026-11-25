@@ -6,16 +6,17 @@ use std::{collections::HashMap, path::Path};
 
 use serde_json::{Value, json};
 
-use super::{
+use crate::{
     AiClient, AiError, PreviewLine, Proposal, Tone,
     profile::{AssistantProfile, ContextPart, Operation},
     text,
 };
-use crate::presupuesto::{
+use bix_core::presupuesto::{
     BudgetChange, BudgetItem, BudgetSnapshot, ItemKind,
-    context::{BudgetContext, shown},
-    normalize_code,
+    normalize_code
 };
+use crate::context::BudgetContext;
+use bix_core::presupuesto::format::display_code as shown;
 
 /// The profile id of this assistant (`presupuesto.yaml`).
 pub const PROFILE: &str = "presupuesto";

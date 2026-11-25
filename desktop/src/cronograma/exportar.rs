@@ -6,8 +6,8 @@
 //! assistant and no internet needed.
 
 use bix_core::cronograma::msproject::project_xml;
-use bix_core::ia::cronograma::{self, Parts, Request};
-use bix_core::ia::profile::AssistantProfile;
+use bix_ia::cronograma::{self, Parts, Request};
+use bix_ia::profile::AssistantProfile;
 use gpui_kit::{
     assets::IconName,
     component::{

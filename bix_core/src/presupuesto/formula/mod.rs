@@ -28,7 +28,7 @@ use surrealdb::types::SurrealValue;
 use crate::presupuesto::Amount;
 use crate::presupuesto::IndexedSnapshot;
 use crate::presupuesto::format::{QUANTITY, rounded};
-use crate::presupuesto::search::fold;
+use crate::comun::texto::fold;
 
 /// Most monomials a formula may have.
 pub const MAX_MONOMIALS: usize = 8;
@@ -143,7 +143,7 @@ pub fn leading_index_code(text: &str) -> Option<String> {
 /// Indices for what is typed in an IU field: by code when it starts with a digit, else every
 /// word typed found in the name (accents and case aside), names that start with it first.
 pub fn search_indices<'a>(indices: &'a [UnifiedIndex], typed: &str, limit: usize) -> Vec<&'a UnifiedIndex> {
-    let typed = crate::presupuesto::search::fold(typed.trim());
+    let typed = crate::comun::texto::fold(typed.trim());
     if typed.is_empty() {
         return Vec::new();
     }
@@ -157,7 +157,7 @@ pub fn search_indices<'a>(indices: &'a [UnifiedIndex], typed: &str, limit: usize
     let mut found: Vec<(bool, &UnifiedIndex)> = indices
         .iter()
         .filter_map(|index| {
-            let name = crate::presupuesto::search::fold(&index.name);
+            let name = crate::comun::texto::fold(&index.name);
             words.iter().all(|word| name.contains(word)).then(|| (!name.starts_with(&typed), index))
         })
         .collect();

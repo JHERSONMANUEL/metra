@@ -4,7 +4,7 @@
 
 use surrealdb::Surreal;
 use surrealdb::engine::any::Any;
-use surrealdb_types::SurrealValue;
+use surrealdb::types::SurrealValue;
 
 use crate::comun::{DomainError, error::DbError, rule::Rule};
 use crate::menu_proyecto::Project;

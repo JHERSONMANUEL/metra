@@ -16,7 +16,6 @@ pub mod sheet;
 pub mod table;
 #[cfg(test)]
 mod tests;
-pub mod transfer;
 
 pub use acus::acus;
 pub use bix_reports::{Document, PageSetup};

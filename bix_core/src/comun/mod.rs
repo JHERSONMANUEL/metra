@@ -1,10 +1,12 @@
-//! Everything that talks to SurrealDB (or to an assistant): one module per component.
+//! What every module of the core shares: errors and rules, row ids, the schema, the words the
+//! app gives (`Words`), plain text helpers (`texto`) and the verification fingerprint.
 
 mod domain_error;
 pub mod error;
 mod id;
 pub mod rule;
 pub mod schema;
+pub mod texto;
 pub mod verificado;
 
 pub use domain_error::DomainError;
