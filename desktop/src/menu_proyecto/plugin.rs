@@ -1,4 +1,4 @@
-//! BIX Conversiones as BIX's plugin (`bix_backup::plugin`): BIX only starts it and trades
+//! BIX Conversiones as BIX's plugin (`bix_plugin`): BIX only starts it and trades
 //! projects with it over a pipe. All the heavy part (Delphin, SQLite, converting, reading and
 //! writing files) runs in the plugin's own process, which closes once its task is done and so
 //! gives everything it used back. BIX keeps nothing of it: one thread that talks while it is
@@ -8,7 +8,7 @@ use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command as Process, Stdio};
 
-use bix_backup::plugin::{self, Tag, Task};
+use bix_plugin::{self as plugin, Tag, Task};
 use bix_core::conexion::Expiry;
 use gpui_kit::*;
 use rust_i18n::t;

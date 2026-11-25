@@ -10,7 +10,7 @@ use bix_reports::{Align, Block, Column, Document, Intro, Row, RowStyle, Table};
 use rustc_hash::FxHashMap;
 
 use super::{PageSetup, ReportHeader, Words, amount, document, format, money};
-use crate::presupuesto::{AcuRow, BudgetItem, IndexedSnapshot, PERCENT_OF_LABOR, ProjectInput, SubRow};
+use crate::presupuesto::{AcuRow, BudgetItem, IndexedSnapshot, ProjectInput, SubRow, is_percent_of_labor};
 
 /// Each partida's rows, inputs and subpartidas through the snapshot's lookups.
 pub fn acus(header: &ReportHeader, setup: &PageSetup, words: Words, snapshot: &IndexedSnapshot) -> Document {
@@ -81,7 +81,7 @@ fn analysis(item: &BudgetItem, code: &str, rows: &[(&AcuRow, &ProjectInput)], su
             table.rows.push(Row::spanning(RowStyle::Group, input.type_name.to_uppercase(), span, [money(subtotal)]));
         }
         // A share of the labor (%mo) is its typed percent whatever its crew, as `costs.rs` takes it.
-        let percent = input.unit_name.trim() == PERCENT_OF_LABOR;
+        let percent = is_percent_of_labor(&input.unit_name);
         let crew = if percent { 0. } else { row.crew_size.get() };
         // As `costs.rs` computes it: no yield measures nothing, and 4 decimals.
         let quantity = match crew > 0. {

@@ -42,7 +42,7 @@ impl AssetSource for AppAssets {
 
 /// Opens the window and runs until it closes: the converters, or as BIX's plugin, the one for
 /// `task`.
-pub fn run(task: Option<bix_backup::plugin::Task>) {
+pub fn run(task: Option<bix_plugin::Task>) {
     application().with_assets(AppAssets).run(move |cx| {
         init(cx);
         Theme::change(ThemeMode::Light, None, cx);

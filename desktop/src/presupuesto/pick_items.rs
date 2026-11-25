@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use bix_core::comun::RecordId;
-use bix_core::presupuesto::{BudgetChange, BudgetItem, IndexedSnapshot, InputType, PERCENT_OF_LABOR, Parts, Paste, format::display_code, review::has_labor, search::fold};
+use bix_core::presupuesto::{BudgetChange, BudgetItem, IndexedSnapshot, InputType, Parts, Paste, is_percent_of_labor, format::display_code, review::has_labor, search::fold};
 use gpui_kit::{
     component::{
         ActiveTheme, Sizable, WindowExt,
@@ -62,7 +62,7 @@ impl Pick {
             && match self {
                 // Hand tools (`%mo`) only go where there is labor to take the percentage of.
                 Self::Insert(input) => {
-                    snapshot.acu_row_of(&item.id, input).is_none() && (snapshot.input(input).is_none_or(|input| input.unit_name != PERCENT_OF_LABOR) || has_labor(snapshot, &item.id))
+                    snapshot.acu_row_of(&item.id, input).is_none() && (snapshot.input(input).is_none_or(|input| !is_percent_of_labor(&input.unit_name)) || has_labor(snapshot, &item.id))
                 }
                 Self::Remove(input) => snapshot.acu_row_of(&item.id, input).is_some(),
                 Self::Amounts(row) => snapshot.acu(row).is_some_and(|row| row.item_id != item.id && snapshot.acu_row_of(&item.id, &row.input_id).is_some()),
@@ -153,7 +153,7 @@ impl PickItems {
             .filter(|(_, item)| pick.takes(&snapshot, item))
             .map(|(at, item)| (at, fold(&format!("{} {} {}", item.code, display_code(&item.code), item.item))))
             .collect();
-        let by_crew = input.is_some_and(|row| InputType::uses_crew(&row.type_id) && row.unit_name != PERCENT_OF_LABOR);
+        let by_crew = input.is_some_and(|row| InputType::priced_by_crew(&row.type_id, &row.unit_name));
         let about = match &pick {
             Pick::Paste { source, .. } => snapshot.item(source).map(|item| item.item.clone()),
             // The input that leaves and the one that takes its place.

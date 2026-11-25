@@ -194,7 +194,7 @@ pub fn documents_xlsx(documents: &[(&str, &Document)]) -> Result<Vec<u8>, ExcelE
     for (name, document) in documents {
         let sheet = workbook.add_worksheet();
         let name: String = name.chars().filter(|c| !"[]:*?/\\".contains(*c)).take(31).collect();
-        sheet.set_name(if name.is_empty() { "Reporte" } else { &name })?;
+        sheet.set_name(if name.is_empty() { &document.labels.sheet } else { &name })?;
         write_document(sheet, document)?;
     }
     Ok(workbook.save_to_buffer()?)
@@ -297,7 +297,7 @@ fn write_document(sheet: &mut Worksheet, document: &Document) -> Result<(), Xlsx
                 sheet.write_string_with_format(line, 0, &curve.title, &Format::new().set_bold())?;
                 line += 1;
                 let header = Format::new().set_bold().set_align(FormatAlign::Center).set_background_color(Color::RGB(0xf2f2f2)).set_border(FormatBorder::Thin);
-                for (column, title) in ["Periodo", "% del periodo", "% acumulado"].into_iter().enumerate().take(last as usize + 1) {
+                for (column, title) in document.labels.curve.iter().enumerate().take(last as usize + 1) {
                     sheet.write_string_with_format(line, column as u16, title, &header)?;
                 }
                 line += 1;

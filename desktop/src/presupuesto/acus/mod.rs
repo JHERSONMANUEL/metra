@@ -6,7 +6,7 @@ mod add;
 
 use bix_core::comun::RecordId;
 use bix_core::presupuesto::{
-    BudgetChange, BudgetItem, PERCENT_OF_LABOR, SubRow,
+    BudgetChange, BudgetItem, SubRow, is_percent_of_labor,
     format::{display_code, money},
 };
 use gpui_kit::{
@@ -243,7 +243,7 @@ impl Budget {
         }
         for (row, input) in rows.iter().copied() {
             let crew = row.crew_size.get();
-            let percent = input.unit_name == PERCENT_OF_LABOR;
+            let percent = is_percent_of_labor(&input.unit_name);
             let quantity = if crew > 0. { crew * hours / productivity } else { row.quantity.get() };
             let waste = row.waste.get();
             let price = if percent { row.labor_base } else { row.applied_price };

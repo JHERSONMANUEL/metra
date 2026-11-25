@@ -4,7 +4,7 @@
 
 use bix_core::comun::RecordId;
 use bix_core::presupuesto::{
-    InputType, PERCENT_OF_LABOR,
+    InputType, is_percent_of_labor,
     format::{display_code, money},
     search::{self, Query},
 };
@@ -32,7 +32,7 @@ impl Budget {
         let linked = if adding_sub { form.sub.is_some() } else { form.input.is_some() };
         let crew_row = self.acu_row_uses_crew(cx);
         let material = self.acu.input_type.as_ref().is_some_and(|id| is_type(id, "material"));
-        let percent = form.unit.read(cx).value().trim() == PERCENT_OF_LABOR;
+        let percent = is_percent_of_labor(&form.unit.read(cx).value());
         let mut types = div().flex().flex_wrap().items_center().gap_1().p_1();
         // Subpartidas have their own button («Agregar subpartida»): they are not an input.
         for input_type in self.snapshot.input_types.iter().filter(|kind| !InputType::is_subitem(&kind.id)) {

@@ -5,11 +5,12 @@
 
 use crate::comun::RecordId;
 use crate::comun::Rule;
-use surrealdb::types::{RecordIdKey, SurrealValue};
+use crate::comun::RecordIdKey;
+use surrealdb::types::SurrealValue;
 
 use crate::comun::DbError;
 pub use crate::presupuesto::format::display_code as shown;
-use crate::presupuesto::{BudgetRepository, BudgetSnapshot, Measurement, PERCENT_OF_LABOR, ProjectInput};
+use crate::presupuesto::{BudgetRepository, BudgetSnapshot, Measurement, ProjectInput, is_percent_of_labor};
 use rustc_hash::FxHashMap;
 
 /// One input line of an ACU, as the assistant reads it.
@@ -150,15 +151,12 @@ fn count_by<'a>(ids: impl Iterator<Item = &'a RecordId>) -> FxHashMap<&'a Record
 
 /// The key of a fixed input type (`labor`, `material`...).
 pub fn type_key(id: &RecordId) -> &str {
-    match &id.key {
-        RecordIdKey::String(key) => key.as_str(),
-        _ => "",
-    }
+    id.key_str()
 }
 
 /// Whether an ACU row of this type and unit is priced by crew (labor and equipment).
 pub fn uses_crew(type_key: &str, unit: &str) -> bool {
-    matches!(type_key, "labor" | "equipment") && unit != PERCENT_OF_LABOR
+    matches!(type_key, "labor" | "equipment") && !is_percent_of_labor(unit)
 }
 
 impl BudgetRepository {

@@ -428,7 +428,7 @@ mod tests {
             footer_templates: Default::default(),
             steel_bars: Default::default(),
         });
-        let data = ScheduleData { start: Date::parse("2026-01-05"), term: None, limits: Default::default(), calendar: Calendar::default(), resource_limits: Vec::new(), tasks: FxHashMap::default() };
+        let data = ScheduleData { start: Date::parse("2026-01-05"), end: None, term: None, limits: Default::default(), calendar: Calendar::default(), resource_limits: Vec::new(), tasks: FxHashMap::default() };
         let plan = schedule(&snapshot.items, &data.tasks, &data.calendar, Date::parse("2026-01-05").unwrap());
         let text = data_text("Casa", &snapshot, &data, &plan);
         assert!(text.contains("1.1 [P] Fila 01.01 | m3 | 100 | 10 | sin cuadrilla | 10 | por rendimiento | 1 | -"), "{text}");

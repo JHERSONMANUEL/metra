@@ -65,8 +65,8 @@ pub struct SteelRow {
 impl SteelRow {
     /// Length of one bar with its hooks and splices, in metres.
     pub fn partial(&self) -> f64 {
-        let extra = |on: bool, count: &Amount, length: &Amount| if on { count.get() * length.get() } else { 0. };
-        self.length.get() + extra(self.hooks, &self.hook_count, &self.hook_length) + extra(self.splices, &self.splice_count, &self.splice_length)
+        use bix_calc::costo::bar_extra;
+        self.length.get() + bar_extra(self.hooks, self.hook_count.get(), self.hook_length.get()) + bar_extra(self.splices, self.splice_count.get(), self.splice_length.get())
     }
 
     /// Metres of every bar of the row.
@@ -78,7 +78,7 @@ impl SteelRow {
     /// Worked out from the figures the sheet prints (the partial with 2 decimals, the weight
     /// with 3): the printed row reproduces its kilos.
     pub fn kilos(&self) -> f64 {
-        rounded(self.similar.get() * self.count.get() * rounded(self.partial(), MONEY) * rounded(self.weight.get(), 3), MONEY)
+        bix_calc::costo::steel_kilos(self.similar.get(), self.count.get(), self.partial(), self.weight.get())
     }
 
     pub fn validate(&self) -> Result<(), DbError> {

@@ -1,4 +1,4 @@
-//! BIX Conversiones opened by BIX as its plugin (`bix_backup::plugin`): one small window for one
+//! BIX Conversiones opened by BIX as its plugin (`bix_plugin`): one small window for one
 //! task. Projects go to BIX, or come from it, over the pipe; the heavy part (Delphin, SQLite,
 //! files) runs here, off the UI thread. The program quits once the task is done, when its window
 //! closes, or when BIX goes away (its pipe ends): nothing of it stays open.
@@ -6,10 +6,8 @@
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use bix_backup::{
-    bix_files::ProjectFile,
-    plugin::{self, Tag, Task},
-};
+use bix_backup::bix_files::ProjectFile;
+use bix_plugin::{self as plugin, Tag, Task};
 use gpui_kit::{
     base::StyledExt,
     component::{

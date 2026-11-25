@@ -22,11 +22,11 @@
 
 use crate::comun::RecordId;
 use rustc_hash::FxHashMap as HashMap;
-use surrealdb::types::RecordIdKey;
+use bix_calc::costo::{percent_partial, priced_partial, row_quantity};
 
 use crate::presupuesto::Amount;
 use crate::presupuesto::format::{MONEY, QUANTITY, rounded};
-use crate::presupuesto::model::{BudgetSnapshot, PERCENT_OF_LABOR, Sheet, SubRow};
+use crate::presupuesto::model::{BudgetSnapshot, InputType, Sheet, SubRow, is_percent_of_labor};
 
 /// What a row needs from its input.
 #[derive(Clone, Copy)]
@@ -52,8 +52,8 @@ pub(super) fn calculate(snapshot: &mut BudgetSnapshot) {
     let prices: HashMap<&RecordId, Price> = inputs
         .iter()
         .map(|input| {
-            let percent = input.unit_name.trim() == PERCENT_OF_LABOR;
-            let price = Price { price: rounded(float(&input.price), MONEY), percent, labor: !percent && is_labor(&input.type_id) };
+            let percent = is_percent_of_labor(&input.unit_name);
+            let price = Price { price: rounded(float(&input.price), MONEY), percent, labor: !percent && InputType::is_labor(&input.type_id) };
             (&input.id, price)
         })
         .collect();
@@ -95,13 +95,10 @@ pub(super) fn calculate(snapshot: &mut BudgetSnapshot) {
             let item = &mut totals[at];
             let quantity = float(&row.quantity);
             let (partial, labor_base) = if input.percent {
-                let labor = rounded(item.labor, MONEY);
-                (rounded(quantity / 100. * labor, MONEY), labor)
+                (percent_partial(quantity, item.labor), rounded(item.labor, MONEY))
             } else {
-                let crew = float(&row.crew_size);
-                let per_unit = if crew > 0. { if item.productivity > 0. { crew * item.hours / item.productivity } else { 0. } } else { quantity };
-                let per_unit = rounded(per_unit, QUANTITY);
-                (rounded(per_unit * (1. + rounded(float(&row.waste), MONEY) / 100.) * input.price, MONEY), 0.)
+                let per_unit = row_quantity(quantity, float(&row.crew_size), item.hours, item.productivity);
+                (priced_partial(per_unit, float(&row.waste), input.price), 0.)
             };
             if input.labor {
                 item.labor += partial;
@@ -174,7 +171,7 @@ fn add_subitems(totals: &mut [Totals], positions: &HashMap<&RecordId, usize>, su
                 let row = &mut subs[at];
                 let price = rounded(totals[to].unit, MONEY);
                 let quantity = rounded(float(&row.quantity), QUANTITY);
-                let partial = rounded(quantity * (1. + rounded(float(&row.waste), MONEY) / 100.) * price, MONEY);
+                let partial = priced_partial(quantity, float(&row.waste), price);
                 totals[node].unit += partial;
                 row.applied_price = Amount::new(price);
                 row.partial_cost = Amount::new(partial);
@@ -183,10 +180,6 @@ fn add_subitems(totals: &mut [Totals], positions: &HashMap<&RecordId, usize>, su
             stack.pop();
         }
     }
-}
-
-fn is_labor(id: &RecordId) -> bool {
-    id.table.as_str() == "input_type" && matches!(&id.key, RecordIdKey::String(key) if key == "labor")
 }
 
 fn float(value: &Amount) -> f64 {

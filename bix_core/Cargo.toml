@@ -32,3 +32,6 @@ hashbrown = { workspace = true, features = ["inline-more"] }
 bix_reports = { path = "../bix_reports" }
 # The `.bix` project file's format; export and import (`presupuesto/reportes/transfer/`) stay here.
 bix_backup = { path = "../bix_backup" }
+# Rounding, dates and the cost of a row (`presupuesto/format.rs`, `costs.rs`, `cronograma/calendario.rs`):
+# the same rules BIX Conversiones uses.
+bix_calc = { path = "../bix_calc" }

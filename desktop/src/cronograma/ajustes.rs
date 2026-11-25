@@ -24,7 +24,7 @@ use crate::conexion::server::renewing;
 /// How the schedule's calendar duration compares to the project's plazo.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum TermStatus {
-    Matched { days: i32, term: i32 },
+    Matched { term: i32 },
     Over { days: i32, term: i32, extra: i32 },
     Under { days: i32, term: i32, short: i32 },
 }
@@ -300,7 +300,7 @@ impl Schedule {
         let start = data.start.unwrap_or(self.today);
         let days = span(plan, start);
         if matches_term(&data.calendar, start, term_u32, plan) {
-            Some(TermStatus::Matched { days, term })
+            Some(TermStatus::Matched { term })
         } else if days > term {
             Some(TermStatus::Over { days, term, extra: days - term })
         } else {

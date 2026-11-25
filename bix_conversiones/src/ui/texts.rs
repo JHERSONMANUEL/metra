@@ -98,18 +98,9 @@ pub fn not_verified(error: &dyn std::fmt::Display) -> String {
     format!("El archivo escrito no pasó la comprobación: {error}")
 }
 
-/// `1234567.8` → `1,234,567.80`.
+/// `1234567.8` → `1,234,567.80`, as BIX shows it (`bix_calc`).
 pub fn money(value: f64) -> String {
-    let text = format!("{:.2}", value.abs());
-    let (whole, cents) = text.split_once('.').unwrap_or((&text, "00"));
-    let mut grouped = String::with_capacity(whole.len() + whole.len() / 3);
-    for (at, digit) in whole.chars().enumerate() {
-        if at > 0 && (whole.len() - at) % 3 == 0 {
-            grouped.push(',');
-        }
-        grouped.push(digit);
-    }
-    format!("{}{grouped}.{cents}", if value < 0. { "-" } else { "" })
+    bix_calc::numero::money(value, bix_calc::numero::MONEY)
 }
 
 // Opened by BIX as its plugin (`plugin`).

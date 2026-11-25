@@ -1738,6 +1738,13 @@ schedule:
   report_disbursements: "Disbursement schedule"
   report_supplies: "Resource purchasing"
 report:
+  lang: "en"
+  page: "Page"
+  page_of: "of"
+  curve_period: "Period"
+  curve_share: "% of the period"
+  curve_accumulated: "% accumulated"
+  sheet: "Report"
   budget: "CONSTRUCTION BUDGET"
   acus: "UNIT COST ANALYSIS"
   inputs: "LIST OF INPUTS"

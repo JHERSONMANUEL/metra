@@ -1,0 +1,13 @@
+[package]
+name = "bix_calc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "BIX's rules as plain arithmetic: rounding as shown, dates and working days, and the cost of a row."
+
+[lints]
+workspace = true
+
+# No dependencies: BIX's core, BIX Conversiones and anything else that reads a `.bix` compute the
+# same costs and dates from here, so a converted file adds up to the cent as BIX shows it.
+[dependencies]

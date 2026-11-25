@@ -1,6 +1,11 @@
 //! Dates as both programs keep them: ISO (`2026-07-28`) in BIX, `dd/mm/aaaa` or
 //! `aaaa-mm-dd hh:mm:ss` in Delphin; and working days over a week and holidays, to carry a
 //! cronograma and check its finishes.
+//!
+//! The calendar arithmetic is BIX's own (`bix_calc::calendario`); only the text of each program's
+//! dates and Delphin's way of counting a week without working days live here.
+
+use bix_calc::calendario::Date;
 
 /// `14/08/2017` or `2017-08-14 00:00:00` → `2017-08-14`, when it is a real date.
 pub fn iso_date(text: &str) -> Option<String> {
@@ -17,12 +22,7 @@ pub fn iso_date(text: &str) -> Option<String> {
 }
 
 fn valid(y: i64, m: u32, d: u32) -> bool {
-    (1000..=9999).contains(&y) && (1..=12).contains(&m) && d >= 1 && d <= month_days(y, m)
-}
-
-fn month_days(y: i64, m: u32) -> u32 {
-    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
-    [31, if leap { 29 } else { 28 }, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m as usize - 1]
+    (1000..=9999).contains(&y) && Date::new(y as i32, m, d).is_some()
 }
 
 /// An ISO date that exists, from its parts.
@@ -30,36 +30,23 @@ pub fn date(y: i64, m: u32, d: u32) -> Option<String> {
     valid(y, m, d).then(|| format!("{y:04}-{m:02}-{d:02}"))
 }
 
-/// Days since 1970-01-01 of an ISO date (civil calendar).
+/// Days since 1970-01-01 of an ISO date (BIX's calendar, `bix_calc`).
 pub fn days(iso: &str) -> i64 {
-    let y: i64 = iso.get(..4).and_then(|v| v.parse().ok()).unwrap_or(1970);
-    let m: i64 = iso.get(5..7).and_then(|v| v.parse().ok()).unwrap_or(1);
-    let d: i64 = iso.get(8..10).and_then(|v| v.parse().ok()).unwrap_or(1);
-    let y = if m <= 2 { y - 1 } else { y };
-    let era = y.div_euclid(400);
-    let yoe = y - era * 400;
-    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    era * 146_097 + doe - 719_468
+    let year: i32 = iso.get(..4).and_then(|v| v.parse().ok()).unwrap_or(1970);
+    let month: u32 = iso.get(5..7).and_then(|v| v.parse().ok()).unwrap_or(1);
+    let day: i32 = iso.get(8..10).and_then(|v| v.parse().ok()).unwrap_or(1);
+    // A day past its month (neither program writes one) runs on into the next.
+    Date::new(year, month, 1).map_or(0, |first| i64::from(first.add_days(day - 1).days()))
 }
 
 /// The ISO date `n` days after 1970-01-01.
 pub fn from_days(n: i64) -> String {
-    let z = n + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    let y = yoe + era * 400 + i64::from(m <= 2);
-    format!("{y:04}-{m:02}-{d:02}")
+    Date::from_days(n as i32).to_string()
 }
 
-/// The day of the week, 0 Monday … 6 Sunday (1970-01-01 was a Thursday).
+/// The day of the week, 0 Monday … 6 Sunday.
 pub fn weekday(n: i64) -> u32 {
-    (n + 3).rem_euclid(7) as u32
+    Date::from_days(n as i32).weekday()
 }
 
 /// Delphin's way of writing a date in `proyecto`: `dd/mm/aaaa`.
@@ -75,7 +62,8 @@ pub struct Calendar<'a> {
 
 impl Calendar<'_> {
     pub fn works(&self, n: i64) -> bool {
-        // A week with no working day would never end a task: every day counts then.
+        // A week with no working day would never end a task: every day counts then. BIX refuses
+        // such a week (`Calendar::new`), but a Delphin file may carry one: read as Delphin does.
         let week = if self.week & 0x7f == 0 { 0x7f } else { self.week };
         week & (1 << weekday(n)) != 0 && self.holidays.binary_search(&from_days(n)).is_err()
     }
@@ -130,8 +118,7 @@ impl Calendar<'_> {
 
 /// Today (UTC), ISO.
 pub fn today() -> String {
-    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    from_days((secs / 86_400) as i64)
+    Date::today().to_string()
 }
 
 /// Delphin's way of writing a date in `costo_unitario` and `presupuesto`: `aaaa-mm-dd 00:00:00`.

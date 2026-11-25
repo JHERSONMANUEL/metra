@@ -22,14 +22,14 @@
 #let aligns = (left: left, center: center, right: right)
 
 #set document(title: data.title)
-#set text(font: "Liberation Sans", size: setup.text * 1pt, lang: "es", fill: ink)
+#set text(font: "Liberation Sans", size: setup.text * 1pt, lang: data.labels.lang, fill: ink)
 #set par(leading: 0.5em, spacing: 0.65em)
 #let pagefooter = context {
   set text(0.83em, fill: soft)
   stack(
     spacing: u(4pt),
     line(length: 100%, stroke: hair),
-    align(right)[Página #counter(page).display() de #counter(page).final().first()],
+    align(right)[#data.labels.page #counter(page).display() #data.labels.of #counter(page).final().first()],
   )
 }
 // The running header of the pages a part goes on to: the report and the project on one line

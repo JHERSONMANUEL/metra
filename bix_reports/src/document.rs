@@ -19,6 +19,36 @@ pub struct Document {
     pub page: Layout,
     /// How titles and partidas look, level by level.
     pub levels: Levels,
+    /// The words the outputs write on their own (the page footer, a curve's columns), in the
+    /// app's language.
+    pub labels: Labels,
+}
+
+/// What a document's outputs write besides its own text. The app gives them in its language;
+/// the default is Spanish.
+#[derive(Clone, Debug, Serialize)]
+pub struct Labels {
+    /// The language of the text (`es`, `en`): how Typst hyphenates it.
+    pub lang: String,
+    /// The page footer, around the numbers: «Página» 3 «de» 12.
+    pub page: String,
+    pub of: String,
+    /// A curve written as a table (Excel): period, % of the period, % accumulated.
+    pub curve: [String; 3],
+    /// The name of an Excel sheet given none.
+    pub sheet: String,
+}
+
+impl Default for Labels {
+    fn default() -> Self {
+        Self {
+            lang: "es".into(),
+            page: "Página".into(),
+            of: "de".into(),
+            curve: ["Periodo".into(), "% del periodo".into(), "% acumulado".into()],
+            sheet: "Reporte".into(),
+        }
+    }
 }
 
 /// How the rows of one level print: a colour (none: the text's) and bold or not.
@@ -292,7 +322,7 @@ impl Table {
 impl Document {
     /// An empty document laid out as `setup` says.
     pub fn new(title: &str, project: &str, setup: &PageSetup) -> Self {
-        Self { title: title.to_owned(), project: project.to_owned(), head: Vec::new(), blocks: Vec::new(), page: setup.into(), levels: Levels::default() }
+        Self { title: title.to_owned(), project: project.to_owned(), head: Vec::new(), blocks: Vec::new(), page: setup.into(), levels: Levels::default(), labels: Labels::default() }
     }
 
     /// The blocks added after this start a new page laid out as `setup` says: a report whose parts

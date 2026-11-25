@@ -78,13 +78,9 @@ impl Measurement {
         let measure = match self.formula.as_deref() {
             Some(formula) => formula_value(formula).unwrap_or(0.),
             // Each dimension as shown (`format::dimension`): the printed row reproduces its partial.
-            None => {
-                let shown = |n: Option<&Amount>| n.map_or(1., |n| rounded(n.get(), crate::presupuesto::format::DIMENSION));
-                shown(self.length.as_ref()) * shown(self.width.as_ref()) * shown(self.height.as_ref())
-            }
+            None => bix_calc::costo::dimensions(self.length.map(Amount::get), self.width.map(Amount::get), self.height.map(Amount::get)),
         };
-        let product = rounded(self.times.get(), MONEY) * rounded(self.count.get(), MONEY) * measure;
-        rounded(product, MONEY)
+        bix_calc::costo::measurement_partial(self.times.get(), self.count.get(), measure)
     }
 
     pub fn validate(&self) -> Result<(), DbError> {

@@ -345,5 +345,19 @@ mod tests {
         let fit = fit_to_term(&items, &big_settings, &calendar, d("2026-01-01"), 1_234);
         assert!(fit.reached && fit.days == 1_234, "{fit:?}");
         assert!(t0.elapsed().as_millis() < 500, "scale fit too slow: {:?}", t0.elapsed());
+
+        // Cycle in input does not hang and still compresses cleanly.
+        let (x, y) = (item("01", 200., 10.), item("02", 200., 10.));
+        let mut cyc = FxHashMap::default();
+        cyc.insert(x.id.clone(), TaskSettings { links: vec![Link { from: y.id.clone(), kind: LinkKind::FinishStart, lag: 0 }], ..Default::default() });
+        cyc.insert(y.id.clone(), TaskSettings { links: vec![Link { from: x.id.clone(), kind: LinkKind::FinishStart, lag: 0 }], ..Default::default() });
+        let fit = fit_to_term(&[x, y], &cyc, &calendar, d("2026-01-01"), 20);
+        assert!(fit.reached && fit.days == 20, "{fit:?}");
+
+        // Holiday falling on target end date: Mon Jan 5 + 5 calendar days = Fri Jan 9 (holiday) -> Thu Jan 8 (4 days).
+        let holiday_cal = Calendar::new(DEFAULT_WEEK, vec![d("2026-01-09")]).unwrap();
+        let single = [item("01", 100., 10.)];
+        let fit = fit_to_term(&single, &FxHashMap::default(), &holiday_cal, d("2026-01-05"), 5);
+        assert!(fit.reached && fit.days == 4, "Friday holiday -> ends Thursday (4 calendar days): {fit:?}");
     }
 }

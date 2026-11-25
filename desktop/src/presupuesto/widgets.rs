@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use crate::comun::marks::KeyedOwner;
 pub(super) use crate::comun::marks::{ListActions, keyed};
-use bix_core::comun::{RecordId, RecordIdKey};
+use bix_core::comun::RecordId;
 use bix_core::presupuesto::BudgetItem;
 use gpui_kit::{
     assets::IconName,
@@ -52,10 +52,7 @@ pub(super) const TYPE_TAGS: [(&str, &str, u32); 5] =
     [("labor", "MO", 0xf97316), ("material", "MT", 0x2563eb), ("equipment", "EQ", 0x16a34a), ("subcontract", "SC", 0x9333ea), ("subitem", "SP", 0x1e3a8a)];
 
 pub(super) fn type_key(id: &RecordId) -> Option<&str> {
-    match &id.key {
-        RecordIdKey::String(key) => Some(key.as_str()),
-        _ => None,
-    }
+    Some(id.key_str()).filter(|key| !key.is_empty())
 }
 
 pub(super) fn type_color(id: &RecordId) -> u32 {

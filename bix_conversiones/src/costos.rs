@@ -1,16 +1,15 @@
-//! The costs BIX computes from a `.bix` file, restated here because this program does not
-//! depend on BIX's core (`bix_core::presupuesto::costs` is the rule): crew rows
-//! `crew × hours / yield × price`, `%mo` rows a percentage of the labor subtotal, the rest
-//! `quantity × (1 + waste/100) × price`, subpartidas `quantity × (1 + waste/100) × their unit
-//! cost`; quantities to 4 decimals, money to 2. Used to check a conversion from Delphin and to
-//! write Delphin's stored costs when converting to it.
+//! The costs BIX computes from a `.bix` file, walked over the file's rows: each row is costed by
+//! `bix_calc::costo`, the very rule BIX's core uses, so a converted project adds up to the cent
+//! as BIX shows it. Used to check a conversion from Delphin and to write Delphin's stored costs
+//! when converting to it.
 
 use std::collections::HashMap;
 
 use bix_backup::bix_files::ProjectFile;
-
-/// BIX's unit for a percentage of the labor subtotal.
-pub const PERCENT_OF_LABOR: &str = "%mo";
+use bix_calc::costo::{bar_extra, dimensions, measurement_partial, percent_partial, priced_partial, row_quantity, steel_kilos};
+pub use bix_calc::costo::{PERCENT_OF_LABOR, is_percent_of_labor as is_percent};
+pub use bix_calc::numero::rounded;
+use bix_calc::numero::{MONEY, QUANTITY};
 
 /// An analysis by who owns it: a partida's code (`false`) or a subpartida's name (`true`).
 pub type Key = (String, bool);
@@ -27,15 +26,6 @@ pub struct Costs {
     pub labor: HashMap<Key, f64>,
 }
 
-pub fn rounded(value: f64, decimals: i32) -> f64 {
-    let scale = 10f64.powi(decimals);
-    (value * scale).round() / scale
-}
-
-pub fn is_percent(unit: &str) -> bool {
-    unit.trim().eq_ignore_ascii_case(PERCENT_OF_LABOR)
-}
-
 /// Every cost of `file`.
 pub fn of(file: &ProjectFile) -> Costs {
     let prices: HashMap<&str, (f64, bool, bool)> = file
@@ -43,7 +33,7 @@ pub fn of(file: &ProjectFile) -> Costs {
         .iter()
         .map(|i| {
             let percent = is_percent(&i.unit);
-            (i.name.as_str(), (rounded(i.price, 2), percent, !percent && i.kind == "labor"))
+            (i.name.as_str(), (rounded(i.price, MONEY), percent, !percent && i.kind == "labor"))
         })
         .collect();
     let mut yields: HashMap<Key, (f64, f64)> = HashMap::new();
@@ -64,12 +54,11 @@ pub fn of(file: &ProjectFile) -> Costs {
             }
             let key = (row.item.clone(), row.subitem);
             let (per_unit, partial) = if percent {
-                (row.quantity, rounded(row.quantity / 100. * rounded(costs.labor.get(&key).copied().unwrap_or(0.), 2), 2))
+                (row.quantity, percent_partial(row.quantity, costs.labor.get(&key).copied().unwrap_or(0.)))
             } else {
                 let (productivity, hours) = yields.get(&key).copied().unwrap_or((1., 8.));
-                let per_unit = if row.crew > 0. { if productivity > 0. { row.crew * hours / productivity } else { 0. } } else { row.quantity };
-                let per_unit = rounded(per_unit, 4);
-                (per_unit, rounded(per_unit * (1. + row.waste / 100.) * price, 2))
+                let per_unit = row_quantity(row.quantity, row.crew, hours, productivity);
+                (per_unit, priced_partial(per_unit, row.waste, price))
             };
             costs.rows[at] = (per_unit, partial);
             if is_labor {
@@ -87,7 +76,7 @@ pub fn of(file: &ProjectFile) -> Costs {
         .iter()
         .map(|row| {
             let price = costs.unit.get(&(row.sub.clone(), row.sub_is_subitem)).copied().unwrap_or(0.);
-            rounded(rounded(row.quantity, 4) * (1. + row.waste / 100.) * price, 2)
+            priced_partial(rounded(row.quantity, QUANTITY), row.waste, price)
         })
         .collect();
     costs
@@ -104,11 +93,11 @@ fn cost_of(key: &Key, file: &ProjectFile, own: &HashMap<Key, f64>, done: &mut Ha
     open.push(key.clone());
     let mut unit = own.get(key).copied().unwrap_or(0.);
     for row in file.subs.iter().filter(|s| s.item == key.0 && s.subitem == key.1) {
-        let price = rounded(cost_of(&(row.sub.clone(), row.sub_is_subitem), file, own, done, open), 2);
-        unit += rounded(rounded(row.quantity, 4) * (1. + row.waste / 100.) * price, 2);
+        let price = rounded(cost_of(&(row.sub.clone(), row.sub_is_subitem), file, own, done, open), MONEY);
+        unit += priced_partial(rounded(row.quantity, QUANTITY), row.waste, price);
     }
     open.pop();
-    let unit = rounded(unit, 2);
+    let unit = rounded(unit, MONEY);
     done.insert(key.clone(), unit);
     unit
 }
@@ -124,12 +113,11 @@ pub fn quantity(item: &bix_backup::bix_files::ItemInfo) -> (f64, usize) {
             formulas += 1;
             continue;
         }
-        total += rounded(row.times * row.count * row.length.unwrap_or(1.) * row.width.unwrap_or(1.) * row.height.unwrap_or(1.), 2);
+        total += measurement_partial(row.times, row.count, dimensions(row.length, row.width, row.height));
     }
     for row in &item.steel {
-        let extra = |on: bool, count: f64, length: f64| if on { count * length } else { 0. };
-        let partial = row.length + extra(row.hooks, row.hook_count, row.hook_length) + extra(row.splices, row.splice_count, row.splice_length);
-        total += rounded(row.similar * row.count * rounded(partial, 2) * rounded(row.weight, 3), 2);
+        let bar = row.length + bar_extra(row.hooks, row.hook_count, row.hook_length) + bar_extra(row.splices, row.splice_count, row.splice_length);
+        total += steel_kilos(row.similar, row.count, bar, row.weight);
     }
-    (rounded(total, 2), formulas)
+    (rounded(total, MONEY), formulas)
 }

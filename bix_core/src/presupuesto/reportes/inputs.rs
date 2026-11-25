@@ -8,7 +8,7 @@ use bix_reports::{Align, Block, Column, Document, Row, RowStyle, Table};
 
 use super::{PageSetup, ReportHeader, Words, amount, document, money};
 use crate::presupuesto::{
-    IndexedSnapshot, PERCENT_OF_LABOR, ProjectInput,
+    IndexedSnapshot, ProjectInput, is_percent_of_labor,
     format::{MONEY, rounded},
     formula::input_costs,
 };
@@ -40,7 +40,7 @@ pub fn inputs(header: &ReportHeader, setup: &PageSetup, words: Words, snapshot: 
         // The price the costs use (as shown): quantity × price printed gives the amount.
         let price = rounded(input.price.get(), MONEY);
         // A share of the labor has no quantity of its own; nor has what costs nothing.
-        let quantity = if price > 0. && input.unit_name.trim() != PERCENT_OF_LABOR { money(spent / price) } else { String::new() };
+        let quantity = if price > 0. && !is_percent_of_labor(&input.unit_name) { money(spent / price) } else { String::new() };
         table.rows.push(Row::new(RowStyle::Plain, [input.name.to_uppercase(), input.unit_name.clone(), quantity, amount(&input.price, 2), money(spent)]));
     }
     table.rows.push(Row::spanning(RowStyle::Total, words("report.total_upper").into_owned(), 4, [money(total)]));

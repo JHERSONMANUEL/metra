@@ -109,8 +109,9 @@ pub enum ImportMode {
     Skip,
 }
 
-/// Unit of inputs priced as a percentage of the item's labor subtotal, e.g. tools at 5 %.
-pub const PERCENT_OF_LABOR: &str = "%mo";
+/// Unit of inputs priced as a percentage of the item's labor subtotal, e.g. tools at 5 %, and
+/// how a unit is told to be one (`bix_calc`: the same rule BIX Conversiones uses).
+pub use bix_calc::costo::{PERCENT_OF_LABOR, is_percent_of_labor};
 
 /// One of the fixed input types: labor, materials, equipment, subcontracts, subitems.
 #[derive(Clone, Debug, SurrealValue)]
@@ -122,17 +123,23 @@ pub struct InputType {
 impl InputType {
     /// Labor and equipment are measured with a crew and the item's productivity.
     pub fn uses_crew(id: &RecordId) -> bool {
-        id.table.as_str() == "input_type" && matches!(&id.key, surrealdb::types::RecordIdKey::String(key) if key == "labor" || key == "equipment")
+        Self::is_labor(id) || id.is("input_type", "equipment")
+    }
+
+    /// A row of this type and unit is priced by its crew and the item's productivity: labor or
+    /// equipment that is not a `%mo`.
+    pub fn priced_by_crew(id: &RecordId, unit: &str) -> bool {
+        Self::uses_crew(id) && !is_percent_of_labor(unit)
     }
 
     /// Subpartidas: listed with the types (their color, the AI's answers), never an input's type.
     pub fn is_subitem(id: &RecordId) -> bool {
-        id.table.as_str() == "input_type" && matches!(&id.key, surrealdb::types::RecordIdKey::String(key) if key == "subitem")
+        id.is("input_type", "subitem")
     }
 
     /// Labor: what a `%mo` row is a percentage of.
     pub fn is_labor(id: &RecordId) -> bool {
-        id.table.as_str() == "input_type" && matches!(&id.key, surrealdb::types::RecordIdKey::String(key) if key == "labor")
+        id.is("input_type", "labor")
     }
 }
 

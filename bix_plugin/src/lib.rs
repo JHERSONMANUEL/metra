@@ -1,3 +1,6 @@
+//! The pipe between BIX and its plugins, a crate of its own (std only): it carries `.bix` bytes
+//! and never reads them, so a program can speak it without the file format.
+//!
 //! BIX and its plugins (BIX Conversiones) talk over the plugin's standard input and output: BIX
 //! starts it with `--plugin <task>`, they trade frames, and the plugin closes once its task is
 //! done (an ended input, BIX gone, closes it too). Projects travel as the bytes of a `.bix`

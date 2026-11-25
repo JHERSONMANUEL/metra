@@ -6,7 +6,7 @@ use crate::comun::RecordId;
 
 use crate::presupuesto::{
     IndexedSnapshot,
-    model::{BudgetItem, InputType, PERCENT_OF_LABOR},
+    model::{BudgetItem, InputType, is_percent_of_labor},
 };
 
 /// What can be wrong, in the order the view lists it: the sheet, the metrado, the ACU, prices.
@@ -68,7 +68,7 @@ pub fn fingerprint(snapshot: &IndexedSnapshot) -> String {
 
 /// Whether the ACU of `item` has labor: what a `%mo` row is a percentage of.
 pub fn has_labor(snapshot: &IndexedSnapshot, item: &RecordId) -> bool {
-    snapshot.acu_rows(item).filter_map(|row| snapshot.input(&row.input_id)).any(|input| InputType::is_labor(&input.type_id) && input.unit_name.trim() != PERCENT_OF_LABOR)
+    snapshot.acu_rows(item).filter_map(|row| snapshot.input(&row.input_id)).any(|input| InputType::is_labor(&input.type_id) && !is_percent_of_labor(&input.unit_name))
 }
 
 /// Everything wrong in the budget, grouped by issue in `Issue::ALL`'s order.
@@ -99,7 +99,7 @@ pub fn review(snapshot: &IndexedSnapshot) -> Vec<Finding> {
     let mut unpriced: rustc_hash::FxHashSet<&RecordId> = rustc_hash::FxHashSet::default();
     for row in &snapshot.acus {
         let Some(input) = snapshot.input(&row.input_id) else { continue };
-        if input.price.get() == 0. && input.unit_name.trim() != PERCENT_OF_LABOR && unpriced.insert(&input.id) {
+        if input.price.get() == 0. && !is_percent_of_labor(&input.unit_name) && unpriced.insert(&input.id) {
             found.push(Finding { issue: Issue::NoPrice, item: row.item_id.clone(), input: Some(input.id.clone()) });
         }
     }
@@ -115,7 +115,7 @@ fn acu_findings(snapshot: &IndexedSnapshot, item: &BudgetItem, found: &mut Vec<F
     for row in snapshot.acu_rows(&item.id) {
         rows += 1;
         let Some(input) = snapshot.input(&row.input_id) else { continue };
-        let percent = input.unit_name.trim() == PERCENT_OF_LABOR;
+        let percent = is_percent_of_labor(&input.unit_name);
         labor |= !percent && InputType::is_labor(&input.type_id);
         if percent {
             tools.push(input.id.clone());
@@ -199,7 +199,7 @@ mod tests {
                 item("02", "title", "", 0.),
             ],
             subitems: Vec::new(),
-            inputs: vec![input("peon", "labor", "hh", 20.), input("tools", "equipment", PERCENT_OF_LABOR, 0.), input("sand", "material", "m3", 0.)],
+            inputs: vec![input("peon", "labor", "hh", 20.), input("tools", "equipment", crate::presupuesto::PERCENT_OF_LABOR, 0.), input("sand", "material", "m3", 0.)],
             input_types: Vec::new(),
             acus: vec![acu("01.01", "peon", 0., 1.), acu("01.01", "tools", 3., 0.), acu("01.02", "tools", 3., 0.), acu("01.02", "sand", 0., 0.)],
             subs: Vec::new(),

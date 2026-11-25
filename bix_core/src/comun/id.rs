@@ -49,6 +49,20 @@ impl RecordId {
     pub fn raw(&self) -> &'static Raw {
         self.0
     }
+
+    /// The key when it is text (`input_type:labor` → `labor`), else `""`: how the fixed rows
+    /// (input types, catalogs) are told apart.
+    pub fn key_str(&self) -> &'static str {
+        match &self.0.key {
+            RecordIdKey::String(key) => key.as_str(),
+            _ => "",
+        }
+    }
+
+    /// Whether this is `table:key` with a text key.
+    pub fn is(&self, table: &str, key: &str) -> bool {
+        self.0.table.as_str() == table && self.key_str() == key
+    }
 }
 
 impl Deref for RecordId {

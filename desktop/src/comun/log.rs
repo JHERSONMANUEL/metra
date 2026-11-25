@@ -172,18 +172,10 @@ fn file_name(days: u64) -> String {
     format!("bix-{year:04}-{month:02}-{day:02}.log")
 }
 
-/// The calendar date `days` after 1970-01-01 (Howard Hinnant's `civil_from_days`).
+/// The calendar date `days` after 1970-01-01: the schedule's own `Date`, one calendar for all.
 fn civil_date(days: u64) -> (u64, u64, u64) {
-    let z = days + 719_468;
-    let era = z / 146_097;
-    let doe = z % 146_097;
-    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let day = doy - (153 * mp + 2) / 5 + 1;
-    let month = if mp < 10 { mp + 3 } else { mp - 9 };
-    let year = yoe + era * 400 + u64::from(month <= 2);
-    (year, month, day)
+    let (year, month, day) = bix_core::cronograma::Date::from_days(i32::try_from(days).unwrap_or(i32::MAX)).ymd();
+    (u64::try_from(year).unwrap_or_default(), u64::from(month), u64::from(day))
 }
 
 /// Keeps the newest `keep` log files of `folder` (their names sort by date) and removes the rest.

@@ -2,7 +2,7 @@
 //! copying an analysis, opening a subpartida and the yield.
 
 use bix_core::comun::RecordId;
-use bix_core::presupuesto::{AcuRow, BudgetChange, CatalogInput, InputType, ItemKind, PERCENT_OF_LABOR, ProjectInput, review::has_labor};
+use bix_core::presupuesto::{AcuRow, BudgetChange, CatalogInput, InputType, ItemKind, ProjectInput, is_percent_of_labor, review::has_labor};
 use gpui_kit::{
     component::input::{InputEvent, InputState},
     *,
@@ -96,7 +96,7 @@ impl Budget {
         let Some(input) = self.snapshot.input(&id).cloned() else {
             return;
         };
-        let crew_type = InputType::uses_crew(&input.type_id) && input.unit_name != PERCENT_OF_LABOR;
+        let crew_type = InputType::priced_by_crew(&input.type_id, &input.unit_name);
         let Some(form) = &mut self.acu.form else {
             return;
         };
@@ -145,7 +145,7 @@ impl Budget {
 
     /// Whether the ACU row asks for a crew (labor, equipment) instead of a quantity.
     pub(in crate::presupuesto) fn acu_row_uses_crew(&self, cx: &App) -> bool {
-        let percent = self.acu.form.as_ref().is_some_and(|form| value(&form.unit, cx) == PERCENT_OF_LABOR);
+        let percent = self.acu.form.as_ref().is_some_and(|form| is_percent_of_labor(&value(&form.unit, cx)));
         self.acu.input_type.as_ref().is_some_and(InputType::uses_crew) && !percent && !self.adding_sub()
     }
 
@@ -189,7 +189,7 @@ impl Budget {
             }
             let kind = self.acu.input_type.clone().ok_or_else(|| t!("sheet.pick_input_type").to_string())?;
             // Hand tools are a percentage of the labor: without labor they would cost nothing.
-            if value(&form.unit, cx) == PERCENT_OF_LABOR && !has_labor(&self.snapshot, &item.id) {
+            if is_percent_of_labor(&value(&form.unit, cx)) && !has_labor(&self.snapshot, &item.id) {
                 return Err(t!("review.tools_need_labor").to_string());
             }
             let crew = if crew_row { number(&value(&form.crew, cx), false)?.unwrap_or(0.) } else { 0. };
@@ -408,7 +408,7 @@ impl Budget {
         let row = self.snapshot.acu(id)?;
         let input = self.snapshot.input(&row.input_id)?;
         let mut fields = Vec::new();
-        if InputType::uses_crew(&input.type_id) && input.unit_name != PERCENT_OF_LABOR {
+        if InputType::priced_by_crew(&input.type_id, &input.unit_name) {
             fields.push(("budget.crew", row.crew_size.get().to_string()));
         } else {
             fields.push(("budget.quantity", row.quantity.get().to_string()));

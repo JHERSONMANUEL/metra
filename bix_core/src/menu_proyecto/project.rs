@@ -112,18 +112,10 @@ fn valid_date(value: &str) -> bool {
     if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' || bytes.iter().enumerate().any(|(i, c)| i != 4 && i != 7 && !c.is_ascii_digit()) {
         return false;
     }
-    let Ok(year) = value[..4].parse::<u16>() else {
-        return false;
-    };
-    let Ok(month) = value[5..7].parse::<usize>() else {
-        return false;
-    };
-    let Ok(day) = value[8..].parse::<u8>() else {
-        return false;
-    };
-    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-    let days = [31, if leap { 29 } else { 28 }, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    year > 0 && (1..=12).contains(&month) && day > 0 && day <= days[month - 1]
+    // Exactly `yyyy-mm-dd` (checked above), a year after 0 and a day the calendar has.
+    let part = |range: std::ops::Range<usize>| value[range].parse::<u32>().unwrap_or(0);
+    let year = part(0..4);
+    year > 0 && Date::new(year as i32, part(5..7), part(8..10)).is_some()
 }
 
 #[cfg(test)]

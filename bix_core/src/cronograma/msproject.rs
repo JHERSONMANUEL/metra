@@ -149,6 +149,7 @@ mod tests {
         let items = vec![a, b];
         let data = ScheduleData {
             start: Date::parse("2026-01-05"),
+            end: None,
             term: None,
             limits: Default::default(),
             resource_limits: Vec::new(),

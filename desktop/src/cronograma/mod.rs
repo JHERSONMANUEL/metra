@@ -372,7 +372,7 @@ impl Schedule {
         };
         let status_term = self.term_status();
         let (schedule_color, project_text, project_color) = match status_term {
-            Some(ajustes::TermStatus::Matched { term, .. }) => (foreground, t!("schedule.stat_project_days", term = term).to_string(), foreground),
+            Some(ajustes::TermStatus::Matched { term }) => (foreground, t!("schedule.stat_project_days", term = term).to_string(), foreground),
             Some(ajustes::TermStatus::Over { term, extra, .. }) => (danger, t!("schedule.stat_project_diff", term = term, diff = format!("+{extra}")).to_string(), danger),
             Some(ajustes::TermStatus::Under { term, short, .. }) => (warning, t!("schedule.stat_project_diff", term = term, diff = format!("-{short}")).to_string(), warning),
             None => (foreground, t!("schedule.stat_project_none").to_string(), warning),

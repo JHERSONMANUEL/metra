@@ -7,7 +7,7 @@
 
 use bix_core::comun::RecordId;
 use bix_core::cronograma::{Limits, MAX_CREWS, MAX_LIMIT, ResourceLimit};
-use bix_core::presupuesto::{InputType, PERCENT_OF_LABOR};
+use bix_core::presupuesto::InputType;
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,
@@ -274,7 +274,7 @@ impl Schedule {
             labor: InputType::is_labor(&input.type_id),
         };
         let mut choices: Vec<Choice> =
-            self.snapshot.sheet.inputs.iter().filter(|input| InputType::uses_crew(&input.type_id) && !input.unit_name.eq_ignore_ascii_case(PERCENT_OF_LABOR)).map(choice).collect();
+            self.snapshot.sheet.inputs.iter().filter(|input| InputType::priced_by_crew(&input.type_id, &input.unit_name)).map(choice).collect();
         choices.sort_by(|a, b| b.labor.cmp(&a.labor).then_with(|| a.name.cmp(&b.name)));
         let inputs: Vec<(ResourceLimit, Choice)> = data.resource_limits.iter().filter_map(|limit| Some((limit.clone(), self.snapshot.input(&limit.input).map(choice)?))).collect();
         let (limits, weak) = (data.limits, cx.entity().downgrade());

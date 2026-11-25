@@ -95,6 +95,14 @@ pub(crate) fn document(header: &ReportHeader, setup: &PageSetup, words: Words, t
         place.push_str(value);
     }
     let mut document = Document::new(&words(title), &header.name, setup);
+    let word = |key| words(key).into_owned();
+    document.labels = bix_reports::Labels {
+        lang: word("report.lang"),
+        page: word("report.page"),
+        of: word("report.page_of"),
+        curve: [word("report.curve_period"), word("report.curve_share"), word("report.curve_accumulated")],
+        sheet: word("report.sheet"),
+    };
     document.head = [("report.project", header.name.clone()), ("report.owner", header.client.clone()), ("report.place", place), ("report.date", header.date.clone())]
         .into_iter()
         .chain(extra)

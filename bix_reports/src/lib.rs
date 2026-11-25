@@ -18,5 +18,5 @@ pub mod pdf;
 #[cfg(all(windows, feature = "printer"))]
 pub mod printer;
 
-pub use document::{Align, Bar, Block, Cell, Column, Curve, Document, Intro, Levels, Look, Row, RowStyle, Table, Tick, Timeline};
+pub use document::{Align, Bar, Block, Cell, Column, Curve, Document, Intro, Labels, Levels, Look, Row, RowStyle, Table, Tick, Timeline};
 pub use page::{Margins, PageSetup, Paper, PrintSettings};

@@ -1,0 +1,13 @@
+[package]
+name = "bix_plugin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "The pipe between BIX and its plugins (BIX Conversiones): tasks and frames over stdin/stdout."
+
+[lints]
+workspace = true
+
+# Only std: BIX starts the plugin and trades frames; what travels (a `.bix`'s bytes) is
+# `bix_backup`'s business, not the pipe's.
+[dependencies]

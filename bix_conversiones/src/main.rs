@@ -11,5 +11,5 @@ mod ui;
 
 fn main() {
     // Opened by BIX for one task (`--plugin import|export`), or on its own.
-    ui::run(bix_backup::plugin::Task::from_args(std::env::args().skip(1)));
+    ui::run(bix_plugin::Task::from_args(std::env::args().skip(1)));
 }

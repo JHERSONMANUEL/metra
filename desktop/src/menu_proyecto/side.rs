@@ -3,7 +3,7 @@
 //! Plain entries, nothing folds: each one shows its list on the right, where the projects are.
 //! Namespaces and databases: find, use, create and remove, each from its own list.
 
-use bix_backup::plugin::Task;
+use bix_plugin::Task;
 use gpui_kit::{
     assets::IconName,
     base::StyledExt,

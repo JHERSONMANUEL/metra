@@ -152,6 +152,7 @@ impl Home {
             .await;
             let _ = this.update(cx, |state, cx| {
                 state.busy = false;
+                state.session = Some(session);
                 match result {
                     Ok(()) => {
                         state.form = None;
@@ -160,7 +161,7 @@ impl Home {
                             state.project_editor = None;
                         }
                         state.error = imported.as_ref().is_some_and(|(_, stopped)| stopped.is_some());
-                        state.saved = Some(session.profile.clone());
+                        state.saved = state.session.as_ref().map(|s| s.profile.clone());
                         state.message = match imported {
                             Some((count, Some(stopped))) => t!("plugin.stopped", count = count, error = stopped).to_string(),
                             Some((count, None)) => t!("plugin.imported", count = count).to_string(),
@@ -170,7 +171,11 @@ impl Home {
                         }
                         .into();
                         if let Some(page) = return_page {
-                            state.page = page;
+                            if matches!(page, Page::Budget | Page::Schedule) && state.budget.is_none() {
+                                state.open_budget(page == Page::Schedule, cx);
+                            } else {
+                                state.page = page;
+                            }
                         } else if show_projects {
                             state.page = Page::Overview;
                         }
@@ -181,7 +186,6 @@ impl Home {
                         state.message = error.into();
                     }
                 }
-                state.session = Some(session);
                 cx.notify();
             });
         })

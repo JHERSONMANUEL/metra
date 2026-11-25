@@ -2,7 +2,6 @@
 
 use crate::comun::RecordId;
 use rustc_hash::FxHashMap as HashMap;
-use surrealdb::types::RecordIdKey;
 
 use bix_backup::bix_files::{
     AcuInfo, FooterInfo, FormulaInfo, InputInfo, ItemInfo, LinkInfo, MeasureInfo, OverheadInfo, ProjectFile, ProjectInfo, ScheduleInfo, SteelInfo, SubInfo, SubitemInfo, TaskInfo,
@@ -203,8 +202,5 @@ fn schedule_info(snapshot: &BudgetSnapshot, data: &ScheduleData) -> Option<Sched
 
 /// The type a stored input's key names: the key of its `input_type` record.
 pub(super) fn key_of(id: &RecordId) -> String {
-    match &id.key {
-        RecordIdKey::String(key) => key.clone(),
-        _ => String::new(),
-    }
+    id.key_str().to_owned()
 }

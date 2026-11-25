@@ -1738,6 +1738,13 @@ schedule:
   report_disbursements: "Cronograma de desembolsos"
   report_supplies: "Adquisición de insumos"
 report:
+  lang: "es"
+  page: "Página"
+  page_of: "de"
+  curve_period: "Periodo"
+  curve_share: "% del periodo"
+  curve_accumulated: "% acumulado"
+  sheet: "Reporte"
   budget: "PRESUPUESTO DE OBRA"
   acus: "ANÁLISIS DE COSTOS UNITARIOS"
   inputs: "RELACIÓN DE INSUMOS"

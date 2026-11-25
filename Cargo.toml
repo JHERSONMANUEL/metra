@@ -1,7 +1,9 @@
 [workspace]
 members = [
+  "bix_calc",
   "bix_core",
   "bix_backup",
+  "bix_plugin",
   "bix_reports",
   "desktop",
   "bix_conversiones",
@@ -10,7 +12,7 @@ resolver = "3"
 default-members = ["desktop"]
 
 [workspace.package]
-version = "2026.0.8"
+version = "2026.0.9"
 edition = "2024"
 rust-version = "1.100.0"
 

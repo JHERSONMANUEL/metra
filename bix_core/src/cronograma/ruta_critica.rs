@@ -95,7 +95,6 @@ pub(super) struct CpmEdge {
 /// with zero allocations per pass.
 pub(super) struct CpmGraph {
     pub(super) n: usize,
-    pub(super) is_leaf: Vec<bool>,
     pub(super) order: Vec<u32>,
     pub(super) edges: Vec<CpmEdge>,
     out_start: Vec<u32>,
@@ -208,7 +207,7 @@ impl CpmGraph {
             })
             .collect();
 
-        let graph = Self { n, is_leaf, order, edges, out_start, out_edges, in_start, in_edges, floor, cycle };
+        let graph = Self { n, order, edges, out_start, out_edges, in_start, in_edges, floor, cycle };
         (graph, durations, parent_of)
     }
 
@@ -343,16 +342,10 @@ pub fn schedule(items: &[BudgetItem], settings: &FxHashMap<RecordId, TaskSetting
         }
     }
 
-    let max_day = graph
-        .order
-        .iter()
-        .map(|&u| {
-            let u = u as usize;
-            (scratch.ef[u] - 1).max(scratch.es[u])
-        })
-        .max()
-        .unwrap_or(0);
-    let last_day = u32::try_from(max_day.max(0)).unwrap_or(0);
+    let first = graph.order.iter().map(|&u| scratch.es[u as usize] as u32).min().unwrap_or(0);
+    // Keep plan.finish aligned with plan.workdays (end) even when a 0-day trailing milestone sits
+    // at es == end, while keeping plan.start <= plan.finish for a lone shifted milestone.
+    let last_day = (end - 1).max(i64::from(first)).max(0) as u32;
     let mut days = calendar.work_days(start, (last_day as usize + 1).max(64));
     days.date(last_day);
 

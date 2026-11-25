@@ -5,13 +5,12 @@
 
 use crate::comun::RecordId;
 use rustc_hash::FxHashMap;
-use surrealdb::types::RecordIdKey;
 
 use super::ruta_critica::Plan;
 use super::valorizado::{Period, Span, Spreader, periods, to_cents};
 use crate::presupuesto::format::{MONEY, rounded};
 use crate::presupuesto::formula::item_input_costs;
-use crate::presupuesto::{IndexedSnapshot, PERCENT_OF_LABOR};
+use crate::presupuesto::{IndexedSnapshot, is_percent_of_labor};
 
 /// One input of the cronograma de adquisiciones.
 #[derive(Clone, Debug, PartialEq)]
@@ -28,7 +27,7 @@ pub struct Supply {
 impl Supply {
     /// How much of it an amount buys; none when it has no price or is priced as a percentage.
     pub fn quantity(&self, amount: f64) -> Option<f64> {
-        (self.price > 0. && self.unit != PERCENT_OF_LABOR).then(|| amount / self.price)
+        (self.price > 0. && !is_percent_of_labor(&self.unit)).then(|| amount / self.price)
     }
 }
 
@@ -98,13 +97,10 @@ pub fn supplies(snapshot: &IndexedSnapshot, plan: &Plan, period: Period, lead: u
 
 /// The types in the order of an ACU: labor, materials, equipment, subcontracts.
 pub(super) fn type_rank(id: &RecordId) -> u8 {
-    match &id.key {
-        RecordIdKey::String(key) => match key.as_str() {
-            "labor" => 0,
-            "material" => 1,
-            "equipment" => 2,
-            _ => 3,
-        },
+    match id.key_str() {
+        "labor" => 0,
+        "material" => 1,
+        "equipment" => 2,
         _ => 3,
     }
 }
@@ -170,7 +166,7 @@ mod tests {
         // Bought five working days ahead: all in January.
         let ahead = super::supplies(&snapshot, &plan, Period::Month, 5);
         assert_eq!(ahead.row(1), [500., 0.]);
-        let tools = Supply { input: RecordId::new("input", "h"), name: "Herramientas".into(), unit: PERCENT_OF_LABOR.into(), type_id: RecordId::new("input_type", "equipment"), price: 5., total: 1. };
+        let tools = Supply { input: RecordId::new("input", "h"), name: "Herramientas".into(), unit: crate::presupuesto::PERCENT_OF_LABOR.into(), type_id: RecordId::new("input_type", "equipment"), price: 5., total: 1. };
         assert_eq!(tools.quantity(10.), None, "a percentage buys no quantity");
     }
 }
