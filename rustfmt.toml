@@ -1,0 +1,4 @@
+# Metra writes long, single-line builder chains (GPUI views, SQL queries): 200 keeps them as written.
+edition = "2024"
+max_width = 200
+use_small_heuristics = "Max"

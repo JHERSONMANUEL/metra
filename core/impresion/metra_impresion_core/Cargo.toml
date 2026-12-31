@@ -1,0 +1,28 @@
+[package]
+name = "metra_impresion_core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Metra print engine: modern high-performance krilla PDF vector layout and formatted Excel (.xlsx)."
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Modern pure-Rust PDF vector engine (`krilla` over `pdf-writer`).
+pdf = ["dep:krilla", "dep:skrifa"]
+# Formatted `.xlsx` writing (`to_xlsx`, `document_xlsx`, `documents_xlsx`).
+excel = ["dep:rust_xlsxwriter"]
+# Every output embedded in `metra.exe`.
+full = ["pdf", "excel"]
+
+[dependencies]
+metra_documento = { path = "../../comun/metra_documento" }
+krilla = { workspace = true, optional = true }
+skrifa = { workspace = true, optional = true }
+rust_xlsxwriter = { workspace = true, optional = true }

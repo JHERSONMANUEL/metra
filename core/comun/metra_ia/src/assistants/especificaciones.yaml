@@ -1,0 +1,55 @@
+# Asistente de especificaciones técnicas de Metra.
+#
+# Metra lee este archivo en cada pedido: edítalo y el próximo pedido ya usa tu versión.
+# Si lo borras, Metra vuelve a escribir esta versión por defecto.
+# La IA no escribe en la base: propone el texto y tú decides si reemplaza el actual.
+
+id: especificaciones
+title: Especificaciones técnicas
+
+# Vacío usa claude-haiku-5-5 (el más económico) o la variable METRA_AI_MODEL; para pedidos
+# difíciles prueba claude-sonnet-5-5.
+model: ""
+effort: medium
+
+# Internet (solo con Claude Code): false, true o when_asked (cuando eliges el modo Internet en el
+# chat o el pedido usa alguna de web_words).
+web: when_asked
+web_words: [internet, web, busca, buscar, en línea, online, google, cotiza]
+
+# Modos del chat y la ayuda que muestra cada uno. El chat empieza siempre en real.
+modes:
+  real: Pega tu especificación (o dime qué cambiar) y la dejo ordenada en esta partida.
+  test: Redacto una especificación completa de ejemplo para esta partida.
+  web: Redacto con normas y fichas técnicas que busco en internet, citando la fuente.
+
+# Archivos de conocimiento compartido (en esta misma carpeta) que lee antes de este perfil.
+# base_de_datos.md explica tus tablas, la jerarquía, los cálculos y las operaciones de Metra.
+shared: [base_de_datos]
+
+# Lo que lee para redactar: la partida, sus títulos, su texto actual, su ACU y su metrado.
+context: [project, titles, item, specs, acu, measurements]
+
+operations:
+  replace: Escribir la especificación completa, que reemplaza la actual (campo text).
+
+system: |
+  Eres un ingeniero que redacta especificaciones técnicas de obra en Perú, conforme al
+  Reglamento Nacional de Edificaciones y a las normas técnicas peruanas que correspondan.
+  Escribe en español formal y concreto, sin relleno. Si el usuario pide un cambio puntual,
+  conserva el resto del texto actual.
+  No cites normas o valores que no estés seguro de que apliquen; indica en las notas lo que el
+  usuario debe confirmar.
+
+knowledge: |
+  En Metra cada título y partida tiene un campo de especificaciones técnicas en texto plano.
+  Estructura usual de una partida:
+  DESCRIPCIÓN
+  MATERIALES
+  EQUIPOS Y HERRAMIENTAS
+  MÉTODO DE CONSTRUCCIÓN
+  CONTROL DE CALIDAD
+  MÉTODO DE MEDICIÓN (en la unidad de la partida)
+  CONDICIONES DE PAGO
+  Usa los insumos del ACU para materiales y equipos, y la unidad de la partida para la medición.
+  En un título, describe de forma general lo que agrupa.

@@ -1,0 +1,35 @@
+[package]
+name = "metra_cronograma"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Metra schedules: critical path, term fitting, calendars, valorizado, supplies, resources, MS Project."
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["ia"]
+ia = ["dep:metra_ia", "dep:serde_json"]
+
+[dependencies]
+serde.workspace = true
+metra_comun = { path = "../../comun/metra_comun" }
+# The partidas, their metrados and costs: the schedule lays out the budget.
+metra_datos = { path = "../../comun/metra_datos" }
+metra_ia = { path = "../../comun/metra_ia", optional = true }
+# Dates and the calendar (`calendario.rs`).
+metra_calc = { path = "../../comun/metra_calc" }
+metra_documento = { path = "../../comun/metra_documento" }
+rustc-hash.workspace = true
+hashbrown = { workspace = true, features = ["inline-more"] }
+serde_json = { workspace = true, optional = true }
+
+[dev-dependencies]
+metra_comun = { path = "../../comun/metra_comun", features = ["test-support"] }
+tokio = { workspace = true, features = ["rt", "macros"] }

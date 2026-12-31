@@ -1,0 +1,31 @@
+[package]
+name = "metra_transferencia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Metra project .metra file export and import bridge (budget + schedule)."
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+metra_comun = { path = "../../comun/metra_comun" }
+metra_conexion = { path = "../../comun/metra_conexion" }
+metra_backup = { path = "../../comun/metra_backup" }
+metra_presupuesto = { path = "../metra_presupuesto", default-features = false }
+metra_cronograma = { path = "../metra_cronograma", default-features = false }
+rustc-hash.workspace = true
+tokio = { workspace = true, features = ["macros"] }
+
+[dev-dependencies]
+metra_comun = { path = "../../comun/metra_comun", features = ["test-support"] }
+metra_conexion = { path = "../../comun/metra_conexion", features = ["test-support"] }
+metra_documento = { path = "../../comun/metra_documento" }
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

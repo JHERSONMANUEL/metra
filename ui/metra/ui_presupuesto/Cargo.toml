@@ -1,0 +1,35 @@
+[package]
+name = "ui_presupuesto"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Metra budget screen: sheet, unit cost analyses, metrados, overheads, formula, reports and AI."
+
+[lints]
+workspace = true
+
+[dependencies]
+metra_app = { path = "../../comun/metra_app" }
+metra_comun = { path = "../../../core/comun/metra_comun" }
+metra_calc = { path = "../../../core/comun/metra_calc" }
+metra_conexion = { path = "../../../core/comun/metra_conexion" }
+metra_presupuesto = { path = "../../../core/metra/metra_presupuesto" }
+metra_ia = { path = "../../../core/comun/metra_ia" }
+metra_documento = { path = "../../../core/comun/metra_documento" }
+metra_ui = { path = "../../comun/metra_ui" }
+gpui-kit.workspace = true
+rust-i18n.workspace = true
+rustc-hash.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+tracing.workspace = true
+
+[dev-dependencies]
+metra_app = { path = "../../comun/metra_app", features = ["test-support"] }
+metra_comun = { path = "../../../core/comun/metra_comun", features = ["test-support"] }
+metra_conexion = { path = "../../../core/comun/metra_conexion", features = ["test-support"] }
+gpui-kit = { workspace = true, features = ["test-support"] }

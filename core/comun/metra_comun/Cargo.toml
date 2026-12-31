@@ -1,0 +1,36 @@
+[package]
+name = "metra_comun"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "What every part of Metra shares: record ids, domain errors and rules, the database schema, text search."
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# `test_path` and `keys` for the tests of other crates, so each helper exists once.
+[features]
+test-support = []
+
+[dependencies]
+# The database engine, its rows read through serde (`db.rs`), row ids and the schema.
+turso.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+rustc-hash.workspace = true
+hashbrown.workspace = true
+compact_str.workspace = true
+tokio = { workspace = true, features = ["sync", "time", "rt", "macros"] }
+tracing.workspace = true
+# The calendar's error said as a `Rule` (`rule.rs`): pure, no dependencies.
+metra_calc = { path = "../metra_calc" }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros"] }

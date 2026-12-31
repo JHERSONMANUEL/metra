@@ -1,0 +1,31 @@
+[package]
+name = "metra_ia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Metra AI assistants for the budget and the schedule: context, prompts, proposals and memory."
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+metra_comun = { path = "../metra_comun" }
+metra_datos = { path = "../metra_datos" }
+# What they read of the project and their memory (`context.rs`, `memory.rs`).
+# The Claude Messages API over raw HTTP (`lib.rs`).
+reqwest = { workspace = true, features = ["json", "rustls"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+# The assistants' profiles (`profile.rs`, YAML).
+serde_norway.workspace = true
+rustc-hash.workspace = true
+
+[dev-dependencies]
+metra_comun = { path = "../metra_comun", features = ["test-support"] }
+tokio = { workspace = true, features = ["rt", "macros"] }

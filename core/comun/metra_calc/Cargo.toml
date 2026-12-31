@@ -1,0 +1,18 @@
+[package]
+name = "metra_calc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Metra's rules as plain arithmetic: rounding as shown, dates and working days, and the cost of a row."
+
+[lints]
+workspace = true
+
+# No dependencies: Metra's core, Metra Conversiones and anything else that reads a `.metra` compute the
+# same costs and dates from here, so a converted file adds up to the cent as Metra shows it.
+[dependencies]

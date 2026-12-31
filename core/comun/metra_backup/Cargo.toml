@@ -1,0 +1,21 @@
+[package]
+name = "metra_backup"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Metra backups: the .metra project file (data, bytes, checks) and the pipe to plugins."
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# Backups: the `.metra` project file (`metra_files`): its data and its bytes. No database, no Metra core, no UI, so any
+# program (Metra, a converter) reads and writes the same files. Versions come from the workspace.
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+zstd.workspace = true

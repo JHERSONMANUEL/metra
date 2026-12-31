@@ -1,0 +1,21 @@
+[package]
+name = "metra_delphin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Delphin Express conversion engine (SQLite import, MS-NRBF .dprj export/reader) without UI."
+
+[lints]
+workspace = true
+
+[dependencies]
+metra_backup = { path = "../../comun/metra_backup" }
+metra_calc = { path = "../../comun/metra_calc" }
+turso.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread"] }
+rustc-hash.workspace = true

@@ -1,0 +1,15 @@
+# Build output (large; rebuilt by cargo)
+target/
+release/dist/
+release/setup/
+
+# Local databases and the app's files (never part of the code)
+logs/
+config.json
+remembered.bin
+*.surrealkv
+
+# Scratch notes and local editor/tool settings
+history.txt
+.vscode/
+.claude/

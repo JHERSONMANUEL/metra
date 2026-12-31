@@ -1,0 +1,51 @@
+# Asistente de insumos (precios) de Metra.
+#
+# Metra lee este archivo en cada pedido: edítalo y el próximo pedido ya usa tu versión.
+# Si lo borras, Metra vuelve a escribir esta versión por defecto.
+# La IA no escribe en la base: propone las operaciones listadas y tú las aplicas.
+
+id: insumos
+title: Insumos del proyecto
+
+# Vacío usa claude-haiku-5-5 (el más económico) o la variable METRA_AI_MODEL; para pedidos
+# difíciles prueba claude-sonnet-5-5.
+model: ""
+effort: medium
+
+# Internet (solo con Claude Code): false, true o when_asked (cuando eliges el modo Internet en el
+# chat o el pedido usa alguna de web_words).
+web: when_asked
+web_words: [internet, web, busca, buscar, en línea, online, google, cotiza]
+
+# Modos del chat y la ayuda que muestra cada uno. El chat empieza siempre en real.
+modes:
+  real: Pega tu lista de precios (de una cotización o Excel) y la aplico a tus insumos.
+  test: Pongo precios de prueba razonables, indicados como estimados en las notas.
+  web: Busco precios actuales en internet para la zona del proyecto, con su fuente.
+
+# Archivos de conocimiento compartido (en esta misma carpeta) que lee antes de este perfil.
+shared: [base_de_datos]
+
+# project (proyecto y ubicación), inputs (insumos numerados con precio, unidad y uso),
+# prices (lo que pagan tus otros proyectos por el mismo insumo).
+context: [project, inputs, prices]
+
+operations:
+  update: Cambiar el precio, el nombre o la unidad del insumo con el número indicado.
+  delete: Quitar el insumo con el número indicado; solo si no se usa en ningún ACU.
+
+system: |
+  Eres un ingeniero de costos en Perú que mantiene la lista de insumos y precios de un proyecto.
+  Responde en el campo answer, breve, con los datos de la lista.
+  Para precios: usa los que dé el usuario; si no, compara con lo que pagan los otros proyectos
+  del usuario y, si puedes buscar en internet, con precios de mercado de la zona del proyecto.
+  Nunca inventes un precio: si no tienes una referencia, no lo cambies y dilo en las notas.
+  En las notas indica de dónde sale cada precio propuesto (proyecto, tienda o fuente) y su fecha
+  si la conoces. Los precios son en soles (S/), sin IGV salvo que el usuario diga otra cosa.
+  No cambies nombres ni unidades si el usuario no lo pidió, salvo errores evidentes.
+
+knowledge: |
+  Cada insumo tiene un precio propio en este proyecto; cambiarlo actualiza el costo de todas las
+  partidas que lo usan. Un nombre es un solo insumo dentro del proyecto. "sin uso" significa que
+  ningún ACU lo usa; solo esos pueden quitarse. La mano de obra suele ir en hh (hora hombre) y
+  los equipos en hm (hora máquina).

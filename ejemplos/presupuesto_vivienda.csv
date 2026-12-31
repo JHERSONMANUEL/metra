@@ -1,0 +1,91 @@
+﻿Item,Partida,Unidad,Metrado
+1,ESTRUCTURAS,,
+1.1,OBRAS PROVISIONALES,,
+1.1.1,Cartel de obra 3.60 x 2.40 m,und,1
+1.1.2,Almacén y caseta de guardianía,m2,24
+1.1.3,Servicios higiénicos provisionales,mes,4
+1.1.4,Agua para la construcción,glb,1
+1.2,TRABAJOS PRELIMINARES,,
+1.2.1,Limpieza del terreno manual,m2,180
+1.2.2,Trazo y replanteo inicial,m2,180
+1.2.3,Trazo y replanteo durante la obra,m2,180
+1.3,MOVIMIENTO DE TIERRAS,,
+1.3.1,Excavación de zanjas para cimientos,m3,38.5
+1.3.2,Excavación de zanjas para zapatas,m3,22.4
+1.3.3,Relleno compactado con material propio,m3,18.2
+1.3.4,Nivelación interior y apisonado,m2,150
+1.3.5,Eliminación de material excedente D=5 km,m3,52.6
+1.4,CONCRETO SIMPLE,,
+1.4.1,"Solado e=4"" mezcla 1:12 C:H",m2,16.8
+1.4.2,Cimientos corridos 1:10 + 30% P.G.,m3,26.4
+1.4.3,SOBRECIMIENTOS,,
+1.4.3.1,Sobrecimiento 1:8 + 25% P.M.,m3,7.9
+1.4.3.2,Encofrado y desencofrado de sobrecimiento,m2,63.2
+1.4.4,"Falso piso e=4"" 1:8",m2,150
+1.5,CONCRETO ARMADO,,
+1.5.1,ZAPATAS,,
+1.5.1.1,Concreto f'c=210 kg/cm2 en zapatas,m3,14.6
+1.5.1.2,Acero fy=4200 kg/cm2 en zapatas,kg,620.4
+1.5.2,COLUMNAS,,
+1.5.2.1,Concreto f'c=210 kg/cm2 en columnas,m3,9.8
+1.5.2.2,Encofrado y desencofrado de columnas,m2,98.5
+1.5.2.3,Acero fy=4200 kg/cm2 en columnas,kg,1120.6
+1.5.3,VIGAS,,
+1.5.3.1,Concreto f'c=210 kg/cm2 en vigas,m3,12.3
+1.5.3.2,Encofrado y desencofrado de vigas,m2,104.7
+1.5.3.3,Acero fy=4200 kg/cm2 en vigas,kg,1350.2
+1.5.4,LOSA ALIGERADA,,
+1.5.4.1,Concreto f'c=210 kg/cm2 en losa aligerada,m3,15.6
+1.5.4.2,Encofrado y desencofrado de losa aligerada,m2,150
+1.5.4.3,Acero fy=4200 kg/cm2 en losa aligerada,kg,780.5
+1.5.4.4,Ladrillo de techo 15x30x30 cm,und,1250
+2,ARQUITECTURA,,
+2.1,MUROS Y TABIQUES,,
+2.1.1,Muro de ladrillo King Kong de soga,m2,210.4
+2.1.2,Muro de ladrillo King Kong de cabeza,m2,36.8
+2.2,REVOQUES Y ENLUCIDOS,,
+2.2.1,Tarrajeo de muros interiores,m2,385.6
+2.2.2,Tarrajeo de muros exteriores,m2,142.3
+2.2.3,Tarrajeo de columnas y vigas,m2,96.4
+2.2.4,Vestidura de derrames,m,118
+2.3,CIELORRASOS,,
+2.3.1,Cielorraso con mezcla C:A 1:5,m2,150
+2.4,PISOS Y PAVIMENTOS,,
+2.4.1,Contrapiso e=48 mm,m2,150
+2.4.2,Piso cerámico 45x45 cm,m2,118.5
+2.4.3,Piso porcelanato 60x60 cm en sala,m2,31.5
+2.5,ZÓCALOS Y CONTRAZÓCALOS,,
+2.5.1,Zócalo cerámico 30x30 cm en baños,m2,42.6
+2.5.2,Contrazócalo cerámico h=10 cm,m,128.4
+2.6,CARPINTERÍA,,
+2.6.1,Puerta contraplacada de madera,und,7
+2.6.2,Puerta principal de madera cedro,und,1
+2.6.3,Ventana de aluminio con vidrio 6 mm,m2,18.4
+2.7,PINTURA,,
+2.7.1,Pintura látex en muros interiores,m2,385.6
+2.7.2,Pintura látex en muros exteriores,m2,142.3
+2.7.3,Pintura látex en cielorrasos,m2,150
+3,INSTALACIONES SANITARIAS,,
+3.1,DESAGÜE,,
+3.1.1,"Salida de desagüe PVC 2""",pto,8
+3.1.2,"Salida de desagüe PVC 4""",pto,4
+3.1.3,"Tubería PVC SAL 4""",m,36.5
+3.1.4,"Caja de registro 12""x24""",und,3
+3.2,AGUA FRÍA,,
+3.2.1,"Salida de agua fría PVC 1/2""",pto,10
+3.2.2,"Tubería PVC C-10 1/2""",m,48.2
+3.2.3,"Válvula esférica 1/2""",und,4
+3.3,APARATOS SANITARIOS,,
+3.3.1,Inodoro tanque bajo blanco,und,2
+3.3.2,Lavatorio de pared blanco,und,2
+3.3.3,Ducha cromada,und,2
+4,INSTALACIONES ELÉCTRICAS,,
+4.1,SALIDAS,,
+4.1.1,Salida para centro de luz,pto,14
+4.1.2,Salida para tomacorriente doble,pto,18
+4.1.3,Salida para interruptor simple,pto,12
+4.2,CONDUCTORES Y TABLEROS,,
+4.2.1,Cable THW 2.5 mm2,m,320
+4.2.2,Cable THW 4 mm2,m,140
+4.2.3,Tablero de distribución 12 polos,und,1
+4.2.4,Pozo de puesta a tierra,und,1

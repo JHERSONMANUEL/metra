@@ -1,0 +1,27 @@
+[package]
+name = "ui_cronograma"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Metra schedule screen: Gantt, valorizado, supplies, resources, calendar and AI."
+
+[lints]
+workspace = true
+
+[dependencies]
+metra_app = { path = "../../comun/metra_app" }
+metra_comun = { path = "../../../core/comun/metra_comun" }
+metra_datos = { path = "../../../core/comun/metra_datos" }
+metra_cronograma = { path = "../../../core/metra/metra_cronograma" }
+metra_ia = { path = "../../../core/comun/metra_ia" }
+metra_documento = { path = "../../../core/comun/metra_documento" }
+metra_ui = { path = "../../comun/metra_ui" }
+gpui-kit.workspace = true
+rust-i18n.workspace = true
+rustc-hash.workspace = true
+tracing.workspace = true

@@ -1,0 +1,66 @@
+[package]
+name = "metra"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Metra: construction budgets and schedules, native and fast."
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "metra"
+path = "src/main.rs"
+
+[dependencies]
+metra_app = { path = "../../comun/metra_app" }
+ui_presupuesto = { path = "../ui_presupuesto" }
+ui_cronograma = { path = "../ui_cronograma" }
+metra_comun = { path = "../../../core/comun/metra_comun" }
+metra_calc = { path = "../../../core/comun/metra_calc" }
+metra_datos = { path = "../../../core/comun/metra_datos" }
+metra_conexion = { path = "../../../core/comun/metra_conexion" }
+metra_presupuesto = { path = "../../../core/metra/metra_presupuesto" }
+metra_transferencia = { path = "../../../core/metra/metra_transferencia" }
+# Settings → IA (`inicio/ai_settings.rs`) picks models and providers.
+metra_ia = { path = "../../../core/comun/metra_ia" }
+# The look, the forms' pieces and the file helpers, shared with Metra Conversiones.
+metra_ui = { path = "../../comun/metra_ui" }
+# The pipe to Metra Conversiones (`metra_backup::plugin`, used by `proyecto/plugin.rs`).
+metra_backup = { path = "../../../core/comun/metra_backup" }
+# Delphin Express (.sqlite / .dprj) conversions, embedded directly in metra.exe.
+metra_delphin = { path = "../../../core/metra/metra_delphin" }
+# Exporting catalogs to Excel/CSV (`proyecto/catalogs/indices.rs`).
+metra_documento = { path = "../../../core/comun/metra_documento" }
+serde_json.workspace = true
+serde.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "sync", "time", "macros", "fs", "io-util"] }
+gpui-kit.workspace = true
+rustc-hash.workspace = true
+rust-i18n.workspace = true
+tracing.workspace = true
+# Updates (`inicio/update.rs`): the same reqwest as metra_ia's assistants, and the hash
+# that proves a download is the program the channel announced.
+reqwest = { workspace = true, features = ["rustls"] }
+sha2.workspace = true
+mimalloc.workspace = true
+
+[features]
+# Opcional, para probar: GPUI Fast (el fork de Longbridge con optimizaciones de render y layout)
+# en lugar de gpui-pre, a través de gpui-kit. Se compila aparte: `--features fast --target-dir target/fast`.
+fast = ["gpui-kit/gpui-fast"]
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_Threading", "Win32_NetworkManagement_IpHelper"] }
+
+[dev-dependencies]
+metra_app = { path = "../../comun/metra_app", features = ["test-support"] }
+metra_comun = { path = "../../../core/comun/metra_comun", features = ["test-support"] }
+metra_conexion = { path = "../../../core/comun/metra_conexion", features = ["test-support"] }
+# Headless UI tests (`#[gpui_kit::test]`): through gpui-kit, so they follow its backend (`fast` too).
+gpui-kit = { workspace = true, features = ["test-support"] }

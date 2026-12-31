@@ -1,0 +1,29 @@
+[package]
+name = "metra_datos"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Shared budget data model, costing, indexed snapshot, read-only repository and report header."
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json.workspace = true
+serde.workspace = true
+metra_comun = { path = "../metra_comun" }
+metra_calc = { path = "../metra_calc" }
+metra_documento = { path = "../metra_documento" }
+rustc-hash.workspace = true
+hashbrown = { workspace = true, features = ["inline-more"] }
+bumpalo.workspace = true
+parking_lot.workspace = true
+compact_str.workspace = true
+
+[dev-dependencies]
+metra_comun = { path = "../metra_comun", features = ["test-support"] }

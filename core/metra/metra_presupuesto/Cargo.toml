@@ -1,0 +1,41 @@
+[package]
+name = "metra_presupuesto"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Metra budgets: partidas, unit cost analyses, metrados, overheads, polynomial formula and reports."
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["ia", "excel-import"]
+# AI assistants for the budget (`ia/*`): optional so headless/transfer crates skip reqwest + rustls + YAML.
+ia = ["dep:metra_ia"]
+# Excel (`.xlsx`) import (`reportes/table.rs`): optional so non-import crates skip calamine.
+excel-import = ["dep:calamine"]
+
+[dependencies]
+serde.workspace = true
+metra_comun = { path = "../../comun/metra_comun" }
+metra_datos = { path = "../../comun/metra_datos" }
+metra_conexion = { path = "../../comun/metra_conexion" }
+metra_ia = { path = "../../comun/metra_ia", optional = true }
+# Reports are `metra_documento` documents, and data tables its sheets; the budget never prints.
+metra_documento = { path = "../../comun/metra_documento" }
+rustc-hash.workspace = true
+serde_json.workspace = true
+# Excel import (`reportes/sheet.rs`).
+calamine = { workspace = true, optional = true }
+
+[dev-dependencies]
+metra_comun = { path = "../../comun/metra_comun", features = ["test-support"] }
+metra_conexion = { path = "../../comun/metra_conexion", features = ["test-support"] }
+# Report tests write PDF and Excel to check what comes out.
+metra_impresion_core = { path = "../../impresion/metra_impresion_core", features = ["pdf", "excel"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

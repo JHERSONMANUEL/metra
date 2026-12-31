@@ -1,0 +1,45 @@
+[package]
+name = "metra_app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "What Metra screens share: project context, printing, review before printing, AI chat, settings, i18n."
+
+[lints]
+workspace = true
+
+[dependencies]
+metra_comun = { path = "../../../core/comun/metra_comun" }
+metra_calc = { path = "../../../core/comun/metra_calc" }
+metra_datos = { path = "../../../core/comun/metra_datos" }
+metra_conexion = { path = "../../../core/comun/metra_conexion" }
+metra_ia = { path = "../../../core/comun/metra_ia", optional = true }
+metra_ui = { path = "../metra_ui" }
+metra_documento = { path = "../../../core/comun/metra_documento" }
+metra_impresion_core = { path = "../../../core/impresion/metra_impresion_core", features = ["full"] }
+gpui-kit.workspace = true
+log.workspace = true
+rust-i18n.workspace = true
+rustc-hash.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "sync", "time", "process", "io-util"] }
+tracing.workspace = true
+
+[features]
+default = ["ia"]
+ia = ["dep:metra_ia"]
+test-support = []
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Security_Cryptography"] }
+
+[dev-dependencies]
+metra_comun = { path = "../../../core/comun/metra_comun", features = ["test-support"] }
+metra_conexion = { path = "../../../core/comun/metra_conexion", features = ["test-support"] }
+metra_presupuesto = { path = "../../../core/metra/metra_presupuesto" }
