@@ -1,75 +1,99 @@
+<div align="center">
+
 # Metra
 
-**Metra** es una aplicación nativa de alto rendimiento escrita en **Rust** para la elaboración, análisis, programación y control de **presupuestos y cronogramas de obra** en ingeniería civil y construcción.
+**Software libre y nativo en Rust para presupuestos y cronogramas de obra.**
+
+[![Licencia: GPL v3](https://img.shields.io/badge/Licencia-GPLv3-blue.svg)](LICENSE)
+[![Versión](https://img.shields.io/badge/Versión-2026.9.7-2563eb)](https://github.com/JHERSONMANUEL/metra/releases/latest)
+[![Rust](https://img.shields.io/badge/Rust-1.101%2B%20%C2%B7%20Edition%202024-b7410e)](https://www.rust-lang.org/)
+[![Base de datos: Turso](https://img.shields.io/badge/BD-Turso%20(Rust%20puro)-10b981)](https://turso.tech/)
+[![Plataforma](https://img.shields.io/badge/Plataforma-Windows%20x64-0078d4)](https://github.com/JHERSONMANUEL/metra/releases/latest)
+
+[Descargar última versión](https://github.com/JHERSONMANUEL/metra/releases/latest) · [Arquitectura](ARQUITECTURA.md) · [Formato CSV](ejemplos/FORMATO_CSV.md) · [Licencia GPL v3](LICENSE)
+
+</div>
 
 ---
 
-## ¿Para qué sirve y cuál es su objetivo?
+**Metra** es una aplicación de escritorio de alto rendimiento escrita en **Rust** para la elaboración, análisis, programación y control de **presupuestos y cronogramas de obra** en ingeniería civil y construcción.
 
-En proyectos de construcción, los ingenieros de costos y presupuestos suelen depender de herramientas pesadas, fragmentadas o basadas en tecnologías antiguas que separan el presupuesto del cronograma y dificultan la interoperabilidad.
+Nace con el objetivo de ofrecer una herramienta **rápida, moderna, abierta y autocontenida** que unifique en un solo lugar el presupuesto, los análisis de costos unitarios (ACU), los metrados, el cronograma Gantt, la ruta crítica, la curva S y la generación de reportes para expediente técnico.
 
-El objetivo de **Metra** es ofrecer una plataforma **rápida, moderna, autocontenida y multiplataforma** que unifique todo el flujo técnico del proyecto:
+---
 
-- **Velocidad nativa real:** Cálculos instantáneos de partidas, análisis de costos unitarios (ACU), insumos y ruta crítica sin congelar la interfaz.
-- **Un solo flujo de trabajo:** Conecta directamente el presupuesto de obra con el cronograma Gantt, el valorizado, la curva S, los insumos y la generación de reportes finales.
-- **Cero dependencias externas en Windows:** Se distribuye como un único ejecutable nativo (`metra.exe`) que no requiere instalar *runtimes*, Visual C++ Redistributable ni bases de datos aparte.
-- **Trabajo local y en la nube:** Funciona 100 % offline con base de datos embebida **Turso** (compatible con SQLite en Rust puro) y soporta sincronización con **Turso Cloud** para trabajo colaborativo.
+## Trabajo local y colaborativo con Turso (Rust puro)
+
+Metra utiliza **[Turso](https://turso.tech/)**, una base de datos moderna compatible con SQLite **escrita completamente en Rust**, lo que permite trabajar tanto de forma individual como en equipo sin perder velocidad:
+
+- **Uso 100 % local (offline-first):** Funciona sin conexión a internet y sin instalar servidores, motores de base de datos ni dependencias externas. Tus proyectos se guardan localmente en tu equipo con acceso instantáneo.
+- **Trabajo colaborativo en equipo:** Gracias a la sincronización embebida con **Turso Cloud**, varios ingenieros pueden colaborar sobre los mismos proyectos con sincronización bilateral, manteniendo la fluidez de una base local incluso si la conexión es inestable.
+- **Cero dependencias externas en Windows:** Se distribuye como un único ejecutable nativo (`metra.exe`) que no requiere Visual C++ Redistributable ni *runtimes* adicionales.
 
 ---
 
 ## Funcionalidades Principales
 
 ### 1. Presupuestos de Obra
-- **Hoja de presupuesto jerárquica:** Títulos, subtítulos, partidas, metrados y cálculo automático de parciales y subtotales.
-- **Análisis de Costos Unitarios (ACU):** Mano de obra, materiales, equipos y subpartidas con actualización en tiempo real.
-- **Metrados y acero:** Hojas de metrados detallados y cálculo de acero por partida, además de especificaciones técnicas.
+- **Hoja de presupuesto jerárquica:** Títulos, subtítulos, partidas, metrados y cálculo automático de parciales y subtotales en tiempo real.
+- **Análisis de Costos Unitarios (ACU):** Mano de obra, materiales, equipos y subpartidas anidadas con actualización inmediata.
+- **Metrados y acero:** Hojas de metrados detallados, cálculo de acero por partida y especificaciones técnicas.
 - **Insumos, Gastos Generales y Pie de Presupuesto:** Relación consolidada de insumos, estructura de gastos generales, utilidades e impuestos.
 - **Fórmula Polinómica:** Agrupamiento de índices unificados y validación de coeficientes.
-- **Portapapeles inteligente:** Copiado y pegado de partidas/estructuras incluso entre proyectos o bases de datos distintas.
+- **Portapapeles inteligente:** Copiado y pegado de partidas y estructuras completas incluso entre distintos proyectos o bases de datos.
 
 ### 2. Cronograma y Programación
-- **Diagrama de Gantt y Ruta Crítica (CPM/PERT):** Dependencias entre tareas, holguras y ajuste automático de plazo.
-- **Calendarios laborales:** Gestión de días hábiles, feriados y jornadas.
-- **Cronograma valorizado y programación de insumos:** Distribución económica por periodo (curva S), adquisiciones y recursos diarios.
+- **Diagrama de Gantt y Ruta Crítica (CPM/PERT):** Dependencias entre tareas, holguras y ajuste automático al plazo contractual.
+- **Calendarios laborales:** Gestión de días hábiles, jornadas y feriados.
+- **Cronograma valorizado y programación de insumos:** Distribución económica por periodo (**curva S**), adquisiciones y recursos diarios.
 - **Exportación a MS Project:** Generación de archivos XML compatibles con Microsoft Project.
 
-### 3. Reportes, Intercambio e Interoperabilidad
-- **PDF vectoriales nativos:** Generación de reportes listos para expediente técnico mediante `krilla` (sin depender de navegadores ni motores externos).
+### 3. Reportes e Interoperabilidad
+- **PDF vectoriales nativos:** Reportes listos para expediente técnico generados con `krilla`, sin depender de navegadores ni motores externos.
 - **Excel (`.xlsx`) y CSV:** Exportación formateada con `rust_xlsxwriter` e importación desde Excel/CSV (ver [`ejemplos/FORMATO_CSV.md`](ejemplos/FORMATO_CSV.md)).
-- **Formato propio `.metra`:** Respaldo e intercambio completo de proyectos (presupuesto + cronograma) comprimido con `zstd`.
-- **Compatibilidad con Delphin Express:** Importación desde `.sqlite` y lectura/exportación de archivos `.dprj` integrada directamente en la aplicación.
+- **Formato `.metra`:** Respaldo e intercambio completo de proyectos (presupuesto + cronograma) comprimido con `zstd`.
+- **Compatibilidad con Delphin Express:** Importación desde `.sqlite` y lectura/exportación de archivos `.dprj`.
 
 ### 4. Asistentes de IA y Experiencia de Usuario
-- **Asistentes de IA contextuales:** Soporte integrado para presupuesto y cronograma con propuestas estructuradas y memoria por proyecto.
-- **Interfaz nativa con pestañas:** Tema claro/oscuro, tablas redimensionables de alto rendimiento, auto-actualizador con verificación SHA-256 e idioma español/inglés.
+- **Asistentes de IA contextuales:** Apoyo para presupuesto y cronograma basado en propuestas estructuradas (nada se modifica sin tu confirmación) y memoria por proyecto.
+- **Interfaz nativa rápida (`gpui-kit`):** Pestañas estilo CAD, tema claro/oscuro, tablas redimensionables de alto rendimiento, auto-actualizador con verificación SHA-256 e idioma español/inglés.
 
 ---
 
-## Plataformas y Estado Actual
+## Descarga rápida (Windows x64)
 
-Metra comparte un único núcleo de negocio en Rust (`core/`, 12 crates sin UI) sobre una interfaz nativa de escritorio (`ui/`):
+Si solo quieres usar **Metra** sin compilar nada, descarga la última versión desde [GitHub Releases](https://github.com/JHERSONMANUEL/metra/releases/latest):
 
-| Plataforma | Rama UI | Tecnología | Estado |
+- **`Metra-Setup-<versión>.exe`**: Instalador de Windows (instalación por usuario, sin requerir permisos de administrador).
+- **`Metra-<versión>-portable.zip`**: Versión portable lista para descomprimir y ejecutar.
+
+---
+
+## Plataformas
+
+Metra separa estrictamente su núcleo de negocio en Rust (`core/`, 12 crates sin interfaz) de la capa visual (`ui/`):
+
+| Plataforma | Interfaz | Tecnología | Estado |
 | :--- | :--- | :--- | :--- |
-| **Windows (x64)** | Escritorio dedicado (`ui/metra/desktop`) | `gpui-kit` | **Activo** (binario único `metra.exe` + instalador) |
-| **macOS / Linux** | Escritorio dedicado | `gpui-kit` | *Planificado* |
+| **Windows (x64)** | Escritorio nativo (`ui/metra/desktop`) | `gpui-kit` | **Activo** (instalador `.exe` y ZIP portable) |
+| **macOS / Linux** | Escritorio nativo | `gpui-kit` | *Planificado* |
 
 ---
 
-## Desarrollo, Pruebas y Empaquetado
+## Compilar desde el código fuente
 
 ### Requisitos previos
-- **Rust** `1.100.0` o superior (Edition `2024`, toolchain `x86_64-pc-windows-msvc` en Windows).
+- **Rust** `1.101.0` o superior (Edition `2024`, toolchain `x86_64-pc-windows-msvc` en Windows).
 - **Visual Studio Build Tools** (MSVC) para compilar dependencias nativas en Windows.
 - **Inno Setup 6** *(opcional, para generar el instalador `.exe`)*: `winget install JRSoftware.InnoSetup`.
 
-### Comandos principales (Escritorio `gpui-kit`)
+### Comandos principales
 
 ```powershell
 # Ejecutar en modo desarrollo
 cargo run
 
-# Verificación estricta de todos los crates del workspace (0 warnings)
+# Verificación estricta de todo el workspace (0 warnings)
 cargo clippy --workspace -- -D warnings
 
 # Ejecutar pruebas del workspace
@@ -82,22 +106,24 @@ cargo build --release -p metra
 .\release\release.ps1
 ```
 
-### Artefactos de distribución (`release/dist/`)
+---
 
-Al ejecutar `.\release\release.ps1` se generan automáticamente:
-- `Metra-Setup-<versión>.exe`: Instalador de Windows con compresión LZMA2 Ultra64 (instalación por usuario sin requerir privilegios de administrador).
-- `Metra-<versión>-portable.zip`: Versión portable lista para descomprimir y ejecutar.
-- `latest.json`: Manifiesto con versión y hash SHA-256 de `metra.exe` para el auto-actualizador.
+## Cómo contribuir
+
+**Metra** es un proyecto abierto y toda colaboración es bienvenida, tanto desde la ingeniería civil como desde el desarrollo de software:
+
+- **Ingenieros y usuarios:** prueba la aplicación, reporta errores, sugiere mejoras o comparte casos reales de presupuestos y cronogramas abriendo un [Issue](https://github.com/JHERSONMANUEL/metra/issues).
+- **Desarrolladores (Rust / GPUI / Turso):** revisa [`ARQUITECTURA.md`](ARQUITECTURA.md) para conocer la estructura del workspace y envía un *Pull Request*.
 
 ---
 
 ## Documentación Técnica
 
-- [**ARQUITECTURA.md**](ARQUITECTURA.md): Arquitectura completa, organización del monorepo, catálogo de crates, grafo de dependencias y reglas de diseño.
+- [**ARQUITECTURA.md**](ARQUITECTURA.md): Organización del monorepo, catálogo de crates, grafo de dependencias y reglas de diseño.
 - [**ejemplos/FORMATO_CSV.md**](ejemplos/FORMATO_CSV.md): Especificación del formato CSV para importación de presupuestos.
 
 ---
 
 ## Licencia
 
-Este proyecto está licenciado bajo la **GNU General Public License v3.0 (GPL-3.0)**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+Este proyecto es software libre bajo la licencia **GNU General Public License v3.0 (GPL-3.0)**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
