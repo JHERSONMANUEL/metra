@@ -5,7 +5,7 @@
 **Software libre y nativo en Rust para presupuestos y cronogramas de obra.**
 
 [![Licencia: GPL v3](https://img.shields.io/badge/Licencia-GPLv3-blue.svg)](LICENSE)
-[![Versión](https://img.shields.io/badge/Versión-2026.9.7-2563eb)](https://github.com/JHERSONMANUEL/metra/releases/latest)
+[![Versión](https://img.shields.io/badge/Versión-2026.9.8-2563eb)](https://github.com/JHERSONMANUEL/metra/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-1.101%2B%20%C2%B7%20Edition%202024-b7410e)](https://www.rust-lang.org/)
 [![Base de datos: Turso](https://img.shields.io/badge/BD-Turso%20(Rust%20puro)-10b981)](https://turso.tech/)
 [![Plataforma](https://img.shields.io/badge/Plataforma-Windows%20x64-0078d4)](https://github.com/JHERSONMANUEL/metra/releases/latest)

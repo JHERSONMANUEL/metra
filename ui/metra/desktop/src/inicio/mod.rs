@@ -9,6 +9,7 @@
 mod ai_settings;
 mod appearance;
 mod commands;
+mod demo;
 pub(crate) mod layout;
 mod palette;
 mod session;
@@ -265,6 +266,15 @@ impl Home {
             let _ = this.update(cx, |this, cx| this.check_updates(true, cx));
         })
         .detach();
+        // First run (no saved config yet): connect automatically to the built-in sample workspace
+        // so the app opens ready to explore instead of starting disconnected.
+        #[cfg(not(test))]
+        if saved.is_none() {
+            cx.spawn(async move |this, cx| {
+                let _ = this.update(cx, |this, cx| this.bootstrap_demo_workspace(cx));
+            })
+            .detach();
+        }
         let replica_dir = saved.as_ref().and_then(|c| c.replica_dir.clone()).filter(|s| !s.trim().is_empty());
         let external_catalog_active = saved
             .as_ref()

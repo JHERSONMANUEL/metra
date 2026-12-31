@@ -66,7 +66,7 @@ pub enum Source {
 /// The jornadas of its cuadrilla a partida needs: metrado ÷ rendimiento; none without both.
 pub fn jornadas(item: &BudgetItem) -> Option<f64> {
     let (metrado, productivity) = (item.total_quantity.get(), item.productivity.get());
-    (metrado > 0. && productivity > 0.).then(|| metrado / productivity)
+    (metrado > 0. && productivity > 0.).then_some(metrado / productivity)
 }
 
 /// A partida's working days and where they come from.

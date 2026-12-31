@@ -439,7 +439,7 @@ impl Budget {
                 if input.type_id == input_type.id && found(at) {
                     let partial = costs.get(&input.id).copied().unwrap_or(0.);
                     let price = rounded(input.price.get(), MONEY);
-                    let quantity = (price > 0. && !is_percent_of_labor(&input.unit_name)).then(|| partial / price);
+                    let quantity = (price > 0. && !is_percent_of_labor(&input.unit_name)).then_some(partial / price);
                     subtotal += partial;
                     group_entries.push((at, quantity, partial));
                 }

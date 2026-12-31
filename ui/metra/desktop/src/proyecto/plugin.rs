@@ -159,6 +159,7 @@ struct ListRow {
 }
 
 impl ListRow {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         name: String,
         detail: String,
@@ -241,6 +242,7 @@ pub(crate) struct ConversionView {
 }
 
 impl ConversionView {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         task: Task,
         scope: BackupScope,

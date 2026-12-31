@@ -1,6 +1,6 @@
 //! «Inicio»: where the app starts and its logo leads. At a glance: the way back to the work
-//! (the projects of the database, the project left open, or the last place to reconnect), the
-//! connection, the version and what is new in it.
+//! (the projects of the database, the project left open, or the last place to reconnect), what
+//! Metra can do, links to GitHub, and live update status.
 
 use rust_i18n::t;
 
@@ -18,8 +18,8 @@ use gpui_kit::{
 };
 
 impl Home {
-    /// The way back to the work and the connection; the version and what is new sit right beside
-    /// the Metra wordmark (`version_chip`).
+    /// The way back to the work, a concise overview of Metra's capabilities, and direct links
+    /// to GitHub and updates.
     pub(crate) fn welcome(&self, cx: &mut Context<Self>) -> Div {
         let (fg, muted) = (cx.theme().foreground, cx.theme().muted_foreground);
         let version = self.version_chip(cx);
@@ -31,12 +31,12 @@ impl Home {
             .pb_2()
             .child(
                 div()
-                    .size(px(128.))
+                    .size(px(116.))
                     .flex_none()
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(img(crate::comun::app_assets::BRAND_HERO_ICON_PATH).size(px(128.))),
+                    .child(img(crate::comun::app_assets::BRAND_HERO_ICON_PATH).size(px(116.))),
             )
             .child(
                 div()
@@ -48,18 +48,18 @@ impl Home {
                             .flex()
                             .items_center()
                             .gap_3p5()
-                            .child(div().text_size(px(56.)).line_height(px(58.)).font_bold().text_color(fg).child("metra"))
+                            .child(div().text_size(px(52.)).line_height(px(54.)).font_bold().text_color(fg).child("metra"))
                             .child(version),
                     )
-                    .child(div().text_xl().font_medium().text_color(fg.opacity(0.88)).child("Gestión de proyectos civiles"))
-                    .child(div().text_sm().text_color(muted).child("Tus obras, tu conexión y el control total de tus proyectos en un solo lugar.")),
+                    .child(div().text_xl().font_medium().text_color(fg.opacity(0.88)).child(t!("welcome.tagline")))
+                    .child(div().text_sm().text_color(muted).max_w(px(520.)).child(t!("welcome.subtitle"))),
             );
 
         let quick_actions = div()
             .flex()
             .flex_col()
             .gap_3()
-            .child(div().text_xs().font_semibold().text_color(muted).child("ACCIONES RÁPIDAS"))
+            .child(div().text_xs().font_semibold().text_color(muted).child(t!("welcome.quick_actions")))
             .child(self.quick_way_back(cx));
 
         div()
@@ -67,14 +67,14 @@ impl Home {
             .flex_col()
             .gap_8()
             .w_full()
-            .max_w(px(1160.))
+            .max_w(px(1080.))
             .mx_auto()
             .child(brand)
             .child(quick_actions)
-            .child(self.capabilities_section(cx))
+            .child(self.overview_section(cx))
     }
 
-    /// Vibrant primary quick-action card: resume last server/project, jump straight to Proyectos,
+    /// Primary quick-action card: resume last server/project, jump straight to Proyectos,
     /// or open the unified connection setup when starting fresh.
     fn quick_way_back(&self, cx: &mut Context<Self>) -> Div {
         let theme = cx.theme();
@@ -142,7 +142,7 @@ impl Home {
                 .text_sm()
                 .font_semibold()
                 .shadow_xs()
-                .when(!self.status.busy, |b| b.cursor_pointer().hover(|b| b.bg(white.opacity(0.92))).on_click(cx.listener(move |this, _, _, cx| on_click(this, cx))))
+                .when(!self.status.busy, |b| b.hover(|b| b.bg(white.opacity(0.92))).on_click(cx.listener(move |this, _, _, cx| on_click(this, cx))))
                 .child(label)
                 .child(Icon::new(IconName::ArrowRight).size_4())
         };
@@ -152,13 +152,8 @@ impl Home {
                 let btn = white_btn("welcome-quick-reconnect", t!("actions.reconnect").to_string(), |this, cx| this.connect_saved(cx));
                 return card_shell(t!("launcher.resume_title").to_string(), place, btn, None);
             }
-            let btn = white_btn("welcome-quick-connect", "Conectar".to_owned(), |this, cx| this.navigate(Page::Database, cx));
-            return card_shell(
-                "Elige tu espacio de trabajo".to_owned(),
-                "Abre una carpeta local o conéctate a Turso Cloud.".to_owned(),
-                btn,
-                None,
-            );
+            let btn = white_btn("welcome-quick-connect", t!("welcome.connect_btn").to_string(), |this, cx| this.navigate(Page::Database, cx));
+            return card_shell(t!("welcome.connect_title").to_string(), t!("welcome.connect_hint").to_string(), btn, None);
         };
         let Some(database) = &session.database else {
             let btn = white_btn("welcome-quick-pick", t!("welcome.pick").to_string(), |this, cx| this.show_side(super::Side::Namespaces, cx));
@@ -179,7 +174,6 @@ impl Home {
                 .bg(white.opacity(0.14))
                 .text_sm()
                 .text_color(white)
-                .cursor_pointer()
                 .hover(|row| row.bg(white.opacity(0.22)))
                 .child(Icon::new(IconName::Building2).size_4().flex_none())
                 .child(div().flex_none().text_color(soft_white).child(t!("welcome.continue_project")))
@@ -195,62 +189,193 @@ impl Home {
         card_shell(t!("welcome.projects_title").to_string(), t!("welcome.projects_hint", database = database).to_string(), btn, open)
     }
 
-    /// Overview 3×2 grid of Metra's engineering modules under the quick actions.
-    fn capabilities_section(&self, cx: &App) -> Div {
-        use metra_ui::estilo::icons;
+    /// Two-column editorial overview: what Metra can do (left) and open-source / GitHub links
+    /// + update controls (right), using semantic theme tokens and calm hierarchy.
+    fn overview_section(&self, cx: &mut Context<Self>) -> Div {
+        div()
+            .flex()
+            .flex_wrap()
+            .items_stretch()
+            .gap_5()
+            .child(self.about_panel(cx))
+            .child(self.community_panel(cx))
+    }
+
+    fn about_panel(&self, cx: &App) -> Div {
         let theme = cx.theme();
-        let header = div().text_xs().font_semibold().text_color(theme.muted_foreground).child("MÓDULOS DE PROYECTO");
-        let tile = |visual: icons::ModuleVisual, title: &'static str, hint: &'static str| {
-            let badge = div()
-                .size_11()
-                .flex_none()
-                .rounded_xl()
-                .bg(rgb(visual.color))
-                .text_color(gpui_kit::white())
-                .shadow_xs()
+        let (fg, muted, border, primary) = (theme.foreground, theme.muted_foreground, theme.border, theme.primary);
+        let items = [
+            (t!("welcome.cap_budget_title"), t!("welcome.cap_budget_desc")),
+            (t!("welcome.cap_schedule_title"), t!("welcome.cap_schedule_desc")),
+            (t!("welcome.cap_turso_title"), t!("welcome.cap_turso_desc")),
+            (t!("welcome.cap_reports_title"), t!("welcome.cap_reports_desc")),
+        ];
+
+        let mut list = div().flex().flex_col();
+        for (index, (title, desc)) in items.into_iter().enumerate() {
+            let row = div()
                 .flex()
-                .items_center()
-                .justify_center()
-                .child(Icon::new(visual.icon).size_5());
-            div()
-                .flex()
-                .flex_1()
-                .min_w(px(320.))
-                .flex_col()
-                .gap_3p5()
-                .p_6()
-                .rounded_2xl()
-                .border_1()
-                .border_color(theme.border)
-                .bg(theme.background)
-                .shadow_xs()
-                .hover(|c| c.border_color(theme.primary.opacity(0.35)))
+                .items_start()
+                .gap_3()
+                .py_3()
+                .when(index > 0, |row| row.border_t_1().border_color(border.opacity(0.6)))
+                .child(Icon::new(IconName::Check).size_4().text_color(primary).mt_0p5().flex_none())
                 .child(
                     div()
                         .flex()
-                        .items_center()
-                        .gap_3p5()
-                        .child(badge)
-                        .child(div().text_base().font_semibold().text_color(theme.foreground).child(title)),
-                )
-                .child(div().text_sm().text_color(theme.muted_foreground).child(hint))
-        };
-        let row = |a: Div, b: Div, c: Div| div().flex().flex_wrap().gap_4().child(a).child(b).child(c);
+                        .flex_col()
+                        .flex_1()
+                        .min_w_0()
+                        .gap_0p5()
+                        .child(div().text_sm().font_semibold().text_color(fg).child(title))
+                        .child(div().text_sm().text_color(muted).child(desc)),
+                );
+            list = list.child(row);
+        }
+
         div()
             .flex()
+            .flex_1()
+            .min_w(px(360.))
             .flex_col()
-            .gap_3p5()
-            .child(header)
-            .child(row(
-                tile(icons::METRADOS, "Metrados", "Planillas por partida, metrado de acero y cálculo automático."),
-                tile(icons::PRESUPUESTO, "Presupuestos", "Partidas, análisis de costos unitarios, insumos y gastos generales."),
-                tile(icons::CRONOGRAMA, "Cronogramas", "Gantt, ruta crítica, recursos, curva S y cronograma valorizado."),
-            ))
-            .child(row(
-                tile(icons::FORMULA, "Fórmula polinómica", "Índices unificados, monomios y pie de presupuesto."),
-                tile(icons::REPORTES, "Reportes y Delphin", "Exporta a PDF, Excel, MS Project y convierte archivos Delphin."),
-                tile(icons::UTILITARIOS, "Utilitarios", "Herramientas complementarias, catálogos compartidos y formatos."),
-            ))
+            .gap_2()
+            .p_6()
+            .rounded_2xl()
+            .border_1()
+            .border_color(border)
+            .bg(theme.background)
+            .child(div().text_xs().font_semibold().text_color(muted).child(t!("welcome.about_title")))
+            .child(list)
+    }
+
+    fn community_panel(&self, cx: &mut Context<Self>) -> Div {
+        let theme = cx.theme();
+        let (fg, muted, border, secondary) = (theme.foreground, theme.muted_foreground, theme.border, theme.secondary);
+
+        let ext_link = |id: &'static str, icon: IconName, title: String, hint: String, url: &'static str| {
+            div()
+                .id(id)
+                .flex()
+                .items_center()
+                .gap_3()
+                .px_3()
+                .py_2p5()
+                .rounded_lg()
+                .border_1()
+                .border_color(border)
+                .cursor_pointer()
+                .hover(move |row| row.bg(secondary))
+                .on_click(move |_, _, cx| cx.open_url(url))
+                .child(Icon::new(icon).size_4().text_color(muted).flex_none())
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .flex_1()
+                        .min_w_0()
+                        .child(div().text_sm().font_medium().text_color(fg).truncate().child(title))
+                        .child(div().text_xs().text_color(muted).truncate().child(hint)),
+                )
+                .child(Icon::new(IconName::ExternalLink).size_3p5().text_color(muted).flex_none())
+        };
+
+        let found = matches!(self.updates.state, UpdateState::Available(_) | UpdateState::Installing(_) | UpdateState::Installed(_));
+        let update_btn = if found {
+            Button::new("welcome-see-update")
+                .primary()
+                .small()
+                .icon(IconName::ArrowUp)
+                .label(t!("launcher.see_update"))
+                .on_click(cx.listener(|this, _, _, cx| this.navigate(Page::Settings, cx)))
+        } else {
+            Button::new("welcome-check-updates")
+                .outline()
+                .small()
+                .icon(IconName::RefreshCw)
+                .label(t!("settings.check_updates"))
+                .disabled(self.updates.working())
+                .on_click(cx.listener(|this, _, _, cx| this.check_updates(false, cx)))
+        };
+
+        let update_note = match &self.updates.state {
+            UpdateState::Checking => Some((t!("settings.checking_updates").to_string(), false)),
+            UpdateState::UpToDate => Some((t!("settings.up_to_date", version = update::CURRENT).to_string(), false)),
+            UpdateState::Available(release) => Some((t!("launcher.update_available", version = release.version.clone()).to_string(), false)),
+            UpdateState::Installing(_) => Some((t!("settings.installing_update").to_string(), false)),
+            UpdateState::Installed(version) => Some((t!("settings.update_installed", version = version).to_string(), false)),
+            UpdateState::Failed(error) => Some((error.clone(), true)),
+            UpdateState::Idle => None,
+        };
+
+        div()
+            .flex()
+            .flex_1()
+            .min_w(px(320.))
+            .max_w(px(420.))
+            .flex_col()
+            .justify_between()
+            .gap_4()
+            .p_6()
+            .rounded_2xl()
+            .border_1()
+            .border_color(border)
+            .bg(theme.background)
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_3()
+                    .child(div().text_xs().font_semibold().text_color(muted).child(t!("welcome.community_title")))
+                    .child(div().text_sm().text_color(muted).child(t!("welcome.community_desc")))
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap_2()
+                            .child(ext_link(
+                                "welcome-link-github",
+                                IconName::GitBranch,
+                                t!("welcome.link_github").to_string(),
+                                t!("welcome.link_github_hint").to_string(),
+                                update::REPOSITORY_URL,
+                            ))
+                            .child(ext_link(
+                                "welcome-link-releases",
+                                IconName::Download,
+                                t!("welcome.link_releases").to_string(),
+                                t!("welcome.link_releases_hint").to_string(),
+                                update::RELEASES_URL,
+                            ))
+                            .child(ext_link(
+                                "welcome-link-issues",
+                                IconName::Globe,
+                                t!("welcome.link_issues").to_string(),
+                                t!("welcome.link_issues_hint").to_string(),
+                                update::ISSUES_URL,
+                            )),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .pt_3()
+                    .border_t_1()
+                    .border_color(border.opacity(0.6))
+                    .children(update_note.map(|(text, failed)| {
+                        div().text_xs().text_color(if failed { theme.danger } else { muted }).child(text)
+                    }))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .justify_between()
+                            .gap_3()
+                            .child(div().text_xs().text_color(muted).child(t!("welcome.license_note")))
+                            .child(update_btn),
+                    ),
+            )
     }
 
     /// By the logo: the version running and how the update check went; a click shows what is

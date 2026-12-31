@@ -22,6 +22,12 @@ use sha2::{Digest, Sha256};
 /// The version this program is.
 pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
 
+/// Public GitHub repository and release endpoints.
+pub const REPOSITORY_URL: &str = "https://github.com/JHERSONMANUEL/metra";
+pub const RELEASES_URL: &str = "https://github.com/JHERSONMANUEL/metra/releases";
+pub const ISSUES_URL: &str = "https://github.com/JHERSONMANUEL/metra/issues";
+pub const DEFAULT_CHANNEL: &str = "https://github.com/JHERSONMANUEL/metra/releases/latest/download/latest.json";
+
 /// What a channel says about the latest version.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Release {
@@ -41,13 +47,15 @@ fn settings_path() -> PathBuf {
     crate::comun::config::config_path().with_file_name("update.json")
 }
 
-/// The saved channel, else the one built in (`METRA_UPDATE_URL` when compiling), else none.
+/// The saved channel, else the one built in (`METRA_UPDATE_URL` when compiling), else the
+/// official GitHub Releases manifest.
 pub fn channel() -> Option<String> {
     std::fs::read_to_string(settings_path())
         .ok()
         .and_then(|raw| serde_json::from_str::<Settings>(raw.trim_start_matches('\u{feff}')).ok())
         .and_then(|settings| settings.channel)
         .or_else(|| option_env!("METRA_UPDATE_URL").map(str::to_owned))
+        .or_else(|| Some(DEFAULT_CHANNEL.to_owned()))
         .filter(|channel| !channel.trim().is_empty())
 }
 
@@ -181,6 +189,7 @@ fn secure(url: &str) -> Result<(), String> {
 }
 
 fn manifest(body: &[u8]) -> Result<Release, String> {
+    let body = body.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(body);
     let release: Release = serde_json::from_slice(body).map_err(|error| t!("update.bad_manifest", error = error).to_string())?;
     let hash = release.sha256.trim();
     if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -281,6 +290,9 @@ mod tests {
         let good = format!(r#"{{"version":"0.2.0","url":"https://x/metra.exe","sha256":"{HELLO_SHA}"}}"#);
         let release = manifest(good.as_bytes()).unwrap();
         assert_eq!((release.version.as_str(), release.notes.as_str()), ("0.2.0", ""));
+        let mut with_bom = vec![0xEF, 0xBB, 0xBF];
+        with_bom.extend_from_slice(good.as_bytes());
+        assert_eq!(manifest(&with_bom).unwrap().version, "0.2.0");
         assert!(manifest(br#"{"version":"0.2.0","url":"https://x/metra.exe","sha256":"abc"}"#).is_err());
         assert!(manifest(b"<html>not found</html>").is_err());
     }

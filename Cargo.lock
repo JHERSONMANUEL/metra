@@ -5015,7 +5015,7 @@ dependencies = [
 
 [[package]]
 name = "metra"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "gpui-kit",
  "metra_app",
@@ -5046,7 +5046,7 @@ dependencies = [
 
 [[package]]
 name = "metra_app"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "gpui-kit",
  "log",
@@ -5070,7 +5070,7 @@ dependencies = [
 
 [[package]]
 name = "metra_backup"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "serde",
  "serde_json",
@@ -5079,11 +5079,11 @@ dependencies = [
 
 [[package]]
 name = "metra_calc"
-version = "2026.9.7"
+version = "2026.9.8"
 
 [[package]]
 name = "metra_comun"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "compact_str",
  "hashbrown 0.17.2",
@@ -5100,7 +5100,7 @@ dependencies = [
 
 [[package]]
 name = "metra_conexion"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "argon2",
  "metra_calc",
@@ -5118,7 +5118,7 @@ dependencies = [
 
 [[package]]
 name = "metra_cronograma"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "hashbrown 0.17.2",
  "metra_calc",
@@ -5134,7 +5134,7 @@ dependencies = [
 
 [[package]]
 name = "metra_datos"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "bumpalo",
  "compact_str",
@@ -5150,7 +5150,7 @@ dependencies = [
 
 [[package]]
 name = "metra_delphin"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "metra_backup",
  "metra_calc",
@@ -5161,7 +5161,7 @@ dependencies = [
 
 [[package]]
 name = "metra_documento"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "serde",
  "serde_json",
@@ -5169,7 +5169,7 @@ dependencies = [
 
 [[package]]
 name = "metra_ia"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "metra_comun",
  "metra_datos",
@@ -5184,7 +5184,7 @@ dependencies = [
 
 [[package]]
 name = "metra_impresion_core"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "krilla",
  "metra_documento",
@@ -5194,7 +5194,7 @@ dependencies = [
 
 [[package]]
 name = "metra_presupuesto"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "calamine",
  "metra_comun",
@@ -5211,7 +5211,7 @@ dependencies = [
 
 [[package]]
 name = "metra_transferencia"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "metra_backup",
  "metra_comun",
@@ -5227,7 +5227,7 @@ dependencies = [
 
 [[package]]
 name = "metra_ui"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "gpui-kit",
  "rustc-hash 2.1.5",
@@ -9092,7 +9092,7 @@ dependencies = [
 
 [[package]]
 name = "ui_cronograma"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "gpui-kit",
  "metra_app",
@@ -9109,7 +9109,7 @@ dependencies = [
 
 [[package]]
 name = "ui_presupuesto"
-version = "2026.9.7"
+version = "2026.9.8"
 dependencies = [
  "gpui-kit",
  "metra_app",

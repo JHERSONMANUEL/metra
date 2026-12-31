@@ -26,7 +26,7 @@ pub struct Supply {
 impl Supply {
     /// How much of it an amount buys; none when it has no price or is priced as a percentage.
     pub fn quantity(&self, amount: f64) -> Option<f64> {
-        (self.price > 0. && !is_percent_of_labor(&self.unit)).then(|| amount / self.price)
+        (self.price > 0. && !is_percent_of_labor(&self.unit)).then_some(amount / self.price)
     }
 }
 

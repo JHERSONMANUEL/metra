@@ -441,9 +441,9 @@ async fn write(repository: &BudgetRepository, mut file: ProjectFile) -> Result<(
     // Yields, specs and measurements — collected for the single bulk transaction.
     let current_items: HashMap<&RecordId, (f64, f64)> = snapshot.items.iter().map(|item| (&item.id, (item.productivity.get(), item.hours_per_day.get()))).collect();
     let mut details = Vec::new();
-    let mut push_detail = |id: &RecordId, productivity: f64, hours: f64, specs: String, quantity: f64, quantities: Vec<MeasureInfo>, steel: Vec<SteelInfo>, current: (f64, f64)| {
+    let mut push_detail = |id: &RecordId, item_name: String, is_title: bool, productivity: f64, hours: f64, specs: String, quantity: f64, quantities: Vec<MeasureInfo>, steel: Vec<SteelInfo>, current: (f64, f64)| {
         let hours = if hours > 0. && hours <= 24. { hours } else { 8. };
-        let direct_qty = if quantity.is_finite() && quantity > 0. { quantity } else { 0. };
+        let direct_qty = if !is_title && quantity.is_finite() && quantity > 0. { quantity } else { 0. };
         let has_yield = productivity != current.0 || hours != current.1;
         let has_specs = !specs.is_empty();
         let has_q = !quantities.is_empty();
@@ -452,7 +452,7 @@ async fn write(repository: &BudgetRepository, mut file: ProjectFile) -> Result<(
         if !has_yield && !has_specs && !has_q && !has_s && !has_direct {
             return;
         }
-        let q_rows: Vec<Measurement> = quantities
+        let mut q_rows: Vec<Measurement> = quantities
             .into_iter()
             .map(|m| Measurement {
                 description: m.description,
@@ -481,12 +481,25 @@ async fn write(repository: &BudgetRepository, mut file: ProjectFile) -> Result<(
                 splice_length: Amount::new(row.splice_length),
             })
             .collect();
+        // Every metrado must live in the Metrados (or Acero) sheet: never leave a scalar
+        // `total_quantity` with an empty table (e.g. when importing from Delphin or legacy files).
+        if q_rows.is_empty() && s_rows.is_empty() && direct_qty > 0. {
+            q_rows.push(Measurement {
+                description: if item_name.trim().is_empty() { "Metrado".into() } else { item_name },
+                times: Amount::new(1.0),
+                count: Amount::new(direct_qty),
+                length: None,
+                width: None,
+                height: None,
+                formula: None,
+            });
+        }
         let total_quantity = if !s_rows.is_empty() {
             kilos(&s_rows)
         } else if !q_rows.is_empty() {
             rows_total(&q_rows)
         } else {
-            direct_qty
+            0.0
         };
         details.push(BulkDetail {
             id: id.clone(),
@@ -501,7 +514,7 @@ async fn write(repository: &BudgetRepository, mut file: ProjectFile) -> Result<(
     for item in file.items.drain(..) {
         let id = codes.get(item.code.as_str()).ok_or_else(|| missing(format!("partida {}", item.code)))?;
         let current = current_items.get(id).copied().unwrap_or((1., 8.));
-        push_detail(id, item.productivity, item.hours, item.specs, item.quantity, item.quantities, item.steel, current);
+        push_detail(id, item.name, item.title, item.productivity, item.hours, item.specs, item.quantity, item.quantities, item.steel, current);
     }
     drop(current_items);
     drop(snapshot);

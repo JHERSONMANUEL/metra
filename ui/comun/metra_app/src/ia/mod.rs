@@ -89,7 +89,7 @@ pub fn build(settings: &AiSettings) -> Option<AiClient> {
         Provider::OpenAi => AiClient::new(Provider::OpenAi, openai_key(), model, || None),
         Provider::Auto => {
             // Prefer installed zero-API local CLIs first, then any configured API key.
-            if let Some(cli) = local_cli(CliKind::Claude, path.clone()) {
+            if let Some(cli) = local_cli(CliKind::Claude, path) {
                 AiClient::new(Provider::ClaudeCode, None, model, || Some(cli))
             } else if let Some(cli) = local_cli(CliKind::Gemini, None) {
                 AiClient::new(Provider::GeminiCli, None, model, || Some(cli))

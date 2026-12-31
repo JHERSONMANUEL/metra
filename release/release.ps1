@@ -6,7 +6,7 @@
 #>
 param(
     [switch]$SkipBuild,
-    [string]$DownloadBaseUrl = "https://descargas.tudominio.com"
+    [string]$DownloadBaseUrl = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -19,6 +19,9 @@ if ($cargo -notmatch 'version\s*=\s*"([^"]+)"') {
     throw "No se pudo leer la versión desde Cargo.toml"
 }
 $Version = $Matches[1]
+if ([string]::IsNullOrWhiteSpace($DownloadBaseUrl)) {
+    $DownloadBaseUrl = "https://github.com/JHERSONMANUEL/metra/releases/download/v$Version"
+}
 Write-Host "=== Metra Release v$Version ===" -ForegroundColor Cyan
 
 # 2. Compilar el ejecutable único de Metra en release
@@ -77,7 +80,9 @@ if ($Iscc) {
     Write-Host "y vuelve a ejecutar: .\release\release.ps1 -SkipBuild" -ForegroundColor White
 }
 
-# 6. Generar latest.json con SHA-256 de metra.exe para el auto-actualizador
+# 6. Copiar binario versionado para el auto-actualizador y generar latest.json con SHA-256
+$VersionedExe = "$DistDir\metra-$Version.exe"
+Copy-Item "$ReleaseDir\metra.exe" $VersionedExe -Force
 $Sha256 = (Get-FileHash "$ReleaseDir\metra.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
 $LatestJson = @{
     version = $Version
@@ -85,7 +90,7 @@ $LatestJson = @{
     sha256  = $Sha256
     notes   = "Metra $Version"
 } | ConvertTo-Json -Depth 3
-Set-Content -Encoding UTF8 "$DistDir\latest.json" $LatestJson
+[System.IO.File]::WriteAllText("$DistDir\latest.json", $LatestJson + "`n")
 Remove-Item -Recurse -Force $StageDir
 
 Write-Host "SHA-256 (metra.exe): $Sha256" -ForegroundColor Cyan

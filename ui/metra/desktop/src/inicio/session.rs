@@ -159,28 +159,6 @@ impl Home {
         .detach();
     }
 
-    /// Opens the last saved local `.turso` folder directly from the Local connection panel.
-    pub(crate) fn connect_saved_local(&mut self, cx: &mut Context<Self>) {
-        if self.status.busy || self.session.is_some() {
-            return;
-        }
-        let Some(path) = self.saved.as_ref().and_then(|c| c.path.as_deref()).filter(|s| !s.trim().is_empty()).map(std::path::PathBuf::from) else {
-            return;
-        };
-        self.begin(t!("home.opening_saved"), cx);
-        let runtime = self.runtime.clone();
-        cx.spawn(async move |this, cx| {
-            let result = on_tokio(&runtime, async move {
-                let session = ServerSession::local_auto(path).await?;
-                session.persist().await?;
-                Ok(Some(session))
-            })
-            .await;
-            let _ = this.update(cx, |state, cx| state.accept_session(result, cx));
-        })
-        .detach();
-    }
-
     /// Reconnects using the DPAPI-remembered remote Turso login for `mode` (`Cloud`, `Token`, or `Member`).
     pub(crate) fn connect_remembered_mode(&mut self, mode: AuthMode, cx: &mut Context<Self>) {
         if self.status.busy || self.session.is_some() {

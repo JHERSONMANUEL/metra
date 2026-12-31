@@ -88,8 +88,14 @@ fn settings_show_the_error_log_and_the_updates(cx: &mut TestAppContext) {
     });
     view.draw(cx);
 
+    // The default channel points to GitHub Releases.
+    assert_eq!(update::channel().as_deref(), Some(update::DEFAULT_CHANNEL));
+
     // Without a channel it asks for one.
-    view.update(cx, |home, _, cx| home.check_updates(false, cx));
+    view.update(cx, |home, window, cx| {
+        home.updates.channel.update(cx, |field, cx| field.set_value("", window, cx));
+        home.check_updates(false, cx);
+    });
     let asked = view.home(cx).read_with(cx, |home, _| match &home.updates.state {
         UpdateState::Failed(message) => message.clone(),
         _ => String::new(),

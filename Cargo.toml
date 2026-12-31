@@ -24,7 +24,7 @@ resolver = "3"
 default-members = ["ui/metra/desktop"]
 
 [workspace.package]
-version = "2026.9.7"
+version = "2026.9.8"
 edition = "2024"
 rust-version = "1.101.0"
 authors = ["JHERSON"]

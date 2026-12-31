@@ -95,7 +95,22 @@ async fn read_with_items(conn: &Conn, project: &RecordId, items_sql: &str) -> Re
             .one::<Option<i64>>()
             .await?
             .ok_or(Rule::Gone(Thing::Project))?;
-        let items = conn.sql(format!("{items_sql} FROM project_item WHERE project = :project ORDER BY code")).bind("project", project).all().await?;
+        let mut items: Vec<BudgetItem> = conn.sql(format!("{items_sql} FROM project_item WHERE project = :project ORDER BY code")).bind("project", project).all().await?;
+        // Guarantee that every non-zero metrado lives in the Metrados (or Acero) table, even for
+        // legacy databases created before import normalized scalar quantities.
+        for item in &mut items {
+            if !item.is_title() && item.quantities.is_empty() && item.steel.is_empty() && item.total_quantity.get() > 0. {
+                item.quantities.push(crate::Measurement {
+                    description: item.item.clone(),
+                    times: crate::Amount::new(1.0),
+                    count: item.total_quantity,
+                    length: None,
+                    width: None,
+                    height: None,
+                    formula: None,
+                });
+            }
+        }
         let inputs = conn.sql(format!("{INPUTS} WHERE pi.project = :project ORDER BY i.name")).bind("project", project).all().await?;
         let input_types = conn.sql(TYPES).all().await?;
         // Direct index scan on `idx_project_acu_project` (IndexedSnapshot groups by `item_id` in O(N)).

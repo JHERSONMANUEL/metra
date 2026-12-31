@@ -129,14 +129,14 @@ impl Home {
     }
 
     pub(crate) fn local_panel(&self, cx: &mut Context<Self>) -> Div {
-        let connected = self.session.is_some();
-        let mut panel = card(cx).gap_4().child(heading(
-            "Carpeta local",
-            "Elige cualquier carpeta de tu PC. Cada subcarpeta es un grupo (con su mismo nombre) y dentro van tus bases de datos .db.",
-            cx,
-        ));
-        if let Some(saved_dir) = self.saved.as_ref().and_then(|c| c.path.as_deref()).filter(|s| !s.trim().is_empty()) {
-            panel = panel.child(
+        card(cx)
+            .gap_4()
+            .child(heading(
+                "Trabajo local (100 % sin conexión)",
+                "Tus proyectos se guardan en esta PC con Turso (Rust puro), sin instalar servidores.",
+                cx,
+            ))
+            .child(
                 div()
                     .flex()
                     .items_center()
@@ -145,42 +145,46 @@ impl Home {
                     .p_4()
                     .rounded_lg()
                     .border_1()
-                    .border_color(cx.theme().primary.opacity(0.35))
-                    .bg(cx.theme().primary.opacity(0.06))
-                    .child(heading("Última carpeta abierta", saved_dir.to_owned(), cx))
+                    .border_color(cx.theme().border)
+                    .bg(cx.theme().muted)
+                    .child(heading(
+                        "Elegir carpeta",
+                        "Abre una carpeta existente con tus bases .db o selecciona una carpeta vacía para empezar.",
+                        cx,
+                    ))
                     .child(
-                        Button::new("open-saved-local")
+                        Button::new("open-local")
                             .primary()
                             .icon(IconName::FolderOpen)
-                            .label("Abrir")
-                            .disabled(self.status.busy || connected)
-                            .on_click(cx.listener(|this, _, _, cx| this.connect_saved_local(cx))),
+                            .label("Elegir carpeta")
+                            .disabled(self.status.busy)
+                            .on_click(cx.listener(|this, _, _, cx| this.pick_main_local_folder(cx))),
                     ),
-            );
-        }
-        panel.child(
-            div()
-                .flex()
-                .items_center()
-                .justify_between()
-                .gap_4()
-                .p_5()
-                .rounded_lg()
-                .bg(cx.theme().muted)
-                .child(heading(
-                    "Carpeta principal",
-                    "Identifica automáticamente tus grupos (subcarpetas) y bases de datos .db, o empieza con una carpeta vacía.",
-                    cx,
-                ))
-                .child(
-                    Button::new("open-local")
-                        .primary()
-                        .icon(IconName::FolderOpen)
-                        .label("Elegir carpeta")
-                        .disabled(self.status.busy)
-                        .on_click(cx.listener(|this, _, _, cx| this.pick_main_local_folder(cx))),
-                ),
-        )
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .gap_4()
+                    .p_4()
+                    .rounded_lg()
+                    .border_1()
+                    .border_color(cx.theme().border)
+                    .child(heading(
+                        "Espacio local por defecto",
+                        "Abre o crea automáticamente la carpeta de datos local de Metra en esta PC.",
+                        cx,
+                    ))
+                    .child(
+                        Button::new("open-quick-local")
+                            .outline()
+                            .icon(IconName::HardDrive)
+                            .label("Abrir por defecto")
+                            .disabled(self.status.busy)
+                            .on_click(cx.listener(|this, _, _, cx| this.open_quick_local_workspace(cx))),
+                    ),
+            )
     }
 
     pub(crate) fn remote_panel(&self, cx: &mut Context<Self>) -> Div {

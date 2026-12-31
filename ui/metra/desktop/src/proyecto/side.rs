@@ -54,12 +54,12 @@ impl Home {
             t!("side.local_space")
         };
 
-        let root_folder_name = session
-            .replica_root()
+        let is_remote = session.is_remote();
+        let root_path = if is_remote { session.replica_root() } else { std::path::Path::new(session.location()) };
+        let root_folder_name = root_path
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| session.replica_root().display().to_string());
-        let is_remote = session.is_remote();
+            .unwrap_or_else(|| root_path.display().to_string());
         let workspace_menu = SidebarMenu::new()
             .child(
                 SidebarMenuItem::new(if is_remote { "Carpeta réplicas" } else { "Carpeta principal" })
@@ -464,7 +464,7 @@ impl Home {
         } else {
             format!("{total_groups} grupo(s) · {total_dbs} bd · {}", format_bytes(total_bytes))
         };
-        let open_dir = session.replica_root().to_path_buf();
+        let open_dir = if is_remote { session.replica_root().to_path_buf() } else { std::path::PathBuf::from(session.location()) };
         let (icon, title, subtitle) = if is_remote {
             let org = session.cloud_org().map(|o| format!("Turso Cloud · {o}")).unwrap_or_else(|| session.location().to_owned());
             (
